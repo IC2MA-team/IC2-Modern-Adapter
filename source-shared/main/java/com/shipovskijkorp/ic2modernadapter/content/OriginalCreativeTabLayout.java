@@ -216,6 +216,11 @@ public final class OriginalCreativeTabLayout {
         validateRootOrder();
         List<Entry> entries = new ArrayList<>();
         for (String itemPath : ROOT_ITEM_ORDER) {
+            // The original registry order is retained as reference metadata only. In modern
+            // Minecraft, fluids are exposed through buckets, not placeable inventory ItemBlocks.
+            if (MANIFEST.registries().fluidPaths().contains(itemPath)) {
+                continue;
+            }
             if (!includeHidden && ROOT_ITEMS_HIDDEN_IN_RELEASE_TAB.contains(itemPath)) {
                 continue;
             }

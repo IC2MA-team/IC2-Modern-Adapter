@@ -211,6 +211,17 @@ public final class OriginalContentManifest {
             return blockItems;
         }
 
+        /** Modern inventory roots; legacy fluid ItemBlocks are intentionally not registered. */
+        public List<String> runtimeItems() {
+            Set<String> fluidIds = Set.copyOf(fluidPaths());
+            return items.stream().filter(path -> !fluidIds.contains(path)).toList();
+        }
+
+        public List<String> runtimeBlockItems() {
+            Set<String> fluidIds = Set.copyOf(fluidPaths());
+            return blockItems.stream().filter(path -> !fluidIds.contains(path)).toList();
+        }
+
         public List<FluidIdentity> fluids() {
             return fluids;
         }

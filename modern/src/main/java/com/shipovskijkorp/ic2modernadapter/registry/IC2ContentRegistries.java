@@ -73,7 +73,13 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.WaterFluid;
+import net.neoforged.neoforge.fluids.FluidType;
+import com.shipovskijkorp.ic2modernadapter.fluid.PlatformFluid;
+import com.shipovskijkorp.ic2modernadapter.fluid.Ic2FluidSpec;
+import com.shipovskijkorp.ic2modernadapter.fluid.Ic2FluidBlock;
+import com.shipovskijkorp.ic2modernadapter.fluid.Ic2WorldFluid;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -90,6 +96,8 @@ public final class IC2ContentRegistries {
 
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(NAMESPACE);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(NAMESPACE);
+    private static final DeferredRegister<FluidType> FLUID_TYPES = DeferredRegister.create(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.FLUID_TYPES, NAMESPACE);
+    private static final Map<String, Supplier<? extends FluidType>> FLUID_TYPES_BY_PATH = new LinkedHashMap<>();
     private static final DeferredRegister<Fluid> FLUIDS =
             DeferredRegister.create(Registries.FLUID, NAMESPACE);
     private static final DeferredRegister<MobEffect> MOB_EFFECTS =
@@ -117,18 +125,28 @@ public final class IC2ContentRegistries {
     private static final Map<String, Supplier<? extends Block>> BLOCKS_BY_PATH = new LinkedHashMap<>();
     private static final Map<String, Supplier<? extends Item>> ITEMS_BY_PATH = new LinkedHashMap<>();
     private static final Map<String, Supplier<? extends Fluid>> FLUIDS_BY_PATH = new LinkedHashMap<>();
+    private static final Map<String, Supplier<? extends Fluid>> FLOWING_FLUIDS = new LinkedHashMap<>();
+    private static final Map<String, Supplier<? extends Item>> FLUID_BUCKETS = new LinkedHashMap<>();
     private static final Map<String, Supplier<? extends MobEffect>> EFFECTS_BY_PATH = new LinkedHashMap<>();
     private static final Map<String, Supplier<? extends EntityType<?>>> ENTITIES_BY_PATH = new LinkedHashMap<>();
     private static final Map<String, Supplier<? extends BlockEntityType<?>>> BLOCK_ENTITIES_BY_PATH =
             new LinkedHashMap<>();
-    private static final Set<String> BLOCK_ITEM_PATHS = Set.copyOf(MANIFEST.registries().blockItems());
+    private static final Set<String> BLOCK_ITEM_PATHS = Set.copyOf(MANIFEST.registries().runtimeBlockItems());
 
     static {
+        for (Ic2FluidSpec spec : Ic2FluidSpec.values()) {
+            FLUID_TYPES_BY_PATH.put(spec.path(), FLUID_TYPES.register(spec.path(), () -> PlatformFluid.createType(spec)));
+            FLUIDS_BY_PATH.put(spec.path(), FLUIDS.register(spec.path(), () -> new PlatformFluid(spec, true)));
+            FLOWING_FLUIDS.put(spec.path(), FLUIDS.register("flowing_" + spec.path(), () -> new PlatformFluid(spec, false)));
+            FLUID_BUCKETS.put(spec.path(), ITEMS.register(spec.bucketPath(), () -> new BucketItem(FLUIDS_BY_PATH.get(spec.path()).get(),
+                    new Item.Properties().stacksTo(1).craftRemainder(Items.BUCKET))));
+        }
+
         for (String path : MANIFEST.registries().blocks()) {
             BLOCKS_BY_PATH.put(path, BLOCKS.register(path, () -> createPlaceholderBlock(path)));
         }
 
-        for (String path : MANIFEST.registries().items()) {
+        for (String path : MANIFEST.registries().runtimeItems()) {
             Supplier<? extends Item> item;
             if ("cable".equals(path)) {
                 item = ITEMS.register(path, () -> new CableItem(
@@ -142,12 +160,6 @@ public final class IC2ContentRegistries {
             ITEMS_BY_PATH.put(path, item);
         }
 
-        // Identity-only placeholders until the real IC2 fluid implementation lands. We keep one
-        // modern Fluid registry identity per original FluidName and deliberately do not invent
-        // flowing_* IDs that did not exist in the reference build.
-        for (OriginalContentManifest.FluidIdentity fluid : MANIFEST.registries().fluids()) {
-            FLUIDS_BY_PATH.put(fluid.path(), FLUIDS.register(fluid.path(), WaterFluid.Source::new));
-        }
 
         for (String path : MANIFEST.registries().mobEffects()) {
             EFFECTS_BY_PATH.put(path, MOB_EFFECTS.register(path, RadiationEffect::new));
@@ -203,6 +215,7 @@ public final class IC2ContentRegistries {
     public static void register(IEventBus modEventBus) {
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
+        FLUID_TYPES.register(modEventBus);
         FLUIDS.register(modEventBus);
         MOB_EFFECTS.register(modEventBus);
         ENTITY_TYPES.register(modEventBus);
@@ -216,6 +229,17 @@ public final class IC2ContentRegistries {
 
     public static Supplier<? extends Item> item(String path) {
         return require(ITEMS_BY_PATH, "item", path);
+    }
+
+    public static Supplier<? extends Fluid> flowingFluid(String path) {
+        return require(FLOWING_FLUIDS, "flowing fluid", path);
+    }
+
+    public static Supplier<? extends Item> fluidBucket(String path) {
+        return require(FLUID_BUCKETS, "fluid bucket", path);
+    }
+    public static Supplier<? extends FluidType> fluidType(String path) {
+        return require(FLUID_TYPES_BY_PATH, "fluid type", path);
     }
 
     public static Supplier<? extends Fluid> fluid(String path) {
@@ -235,6 +259,8 @@ public final class IC2ContentRegistries {
     }
 
     private static Block createPlaceholderBlock(String path) {
+        Ic2FluidSpec fluid = Ic2FluidSpec.find(path);
+        if (fluid != null) return new Ic2FluidBlock(fluid);
         BlockBehaviour.Properties properties = placeholderProperties(path);
         int variantCount = SilverOreVariant.variantCount(path, MANIFEST.stackVariants(path).size());
         if ("te".equals(path)) {
@@ -456,8 +482,10 @@ public final class IC2ContentRegistries {
 
     private static void validateCoverage() {
         requireSameKeys("blocks", MANIFEST.registries().blocks(), BLOCKS_BY_PATH.keySet());
-        requireSameKeys("items", MANIFEST.registries().items(), ITEMS_BY_PATH.keySet());
+        requireSameKeys("items", MANIFEST.registries().runtimeItems(), ITEMS_BY_PATH.keySet());
         requireSameKeys("fluids", MANIFEST.registries().fluidPaths(), FLUIDS_BY_PATH.keySet());
+        requireSameKeys("flowing fluids", MANIFEST.registries().fluidPaths(), FLOWING_FLUIDS.keySet());
+        requireSameKeys("fluid buckets", MANIFEST.registries().fluidPaths(), FLUID_BUCKETS.keySet());
         requireSameKeys("mob effects", MANIFEST.registries().mobEffects(), EFFECTS_BY_PATH.keySet());
         requireSameKeys("entities", MANIFEST.registries().entities(), ENTITIES_BY_PATH.keySet());
         requireSameKeys("block entities", MANIFEST.registries().blockEntities(), BLOCK_ENTITIES_BY_PATH.keySet());

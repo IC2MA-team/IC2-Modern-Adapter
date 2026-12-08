@@ -86,6 +86,17 @@ class OriginalCreativeTabLayoutTest {
     }
 
     @Test
+    void fluidsHaveNoInventoryBlockEntriesInEitherCatalogue() {
+        for (String fluid : MANIFEST.registries().fluidPaths()) {
+            assertTrue(MANIFEST.registries().blocks().contains(fluid));
+            assertFalse(MANIFEST.registries().runtimeItems().contains(fluid));
+            assertFalse(MANIFEST.registries().runtimeBlockItems().contains(fluid));
+            assertFalse(OriginalCreativeTabLayout.entries().stream().anyMatch(e -> e.itemPath().equals(fluid)));
+            assertFalse(OriginalCreativeTabLayout.allEntries().stream().anyMatch(e -> e.itemPath().equals(fluid)));
+        }
+    }
+
+    @Test
     void usesOriginalTabIdentity() {
         assertEquals("itemGroup.IC2", OriginalCreativeTabLayout.TITLE_TRANSLATION_KEY);
         assertEquals("mining_laser", OriginalCreativeTabLayout.ICON_ITEM_PATH);

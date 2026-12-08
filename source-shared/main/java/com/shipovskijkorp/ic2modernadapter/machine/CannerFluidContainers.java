@@ -1,6 +1,7 @@
 package com.shipovskijkorp.ic2modernadapter.machine;
 
 import com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeRuntime;
+import com.shipovskijkorp.ic2modernadapter.fluid.Ic2FluidSpec;
 import com.shipovskijkorp.ic2modernadapter.content.item.FoamCharge;
 import com.shipovskijkorp.ic2modernadapter.content.item.FoamSprayerItem;
 import com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeStacks;
@@ -28,6 +29,11 @@ public final class CannerFluidContainers {
             return new DrainResult(Ic2FluidKind.CONSTRUCTION_FOAM, amount, empty);
         }
         String id = itemId(stack);
+        for (Ic2FluidSpec spec : Ic2FluidSpec.values()) {
+            if (id.equals("ic2:" + spec.bucketPath())) {
+                return new DrainResult(Ic2FluidKind.byKey(spec.path()), CELL_AMOUNT_MB, item("minecraft:bucket"));
+            }
+        }
         return switch (id) {
             case "minecraft:water_bucket" -> new DrainResult(Ic2FluidKind.WATER, CELL_AMOUNT_MB, item("minecraft:bucket"));
             case "minecraft:lava_bucket" -> new DrainResult(Ic2FluidKind.LAVA, CELL_AMOUNT_MB, item("minecraft:bucket"));
@@ -71,10 +77,10 @@ public final class CannerFluidContainers {
             if (fluid == Ic2FluidKind.LAVA) {
                 return new FillResult(fluid, CELL_AMOUNT_MB, item("minecraft:lava_bucket"));
             }
-            if (fluid == Ic2FluidKind.MILK) {
-                return new FillResult(fluid, CELL_AMOUNT_MB, item("minecraft:milk_bucket"));
-            }
-            return null;
+            Ic2FluidSpec spec = Ic2FluidSpec.find(fluid.key());
+            if (spec == null) return null;
+            ItemStack bucket = item("ic2:" + spec.bucketPath());
+            return bucket.isEmpty() ? null : new FillResult(fluid, CELL_AMOUNT_MB, bucket);
         }
         String variant = LegacyRecipeStacks.INSTANCE.variantKey(stack);
         if ("fluid_cell/empty".equals(variant)) {

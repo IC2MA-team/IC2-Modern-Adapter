@@ -53,7 +53,7 @@ public final class IC2RuntimeResources {
             if (value == null) {
                 try {
                     Path source = OriginalIc2Locator.locate(FabricLoader.getInstance().getGameDir());
-                    value = IC2RuntimeResourceCompiler.compile(source);
+                    value = IC2RuntimeResourceCompiler.compile(source, bucketModels());
                     compiled = value;
                     LOGGER.info("Compiled {} IC2 client resources and {} runtime recipes/data resources in memory from {}", value.clientSize(), value.serverDataSize(), source);
                 } catch (IOException | RuntimeException e) {
@@ -62,6 +62,24 @@ public final class IC2RuntimeResources {
             }
         }
         return value;
+    }
+
+    private static FluidBucketModels bucketModels() throws IOException {
+        if (FabricLoader.getInstance().getEnvironmentType() != net.fabricmc.api.EnvType.CLIENT) {
+            return FluidBucketModels.serverOnly();
+        }
+        return FluidBucketModels.vanilla(vanillaTexture("bucket"), vanillaTexture("water_bucket"),
+                vanillaTexture("lava_bucket"));
+    }
+
+    private static byte[] vanillaTexture(String name) throws IOException {
+        String path = "assets/minecraft/textures/item/" + name + ".png";
+        var file = FabricLoader.getInstance().getModContainer("minecraft").flatMap(mod -> mod.findPath(path));
+        if (file.isPresent()) return java.nio.file.Files.readAllBytes(file.get());
+        try (var stream = IC2RuntimeResources.class.getClassLoader().getResourceAsStream(path)) {
+            if (stream != null) return stream.readAllBytes();
+        }
+        throw new IOException("Missing Minecraft client texture: " + path);
     }
 
     private static ResourceLocation id(String path) {

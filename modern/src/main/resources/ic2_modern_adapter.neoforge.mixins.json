@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.shipovskijkorp.ic2modernadapter.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "Ic2GasImmersionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

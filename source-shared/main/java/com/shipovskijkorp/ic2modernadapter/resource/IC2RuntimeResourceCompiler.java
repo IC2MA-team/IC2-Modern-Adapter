@@ -16,8 +16,11 @@ import com.shipovskijkorp.ic2modernadapter.machine.LegacyMachineRecipeCompiler;
 import com.shipovskijkorp.ic2modernadapter.machine.LegacyMachineRecipeRegistry;
 import com.shipovskijkorp.ic2modernadapter.worldgen.SilverOreVariant;
 import com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeCompiler;
+import com.shipovskijkorp.ic2modernadapter.fluid.Ic2FluidSpec;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import javax.imageio.ImageIO;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -30,7 +33,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
-import javax.imageio.ImageIO;
 
 /**
  * Compiles the original IC2 1.12 resource tree into a modern in-memory client pack.
@@ -49,13 +51,13 @@ public final class IC2RuntimeResourceCompiler {
             "fence", "sheet", "glass", "wall", "mining_pipe", "reinforced_door",
             "dynamite", "refractory_bricks", "fluid");
 
-    public static CompiledIc2ResourcePack compile(Path archivePath) throws IOException {
+    public static CompiledIc2ResourcePack compile(Path archivePath, FluidBucketModels bucketModels) throws IOException {
         try (OriginalIc2Archive archive = OriginalIc2Archive.open(archivePath)) {
-            return compile(archive);
+            return compile(archive, bucketModels);
         }
     }
 
-    static CompiledIc2ResourcePack compile(OriginalIc2Archive archive) throws IOException {
+    static CompiledIc2ResourcePack compile(OriginalIc2Archive archive, FluidBucketModels bucketModels) throws IOException {
         Map<String, byte[]> resources = new LinkedHashMap<>();
 
         // Preserve every already-compatible client resource from the user's original archive.
@@ -88,6 +90,7 @@ public final class IC2RuntimeResourceCompiler {
 
         Map<String, JsonObject> legacyBlockstates = loadLegacyBlockstates(archive);
         compileBlockstates(resources, legacyBlockstates);
+        for (Ic2FluidSpec spec : Ic2FluidSpec.values()) bucketModels.compile(spec, resources);
         compileCableBlockstate(resources);
         compileBlockItemModels(resources, legacyBlockstates);
         compileStandaloneItemModels(resources);
@@ -272,6 +275,14 @@ public final class IC2RuntimeResourceCompiler {
             if ("ru_ru".equals(locale)) language.addProperty("ic2.resource.silver_ore", "Серебряная руда");
             if ("en_us".equals(locale)) language.addProperty("ic2.resource.silver_ore", "Silver Ore");
 
+            for (Ic2FluidSpec spec : Ic2FluidSpec.values()) {
+                if (language.has(spec.translationKey())) {
+                    String name = language.get(spec.translationKey()).getAsString();
+                    String bucket = "en_us".equals(locale) ? "Bucket of " + name
+                            : "ru_ru".equals(locale) ? "\u0412\u0435\u0434\u0440\u043e: " + name : name + " (1000 mB)";
+                    language.addProperty("item.ic2." + spec.bucketPath(), bucket);
+                }
+            }
             putJson(output, "lang/" + locale + ".json", language);
             converted++;
         }
@@ -600,20 +611,27 @@ public final class IC2RuntimeResourceCompiler {
         return copy;
     }
 
-    private static JsonObject compileFluidBlock(String blockPath, Map<String, byte[]> output) {
+    static JsonObject compileFluidBlock(String blockPath, Map<String, byte[]> output) {
+        Ic2FluidSpec spec = Ic2FluidSpec.require(blockPath);
+        for (String id : Set.copyOf(List.of(spec.stillTexture(), spec.flowTexture()))) {
+            String texture = textureResourcePath(id);
+            requireOutput(output, texture);
+            requireOutput(output, texture + ".mcmeta");
+        }
         String modelPath = "models/block/ic2ma_generated/fluid/" + blockPath + ".json";
         JsonObject model = new JsonObject();
-        model.addProperty("parent", "ic2:block/sheet_base");
+        model.addProperty("parent", "minecraft:block/block");
         model.addProperty("render_type", "minecraft:translucent");
         JsonObject textures = new JsonObject();
-        textures.addProperty("texture", "ic2:block/fluid/" + blockPath + "_still");
+        textures.addProperty("particle", spec.stillTexture());
         model.add("textures", textures);
         putJson(output, modelPath, model);
-
         JsonObject variants = new JsonObject();
-        JsonObject descriptor = new JsonObject();
-        descriptor.addProperty("model", "ic2:block/ic2ma_generated/fluid/" + blockPath);
-        variants.add("", descriptor);
+        for (int level = 0; level < 8; level++) {
+            JsonObject descriptor = new JsonObject();
+            descriptor.addProperty("model", "ic2:block/ic2ma_generated/fluid/" + blockPath);
+            variants.add("level=" + level, descriptor);
+        }
         JsonObject state = new JsonObject();
         state.add("variants", variants);
         return state;
@@ -621,7 +639,7 @@ public final class IC2RuntimeResourceCompiler {
 
     private static void compileBlockItemModels(
             Map<String, byte[]> output, Map<String, JsonObject> oldStates) {
-        for (String blockPath : MANIFEST.registries().blockItems()) {
+        for (String blockPath : MANIFEST.registries().runtimeBlockItems()) {
             List<OriginalContentManifest.StackVariant> variants = MANIFEST.stackVariants(blockPath);
             if (variants.size() > 1) {
                 putJson(output, "models/item/" + blockPath + ".json",
@@ -681,9 +699,6 @@ public final class IC2RuntimeResourceCompiler {
             Map<String, JsonObject> oldStates,
             List<OriginalContentManifest.StackVariant> variants,
             Map<String, byte[]> output) {
-        if (isFluidBlock(blockPath)) {
-            return ensureWrappedBlockItemModel(blockPath, blockPath, "ic2:block/ic2ma_generated/fluid/" + blockPath, output);
-        }
         if (blockPath.equals("leaves")) {
             return "ic2:block/ic2ma_generated/leaves/rubber";
         }
@@ -731,7 +746,7 @@ public final class IC2RuntimeResourceCompiler {
     }
 
     private static boolean requiresWrappedBlockItemModel(String blockPath) {
-        return blockPath.equals("te") || blockPath.equals("sheet") || isFluidBlock(blockPath);
+        return blockPath.equals("te") || blockPath.equals("sheet");
     }
 
     private static String ensureWrappedBlockItemModel(
@@ -791,10 +806,10 @@ public final class IC2RuntimeResourceCompiler {
      * actual model at models/item/armor/advanced_batpack.json and connected the two in Java.
      */
     private static void compileStandaloneItemModels(Map<String, byte[]> output) {
-        Set<String> blockItems = Set.copyOf(MANIFEST.registries().blockItems());
+        Set<String> blockItems = Set.copyOf(MANIFEST.registries().runtimeBlockItems());
         Map<String, String> uniqueModelsByBasename = indexUniqueOriginalItemModels(output);
 
-        for (String itemPath : MANIFEST.registries().items()) {
+        for (String itemPath : MANIFEST.registries().runtimeItems()) {
             if (blockItems.contains(itemPath)) {
                 continue;
             }
@@ -872,6 +887,11 @@ public final class IC2RuntimeResourceCompiler {
             String originalModel = OriginalItemModels.finiteVariantModel(itemPath, variant.key());
             requireItemModel(output, originalModel, variant.key());
             String modelId = "ic2:item/" + originalModel;
+            if ("fluid_cell".equals(itemPath)) {
+                String fluidPath = variant.key().substring("fluid_cell/".length());
+                Ic2FluidSpec fluid = Ic2FluidSpec.find(fluidPath);
+                if (fluid != null) modelId = compileFilledFluidCell(fluid, originalModel, output);
+            }
             if (index == 0) {
                 result.addProperty("parent", modelId);
             }
@@ -885,6 +905,52 @@ public final class IC2RuntimeResourceCompiler {
         }
         result.add("overrides", overrides);
         return result;
+    }
+
+    /** Rebuilds the legacy cell's liquid window from the original mask and still sprite. */
+    private static String compileFilledFluidCell(Ic2FluidSpec spec, String caseModel, Map<String, byte[]> output) {
+        String id = "ic2ma_generated/fluid_cell/" + spec.path();
+        String maskPath = "textures/item/cell/fluid_cell_window.png";
+        requireOutput(output, maskPath);
+        try {
+            BufferedImage mask = ImageIO.read(new ByteArrayInputStream(output.get(maskPath)));
+            BufferedImage still = ImageIO.read(new ByteArrayInputStream(output.get(textureResourcePath(spec.stillTexture()))));
+            if (mask == null || still == null) throw new IOException("Invalid fluid cell texture");
+            int frame = Math.min(still.getWidth(), still.getHeight());
+            int count = still.getHeight() / frame;
+            int w = mask.getWidth(), h = mask.getHeight();
+            BufferedImage image = new BufferedImage(w, h*count, BufferedImage.TYPE_INT_ARGB);
+            for (int f=0; f<count; f++) for (int y=0; y<h; y++) for (int x=0; x<w; x++) {
+                int alpha = mask.getRGB(x,y) >>> 24;
+                if (alpha == 0) continue;
+                int color = still.getRGB(x*frame/w, f*frame+y*frame/h);
+                alpha = alpha*(color >>> 24)/255;
+                image.setRGB(x, f*h+y, (alpha << 24) | (color & 0xFFFFFF));
+            }
+            ByteArrayOutputStream png = new ByteArrayOutputStream();
+            ImageIO.write(image, "png", png);
+            String texture = "textures/item/" + id + ".png";
+            output.put(texture, png.toByteArray());
+            byte[] animationBytes = output.get(textureResourcePath(spec.stillTexture()) + ".mcmeta");
+            if (count > 1 && animationBytes != null) {
+                JsonObject metadata = parseJsonObject(animationBytes, spec.stillTexture());
+                JsonObject animation = metadata.getAsJsonObject("animation");
+                if (animation != null) {
+                    animation.addProperty("width", w);
+                    animation.addProperty("height", h);
+                    putJson(output, texture + ".mcmeta", metadata);
+                }
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("Unable to derive fluid cell window for " + spec.path(), e);
+        }
+        JsonObject model = new JsonObject();
+        model.addProperty("parent", "ic2:item/" + caseModel);
+        JsonObject textures = new JsonObject();
+        textures.addProperty("layer1", "ic2:item/" + id);
+        model.add("textures", textures);
+        putJson(output, "models/item/" + id + ".json", model);
+        return "ic2:item/" + id;
     }
 
     private static JsonObject aliasItemModel(String originalModel) {
@@ -1159,13 +1225,18 @@ public final class IC2RuntimeResourceCompiler {
             requireOutput(resources, statePath);
             collectModelIds(parseJsonObject(resources.get(statePath), statePath), modelIds);
         }
-        for (String item : MANIFEST.registries().items()) {
+        for (String item : MANIFEST.registries().runtimeItems()) {
             String itemModelPath = "models/item/" + item + ".json";
             requireOutput(resources, itemModelPath);
             modelIds.add("ic2:item/" + item);
             collectModelIds(parseJsonObject(resources.get(itemModelPath), itemModelPath), modelIds);
         }
 
+        for (Ic2FluidSpec spec : Ic2FluidSpec.values()) {
+            modelIds.add("ic2:item/" + spec.bucketPath());
+            requireOutput(resources, textureResourcePath(spec.stillTexture()));
+            requireOutput(resources, textureResourcePath(spec.flowTexture()));
+        }
         Set<String> validatedModels = new HashSet<>();
         for (String modelId : modelIds) {
             validateIc2Model(modelId, resources, validatedModels);

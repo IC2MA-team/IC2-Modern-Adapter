@@ -15,6 +15,36 @@ import org.junit.jupiter.api.Test;
 
 class IC2RuntimeResourceCompilerTest {
     @Test
+    void generatesFluidLevelModelsAndRuntimeBucketWithoutBundledAssets() throws java.io.IOException {
+        var spec = com.shipovskijkorp.ic2modernadapter.fluid.Ic2FluidSpec.COOLANT;
+        Map<String, byte[]> output = new LinkedHashMap<>();
+        var image = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        image.setRGB(0, 0, 0xFF112233);
+        var png = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(image, "png", png);
+        for (String id : java.util.List.of(spec.stillTexture(), spec.flowTexture())) {
+            String path = IC2RuntimeResourceCompiler.textureResourcePath(id);
+            output.put(path, png.toByteArray());
+            output.put(path + ".mcmeta", "{\"animation\":{}}".getBytes(StandardCharsets.UTF_8));
+        }
+        JsonObject levels = IC2RuntimeResourceCompiler.compileFluidBlock(spec.path(), output).getAsJsonObject("variants");
+        assertEquals(8, levels.size());
+        for (int level = 0; level < 8; level++) assertTrue(levels.has("level=" + level));
+        assertFalse(output.containsKey("models/item/coolant.json"));
+        FluidBucketModels.forge().compile(spec, output);
+        var forge = JsonParser.parseString(new String(output.get("models/item/coolant_bucket.json"), StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals("forge:fluid_container", forge.get("loader").getAsString());
+        assertEquals("forge:item/bucket", forge.get("parent").getAsString());
+        assertEquals("ic2:coolant", forge.get("fluid").getAsString());
+        assertTrue(forge.get("flip_gas").getAsBoolean());
+        FluidBucketModels.neoForge().compile(spec, output);
+        var neo = JsonParser.parseString(new String(output.get("models/item/coolant_bucket.json"), StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals("neoforge:fluid_container", neo.get("loader").getAsString());
+        assertEquals("neoforge:item/bucket", neo.get("parent").getAsString());
+        assertFalse(output.containsKey("textures/item/ic2ma_generated/fluid_bucket/coolant.png"));
+    }
+
+    @Test
     void rewritesLegacyPluralTextureIdsToModernAtlasPaths() {
         assertEquals("ic2:block/fence_iron",
                 IC2RuntimeResourceCompiler.normalizeLegacyTextureId("ic2:blocks/fence_iron"));

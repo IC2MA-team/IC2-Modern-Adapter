@@ -22,6 +22,7 @@ public final class IC2ModernAdapterClient implements ClientModInitializer {
         IC2PlaceholderColors.register();
         InDevTooltips.register();
         registerRenderLayers();
+        FluidClientRegistration.register();
         IC2RuntimeResources.register();
     }
 

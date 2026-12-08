@@ -94,7 +94,7 @@ public final class InDevContent {
 
         OriginalContentManifest content = OriginalContentManifest.get();
         Set<String> registered = new LinkedHashSet<>();
-        for (String path : content.registries().items()) {
+        for (String path : content.registries().runtimeItems()) {
             registered.add(content.namespace() + ":" + path);
         }
         Set<String> unknown = new LinkedHashSet<>(unique);

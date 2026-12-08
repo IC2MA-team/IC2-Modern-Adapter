@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.shipovskijkorp.ic2modernadapter.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "ic2_modern_adapter.forge.refmap.json",
+  "client": [
+    "Ic2FluidRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "Ic2GasImmersionMixin"
+  ]
+}

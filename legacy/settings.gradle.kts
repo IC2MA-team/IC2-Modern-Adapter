@@ -3,6 +3,7 @@ pluginManagement {
         gradlePluginPortal()
         mavenCentral()
         maven("https://maven.minecraftforge.net/")
+        maven("https://repo.spongepowered.org/repository/maven-public/")
         maven("https://maven.kikugie.dev/releases")
     }
 }

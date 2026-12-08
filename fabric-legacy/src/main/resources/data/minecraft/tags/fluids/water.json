@@ -1,0 +1,31 @@
+{
+  "replace": false,
+  "values": [
+    "ic2:uu_matter",
+    "ic2:flowing_uu_matter",
+    "ic2:construction_foam",
+    "ic2:flowing_construction_foam",
+    "ic2:coolant",
+    "ic2:flowing_coolant",
+    "ic2:creosote",
+    "ic2:flowing_creosote",
+    "ic2:hot_coolant",
+    "ic2:flowing_hot_coolant",
+    "ic2:pahoehoe_lava",
+    "ic2:flowing_pahoehoe_lava",
+    "ic2:biomass",
+    "ic2:flowing_biomass",
+    "ic2:biogas",
+    "ic2:flowing_biogas",
+    "ic2:distilled_water",
+    "ic2:flowing_distilled_water",
+    "ic2:hot_water",
+    "ic2:flowing_hot_water",
+    "ic2:weed_ex",
+    "ic2:flowing_weed_ex",
+    "ic2:heavy_water",
+    "ic2:flowing_heavy_water",
+    "ic2:milk",
+    "ic2:flowing_milk"
+  ]
+}

@@ -27,6 +27,7 @@ public final class IC2CreativeTab {
                 .displayItems((parameters, output) -> {
                     OriginalCreativeTabLayout.entries().forEach(entry -> acceptEntry(output, entry));
                     OreContent.creativeItems().forEach(output::accept);
+                    for (var spec : com.shipovskijkorp.ic2modernadapter.fluid.Ic2FluidSpec.values()) output.accept(IC2ContentRegistries.fluidBucket(spec.path()).get());
                 })
                 .build());
     }

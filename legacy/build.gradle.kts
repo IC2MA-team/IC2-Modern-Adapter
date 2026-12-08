@@ -7,6 +7,7 @@ plugins {
     java
     id("dev.kikugie.stonecutter")
     id("net.minecraftforge.gradle")
+    id("org.spongepowered.mixin")
 }
 
 val commonPropertiesFile = rootProject.file("../build.properties")
@@ -67,6 +68,7 @@ minecraft {
 
 repositories {
     mavenCentral()
+    maven("https://repo.spongepowered.org/repository/maven-public/")
     exclusiveContent {
         forRepository {
             maven("https://api.modrinth.com/maven") {
@@ -80,7 +82,13 @@ repositories {
     }
 }
 
+mixin {
+    add(sourceSets.main.get(), "ic2_modern_adapter.forge.refmap.json")
+    config("ic2_modern_adapter.forge.mixins.json")
+}
+
 dependencies {
+    annotationProcessor("org.spongepowered:mixin:0.8.5:processor")
     add("minecraft", "net.minecraftforge:forge:$minecraftVersion-$forgeVersion")
     compileOnly(fg.deobf("maven.modrinth:$jeiProject:$jeiVersion"))
     testImplementation("org.junit.jupiter:junit-jupiter:$junitVersion")
@@ -116,6 +124,7 @@ tasks.withType<Test>().configureEach {
 }
 
 tasks.named<Jar>("jar") {
+    manifest.attributes["MixinConfigs"] = "ic2_modern_adapter.forge.mixins.json"
     from(rootProject.file("../LICENSE")) {
         rename { "LICENSE_${modId}" }
     }

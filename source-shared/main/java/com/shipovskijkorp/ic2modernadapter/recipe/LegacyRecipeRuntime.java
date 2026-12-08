@@ -535,9 +535,9 @@ public final class LegacyRecipeRuntime {
             case "lava" -> "minecraft:lava_bucket".equals(itemId(stack))
                     || "fluid_cell/lava".equals(stacks.variantKey(stack));
             case "coolant" -> "fluid_cell/coolant".equals(stacks.variantKey(stack))
-                    || "ic2:coolant".equals(itemId(stack));
+                    || "ic2:coolant_bucket".equals(itemId(stack));
             default -> ("fluid_cell/" + fluid).equals(stacks.variantKey(stack))
-                    || ("ic2:" + fluid).equals(itemId(stack));
+                    || ("ic2:" + fluid + "_bucket").equals(itemId(stack));
         };
     }
 

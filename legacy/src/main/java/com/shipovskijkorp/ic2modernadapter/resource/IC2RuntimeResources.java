@@ -55,7 +55,7 @@ public final class IC2RuntimeResources {
             if (value == null) {
                 try {
                     Path source = OriginalIc2Locator.locate(FMLPaths.GAMEDIR.get());
-                    value = IC2RuntimeResourceCompiler.compile(source);
+                    value = IC2RuntimeResourceCompiler.compile(source, FluidBucketModels.forge());
                     compiled = value;
                     LOGGER.info("Compiled {} IC2 client resources and {} runtime recipes/data resources in memory from {}", value.clientSize(), value.serverDataSize(), source);
                 } catch (IOException | RuntimeException e) {

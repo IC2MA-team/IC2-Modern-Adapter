@@ -74,7 +74,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.WaterFluid;
+import com.shipovskijkorp.ic2modernadapter.fluid.Ic2FluidSpec;
+import com.shipovskijkorp.ic2modernadapter.fluid.Ic2FluidBlock;
+import com.shipovskijkorp.ic2modernadapter.fluid.Ic2WorldFluid;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.Items;
 
 /** Fabric registration of the static IC2 2.8.222 content surface. */
 public final class IC2ContentRegistries {
@@ -84,11 +88,13 @@ public final class IC2ContentRegistries {
     private static final Map<String, Supplier<? extends Block>> BLOCKS_BY_PATH = new LinkedHashMap<>();
     private static final Map<String, Supplier<? extends Item>> ITEMS_BY_PATH = new LinkedHashMap<>();
     private static final Map<String, Supplier<? extends Fluid>> FLUIDS_BY_PATH = new LinkedHashMap<>();
+    private static final Map<String, Supplier<? extends Fluid>> FLOWING_FLUIDS = new LinkedHashMap<>();
+    private static final Map<String, Supplier<? extends Item>> FLUID_BUCKETS = new LinkedHashMap<>();
     private static final Map<String, Supplier<? extends MobEffect>> EFFECTS_BY_PATH = new LinkedHashMap<>();
     private static final Map<String, Supplier<? extends EntityType<?>>> ENTITIES_BY_PATH = new LinkedHashMap<>();
     private static final Map<String, Supplier<? extends BlockEntityType<?>>> BLOCK_ENTITIES_BY_PATH =
             new LinkedHashMap<>();
-    private static final Set<String> BLOCK_ITEM_PATHS = Set.copyOf(MANIFEST.registries().blockItems());
+    private static final Set<String> BLOCK_ITEM_PATHS = Set.copyOf(MANIFEST.registries().runtimeBlockItems());
     private static boolean registered;
 
     public static synchronized void register() {
@@ -107,6 +113,16 @@ public final class IC2ContentRegistries {
                 adapterId("legacy_smelting"),
                 new LegacySmeltingRecipe.Serializer());
 
+        for (Ic2FluidSpec spec : Ic2FluidSpec.values()) {
+            Fluid source = Registry.register(BuiltInRegistries.FLUID, id(spec.path()), new Ic2WorldFluid(spec, true));
+            Fluid flowing = Registry.register(BuiltInRegistries.FLUID, id("flowing_" + spec.path()), new Ic2WorldFluid(spec, false));
+            FLUIDS_BY_PATH.put(spec.path(), () -> source);
+            FLOWING_FLUIDS.put(spec.path(), () -> flowing);
+            Item bucket = Registry.register(BuiltInRegistries.ITEM, id(spec.bucketPath()), new BucketItem(source,
+                    new Item.Properties().stacksTo(1).craftRemainder(Items.BUCKET)));
+            FLUID_BUCKETS.put(spec.path(), () -> bucket);
+        }
+
         for (String path : MANIFEST.registries().blocks()) {
             Block block = Registry.register(BuiltInRegistries.BLOCK, id(path), createPlaceholderBlock(path));
             BLOCKS_BY_PATH.put(path, () -> block);
@@ -121,7 +137,7 @@ public final class IC2ContentRegistries {
                         IC2VariantStacks::create,
                         CableBlockEntity::new));
 
-        for (String path : MANIFEST.registries().items()) {
+        for (String path : MANIFEST.registries().runtimeItems()) {
             Item item;
             if ("cable".equals(path)) {
                 item = new CableItem(new Item.Properties(), cableBlock, IC2VariantStacks::variantKey);
@@ -134,11 +150,6 @@ public final class IC2ContentRegistries {
             ITEMS_BY_PATH.put(path, () -> registeredItem);
         }
 
-        // One identity-only source fluid per original FluidName. Real fluid behavior comes later.
-        for (OriginalContentManifest.FluidIdentity fluid : MANIFEST.registries().fluids()) {
-            Fluid value = Registry.register(BuiltInRegistries.FLUID, id(fluid.path()), new WaterFluid.Source());
-            FLUIDS_BY_PATH.put(fluid.path(), () -> value);
-        }
 
         for (String path : MANIFEST.registries().mobEffects()) {
             MobEffect value = Registry.register(BuiltInRegistries.MOB_EFFECT, id(path), new RadiationEffect());
@@ -199,6 +210,14 @@ public final class IC2ContentRegistries {
         return require(ITEMS_BY_PATH, "item", path);
     }
 
+    public static Supplier<? extends Fluid> flowingFluid(String path) {
+        return require(FLOWING_FLUIDS, "flowing fluid", path);
+    }
+
+    public static Supplier<? extends Item> fluidBucket(String path) {
+        return require(FLUID_BUCKETS, "fluid bucket", path);
+    }
+
     public static Supplier<? extends Fluid> fluid(String path) {
         return require(FLUIDS_BY_PATH, "fluid", path);
     }
@@ -216,6 +235,8 @@ public final class IC2ContentRegistries {
     }
 
     private static Block createPlaceholderBlock(String path) {
+        Ic2FluidSpec fluid = Ic2FluidSpec.find(path);
+        if (fluid != null) return new Ic2FluidBlock(fluid);
         BlockBehaviour.Properties properties = placeholderProperties(path);
         int variantCount = SilverOreVariant.variantCount(path, MANIFEST.stackVariants(path).size());
         if ("te".equals(path)) {
@@ -419,8 +440,10 @@ public final class IC2ContentRegistries {
 
     private static void validateCoverage() {
         requireSameKeys("blocks", MANIFEST.registries().blocks(), BLOCKS_BY_PATH.keySet());
-        requireSameKeys("items", MANIFEST.registries().items(), ITEMS_BY_PATH.keySet());
+        requireSameKeys("items", MANIFEST.registries().runtimeItems(), ITEMS_BY_PATH.keySet());
         requireSameKeys("fluids", MANIFEST.registries().fluidPaths(), FLUIDS_BY_PATH.keySet());
+        requireSameKeys("flowing fluids", MANIFEST.registries().fluidPaths(), FLOWING_FLUIDS.keySet());
+        requireSameKeys("fluid buckets", MANIFEST.registries().fluidPaths(), FLUID_BUCKETS.keySet());
         requireSameKeys("mob effects", MANIFEST.registries().mobEffects(), EFFECTS_BY_PATH.keySet());
         requireSameKeys("entities", MANIFEST.registries().entities(), ENTITIES_BY_PATH.keySet());
         requireSameKeys("block entities", MANIFEST.registries().blockEntities(), BLOCK_ENTITIES_BY_PATH.keySet());
