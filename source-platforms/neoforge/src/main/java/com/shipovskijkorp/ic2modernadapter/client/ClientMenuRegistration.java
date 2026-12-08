@@ -1,0 +1,24 @@
+package com.shipovskijkorp.ic2modernadapter.client;
+import com.shipovskijkorp.ic2modernadapter.platform.client.MenuScreenCatalog;
+import com.shipovskijkorp.ic2modernadapter.platform.client.ScreenRegistrar;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
+import com.shipovskijkorp.ic2modernadapter.IC2ModernAdapter;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+
+@EventBusSubscriber(modid = IC2ModernAdapter.MOD_ID, value = Dist.CLIENT)
+public final class ClientMenuRegistration {
+    private ClientMenuRegistration() {}
+    @SubscribeEvent public static void onRegisterScreens(RegisterMenuScreensEvent event) {
+        MenuScreenCatalog.registerAll(new ScreenRegistrar() {
+            @Override public <M extends AbstractContainerMenu,S extends Screen & MenuAccess<M>> void register(MenuType<M> type, Factory<M,S> factory) {
+                event.register(type, factory::create);
+            }
+        });
+    }
+}

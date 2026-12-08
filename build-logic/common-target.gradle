@@ -1,0 +1,114 @@
+import org.gradle.api.tasks.bundling.Jar
+import org.gradle.api.tasks.compile.JavaCompile
+import org.gradle.api.tasks.testing.Test
+import org.gradle.language.jvm.tasks.ProcessResources
+
+// Applied by the loader build script, after the Java and loader plugins.
+def repositoryRoot = rootProject.file('../..').canonicalFile
+def common = new Properties()
+new File(repositoryRoot, 'build-config/common.properties').withInputStream { common.load(it) }
+def registry = new Properties()
+new File(repositoryRoot, 'build-config/targets.properties').withInputStream { registry.load(it) }
+def selector = new Properties()
+rootProject.file('targets.properties').withInputStream { selector.load(it) }
+def targetName = project.name
+def generation = selector.getProperty('generation')
+def target = { String key ->
+    def value = registry.getProperty("target.${targetName}.${key}")
+    if (value == null || value.trim().isEmpty()) {
+        throw new GradleException("Missing target property '${key}' for ${targetName}")
+    }
+    value.trim()
+}
+def shared = { String key ->
+    def value = common.getProperty("common.${key}")
+    if (value == null || value.trim().isEmpty()) {
+        throw new GradleException("Missing common property '${key}'")
+    }
+    value.trim()
+}
+if (target('build.generation') != generation) {
+    throw new GradleException("Target ${targetName} belongs to another build generation")
+}
+def family = target('source.family')
+def loader = target('source.platform')
+def javaVersion = target('java_version').toInteger()
+def modId = shared('mod.id')
+version = "${shared('mod.version')}+${targetName}"
+group = shared('mod.group')
+base.archivesName.set(shared('mod.archive_name'))
+java.toolchain.languageVersion.set(JavaLanguageVersion.of(javaVersion))
+
+// The maintained source roots are disjoint for each target. No generated copies
+// or external Python preprocessing are required; IDEs see the canonical files.
+def roots = [
+    shared('source.shared_root'),
+    "source-families/${family}",
+    "source-platforms/${loader}",
+    "source-family-platforms/${family}/${loader}",
+    "version-src/${targetName}"
+].collect { new File(repositoryRoot, it.toString()) }
+sourceSets {
+    main {
+        java.setSrcDirs(roots.collect { new File(it, 'src/main/java') })
+        resources.setSrcDirs(roots.collect { new File(it, 'src/main/resources') })
+    }
+    test {
+        java.setSrcDirs(roots.collect { new File(it, 'src/test/java') })
+        resources.setSrcDirs(roots.collect { new File(it, 'src/test/resources') })
+    }
+}
+
+repositories { mavenCentral() }
+dependencies {
+    testImplementation "org.junit.jupiter:junit-jupiter:${shared('deps.junit')}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation "com.google.code.gson:gson:${shared('deps.gson')}"
+}
+
+def resourceTokens = [
+    mod_id: modId,
+    mod_name: shared('mod.name'),
+    mod_version: project.version.toString(),
+    mod_authors: shared('mod.authors'),
+    mod_license: shared('mod.license'),
+    minecraft_version: target('minecraft_version'),
+    java_version: javaVersion
+]
+// Each loader contributes only its own metadata tokens.
+if (loader == 'forge') {
+    resourceTokens.putAll(forge_version: target('forge_version'), pack_format: target('pack_format'))
+} else if (loader == 'neoforge') {
+    resourceTokens.putAll(neo_version: target('neo_version'), pack_format: target('pack_format'),
+        minecraft_version_range: target('minecraft_version_range'), loader_version_range: target('loader_version_range'))
+} else if (loader == 'fabric') {
+    resourceTokens.putAll(loader_version: target('fabric_loader_version'), minecraft_dependency: target('minecraft_dependency'))
+}
+tasks.named('processResources', ProcessResources) {
+    inputs.properties(resourceTokens)
+    filesMatching(['META-INF/mods.toml', 'META-INF/neoforge.mods.toml', 'fabric.mod.json', 'pack.mcmeta']) {
+        expand(resourceTokens)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    if (loader == 'fabric') options.release.set(javaVersion)
+}
+tasks.withType(Test).configureEach { useJUnitPlatform() }
+
+def bundledLicense = new File(repositoryRoot, 'LICENSE')
+def licenseName = "LICENSE_${modId}".toString()
+tasks.named('jar', Jar) {
+    from(bundledLicense) { rename('LICENSE', licenseName) }
+}
+
+// Expose the small configuration contract to the loader adapter.
+ext.ic2Target = [
+    loader: loader, family: family, modId: modId,
+    runDirectory: new File(repositoryRoot, "run/${generation}/${targetName}"),
+    minecraftVersion: target('minecraft_version'),
+    javaVersion: javaVersion,
+    jei: "maven.modrinth:${shared('deps.modrinth.jei_project')}:${target('jei_version')}".toString(),
+    targetProperty: target
+]

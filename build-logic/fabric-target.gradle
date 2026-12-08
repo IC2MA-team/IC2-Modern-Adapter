@@ -1,0 +1,55 @@
+import org.gradle.api.tasks.bundling.Jar
+import org.gradle.api.tasks.JavaExec
+
+def cfg = project.ext.ic2Target
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+dependencies {
+    minecraft "com.mojang:minecraft:${cfg.minecraftVersion}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${cfg.targetProperty.call('fabric_loader_version')}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${cfg.targetProperty.call('fabric_api_version')}"
+    if (cfg.family == 'old') modCompileOnlyApi cfg.jei
+    else modCompileOnly cfg.jei
+    modRuntimeOnly cfg.jei
+    // Bundle only BRRP, never the original IC2 archive or its resources.
+    modImplementation(include("maven.modrinth:JnrDtPAE:${cfg.targetProperty.call('brrp_version')}"))
+}
+tasks.named('jar', Jar) {
+    destinationDirectory.set(layout.buildDirectory.dir('devlibs'))
+    archiveClassifier.set('dev')
+}
+tasks.named('remapJar') {
+    archiveClassifier.set('')
+    destinationDirectory.set(layout.buildDirectory.dir('libs'))
+}
+
+// Loom 1.8 treats runDir as relative to projectDir when resolving resources.
+// A relative path also avoids embedding the developer's checkout path in IDE files.
+def clientRunPath = cfg.family == 'old'
+        ? project.projectDir.toPath().toAbsolutePath().normalize()
+            .relativize(cfg.runDirectory.toPath().toAbsolutePath().normalize())
+            .toString().replace(File.separator, '/')
+        : cfg.runDirectory.absolutePath
+loom {
+    runs {
+        client {
+            client()
+            runDir = clientRunPath
+            vmArg '-Xmx4G'
+            ideConfigGenerated = false // checked-in .run configurations own IDE launches
+        }
+    }
+}
+// Do not run Minecraft with the newer Gradle daemon JDK.
+def gameLauncher = javaToolchains.launcherFor {
+    languageVersion = JavaLanguageVersion.of(cfg.javaVersion)
+}
+tasks.withType(JavaExec).configureEach {
+    if (name == 'runClient') javaLauncher.set(gameLauncher)
+}

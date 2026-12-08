@@ -1,0 +1,48 @@
+buildscript {
+    repositories { maven { url = 'https://repo.spongepowered.org/repository/maven-public/' } }
+    dependencies { classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT' }
+}
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '6.0.54'
+}
+apply plugin: 'org.spongepowered.mixin'
+apply from: rootProject.file('../../build-logic/common-target.gradle')
+
+def cfg = project.ext.ic2Target
+minecraft {
+    mappings('official', cfg.minecraftVersion)
+    runs {
+        client {
+            workingDirectory cfg.runDirectory
+            jvmArg '-Xmx4G'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', file('build/createSrgToMcp/output.srg').absolutePath
+            mods {
+                create(cfg.modId) { source sourceSets.main }
+            }
+        }
+    }
+}
+repositories {
+    maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        forRepositories(fg.repository)
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+mixin {
+    add sourceSets.main, 'ic2_modern_adapter.forge.refmap.json'
+    config 'ic2_modern_adapter.forge.mixins.json'
+}
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    minecraft "net.minecraftforge:forge:${cfg.minecraftVersion}-${cfg.targetProperty.call('forge_version')}"
+    compileOnly fg.deobf(cfg.jei)
+    runtimeOnly fg.deobf(cfg.jei)
+}
+tasks.named('jar') { manifest.attributes('MixinConfigs': 'ic2_modern_adapter.forge.mixins.json') }
+// Collect only after ForgeGradle has reobfuscated the production jar.
+tasks.named('jar') { finalizedBy 'reobfJar' }
+tasks.named('assemble') { dependsOn 'reobfJar' }

@@ -7,12 +7,8 @@
 **/runs/
 **/out/
 
-# Stonecutter generated/version workspaces
-legacy/versions/*/src/
-modern/versions/*/src/
-legacy/versions/1.20.1-forge/logs/
-modern/versions/1.21.1-neoforge/logs/
-
-# Bootstrap-downloaded Gradle wrapper binaries
-legacy/gradle/wrapper/gradle-wrapper.jar
-modern/gradle/wrapper/gradle-wrapper.jar
+# Stonecutter-generated target workspaces (sources live in the repository layers).
+builds/*/versions/
+builds/*/src/
+# Locally supplied IC2 archives and extracted resources must not enter the repository.
+**/ic2-original/

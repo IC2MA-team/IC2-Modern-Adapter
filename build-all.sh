@@ -1,46 +1,35 @@
 #!/bin/sh
 set -eu
-
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-CONFIG="$ROOT/build.properties"
+GENERATIONS="$ROOT/build-config/generations.properties"
+TARGETS="$ROOT/build-config/targets.properties"
+COMMON="$ROOT/build-config/common.properties"
 OUT="$ROOT/build/libs"
-
-if [ ! -f "$CONFIG" ]; then
-    echo "Missing shared build configuration: $CONFIG" >&2
-    exit 1
-fi
-
-SOURCE_FAMILIES=$(sed -n 's/^sourceFamilies[[:space:]]*=[[:space:]]*//p' "$CONFIG" | tail -n 1)
-if [ -z "$SOURCE_FAMILIES" ]; then
-    echo "Missing sourceFamilies in $CONFIG" >&2
-    exit 1
-fi
-
-FAMILIES=$(printf '%s' "$SOURCE_FAMILIES" | tr ',' ' ')
-
+property() {
+    awk -v key="$2" 'index($0, key "=")==1 {print substr($0,length(key)+2); exit}' "$1"
+}
+case "${1:-build}" in
+    build|buildAndCollect) COLLECTOR=buildAndCollect ;;
+    assemble) COLLECTOR=assembleAndCollect ;;
+    *) echo "Usage: $0 [build|assemble]" >&2; exit 2 ;;
+esac
+FAMILIES=$(property "$GENERATIONS" generations | tr ',' ' ')
+TARGET_LIST=$(property "$TARGETS" targets | tr ',' ' ')
+ARCHIVE_NAME=$(property "$COMMON" common.mod.archive_name)
+MOD_VERSION=$(property "$COMMON" common.mod.version)
 rm -rf "$OUT"
 mkdir -p "$OUT"
-
 for family in $FAMILIES; do
-    FAMILY_DIR="$ROOT/$family"
-    if [ ! -d "$FAMILY_DIR" ]; then
-        echo "Configured source family does not exist: $FAMILY_DIR" >&2
-        exit 1
-    fi
-
+    family_dir="$ROOT/$(property "$GENERATIONS" "generation.$family.root")"
+    rm -rf "$family_dir/build/libs"
     echo "==> Building $family family"
-    (
-        cd "$FAMILY_DIR"
-        ./gradlew buildAndCollect --no-daemon
-    )
+    (cd "$family_dir" && ./gradlew "$COLLECTOR" --no-daemon)
+    for target in $TARGET_LIST; do
+        [ "$(property "$TARGETS" "target.$target.build.generation")" = "$family" ] || continue
+        artifact="$family_dir/build/libs/$ARCHIVE_NAME-$MOD_VERSION+$target.jar"
+        [ -f "$artifact" ] || { echo "Missing release artifact: $artifact" >&2; exit 1; }
+        cp "$artifact" "$OUT/"
+    done
 done
-
-for family in $FAMILIES; do
-    FAMILY_OUT="$ROOT/$family/build/libs"
-    if [ -d "$FAMILY_OUT" ]; then
-        find "$FAMILY_OUT" -maxdepth 1 -type f -name '*.jar' -exec cp {} "$OUT"/ \;
-    fi
-done
-
 echo "==> Collected artifacts:"
-find "$OUT" -maxdepth 1 -type f -name '*.jar' -printf '    %f\n' | sort
+for jar in "$OUT"/*.jar; do printf '    %s\n' "${jar##*/}"; done
