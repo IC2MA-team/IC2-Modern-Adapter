@@ -214,7 +214,8 @@ public final class OriginalContentManifest {
         /** Modern inventory roots; legacy fluid ItemBlocks are intentionally not registered. */
         public List<String> runtimeItems() {
             Set<String> fluidIds = Set.copyOf(fluidPaths());
-            return items.stream().filter(path -> !fluidIds.contains(path)).toList();
+            return java.util.stream.Stream.concat(items.stream().filter(path -> !fluidIds.contains(path)),
+                    java.util.stream.Stream.of("tritium_fuel_rod")).toList();
         }
 
         public List<String> runtimeBlockItems() {

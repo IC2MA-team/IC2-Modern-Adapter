@@ -4,7 +4,8 @@
   "package": "com.shipovskijkorp.ic2modernadapter.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "Ic2GasImmersionMixin"
+    "Ic2GasImmersionMixin",
+    "MilkRadiationMixin"
   ],
   "injectors": {
     "defaultRequire": 1

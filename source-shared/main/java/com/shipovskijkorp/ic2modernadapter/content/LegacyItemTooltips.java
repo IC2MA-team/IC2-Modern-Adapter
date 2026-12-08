@@ -329,25 +329,15 @@ public final class LegacyItemTooltips {
             }
             default -> { }
         }
-        int maximum = switch (path) {
-            case "heat_storage", "advanced_heat_exchanger", "lithium_fuel_rod", "depleted_isotope_fuel_rod",
-                 "mox_fuel_rod", "dual_mox_fuel_rod", "quad_mox_fuel_rod" -> 10000;
-            case "tri_heat_storage", "neutron_reflector" -> 30000;
-            case "hex_heat_storage" -> 60000;
-            case "heat_exchanger" -> 2500;
-            case "reactor_heat_exchanger", "component_heat_exchanger" -> 5000;
-            case "heat_vent", "reactor_heat_vent", "overclocked_heat_vent", "advanced_heat_vent" -> 1000;
-            case "rsh_condensator", "uranium_fuel_rod", "dual_uranium_fuel_rod", "quad_uranium_fuel_rod" -> 20000;
-            case "lzh_condensator" -> 100000;
-            case "thick_neutron_reflector" -> 120000;
-            default -> 0;
-        };
-        if (maximum > 0) {
-            int damage = Math.max(0, Math.min(maximum,
-                    stack.isDamageableItem() ? stack.getDamageValue() : data.getInt("advDmg")));
+        var reactorComponent = com.shipovskijkorp.ic2modernadapter.reactor.ReactorStacks.spec(stack);
+        if (reactorComponent != null && reactorComponent.capacity() > 0) {
+            int maximum = reactorComponent.capacity();
+            int damage = com.shipovskijkorp.ic2modernadapter.reactor.ReactorStacks.damage(stack);
             tooltip.add(Component.empty().append(Component.translatable("ic2.reactoritem.durability"))
                     .append(" " + (maximum - damage) + "/" + maximum));
-            if (damage > 0 && (path.endsWith("heat_storage") || path.endsWith("heat_exchanger") || path.endsWith("heat_vent"))) {
+            if (damage > 0 && (reactorComponent.kind() == com.shipovskijkorp.ic2modernadapter.reactor.ReactorComponent.Kind.STORAGE
+                    || reactorComponent.kind() == com.shipovskijkorp.ic2modernadapter.reactor.ReactorComponent.Kind.VENT
+                    || reactorComponent.kind() == com.shipovskijkorp.ic2modernadapter.reactor.ReactorComponent.Kind.EXCHANGER)) {
                 tooltip.add(Component.translatable("ic2.reactoritem.heatwarning.line1"));
                 tooltip.add(Component.translatable("ic2.reactoritem.heatwarning.line2"));
             }

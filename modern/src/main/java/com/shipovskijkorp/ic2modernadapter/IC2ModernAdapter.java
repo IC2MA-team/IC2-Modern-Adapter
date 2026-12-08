@@ -25,6 +25,7 @@ public final class IC2ModernAdapter {
         com.shipovskijkorp.ic2modernadapter.worldgen.RubberTreeWorldGen.register(modEventBus);
         com.shipovskijkorp.ic2modernadapter.content.item.tool.ToolInteractionPlatform.register();
         GeneratorPlatform.register(modEventBus);
+        modEventBus.addListener(com.shipovskijkorp.ic2modernadapter.reactor.NeoReactorCapabilities::register);
         FurnacePlatform.register(modEventBus);
         EuStoragePlatform.register(modEventBus);
         MachinePlatform.register(modEventBus);

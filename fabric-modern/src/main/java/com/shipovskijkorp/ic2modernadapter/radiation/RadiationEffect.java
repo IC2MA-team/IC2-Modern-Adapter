@@ -14,17 +14,15 @@ public final class RadiationEffect extends MobEffect {
     @Override
     public boolean applyEffectTick(LivingEntity entity, int amplifier) {
         if (HazmatSuit.hasCompleteSuit(entity)) {
-            RadiationPlatform.clear(entity);
             return true;
         }
-        entity.hurt(RadiationDamage.source(entity), (amplifier / 100.0F) + 0.5F);
+        entity.hurt(RadiationDamage.source(entity), RadiationRules.damage(amplifier));
         return true;
     }
 
     @Override
     public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-        int rate = 25 >> amplifier;
-        return rate > 0 ? duration % rate == 0 : true;
+        return RadiationRules.ticks(duration, amplifier);
     }
 
     @Override

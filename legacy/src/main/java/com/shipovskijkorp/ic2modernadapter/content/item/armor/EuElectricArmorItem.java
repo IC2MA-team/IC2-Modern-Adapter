@@ -15,8 +15,11 @@ public final class EuElectricArmorItem extends TranslatedArmorItem implements Sp
     @Override public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level level,
             net.minecraft.world.entity.Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, level, entity, slot, selected);
-        if (!level.isClientSide() && entity instanceof net.minecraft.server.level.ServerPlayer player)
+        if (!level.isClientSide() && entity instanceof net.minecraft.server.level.ServerPlayer player) {
             NightVisionModule.tick(stack, player);
+            if (spec == EuElectricItemSpec.QUANTUM_HELMET)
+                com.shipovskijkorp.ic2modernadapter.radiation.RadiationPlatform.treatWithQuantumHelmet(player, stack);
+        }
     }
     @Override public boolean isBarVisible(ItemStack stack) { return EuItemManager.showBar(stack); }
     @Override public int getBarWidth(ItemStack stack) { return EuItemManager.barWidth(stack); }

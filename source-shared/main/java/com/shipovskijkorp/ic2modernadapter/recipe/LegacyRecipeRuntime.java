@@ -3,6 +3,7 @@ package com.shipovskijkorp.ic2modernadapter.recipe;
 import com.shipovskijkorp.ic2modernadapter.content.VanillaBasalt;
 
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuItemManager;
+import com.shipovskijkorp.ic2modernadapter.reactor.ReactorStacks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -64,7 +65,12 @@ public final class LegacyRecipeRuntime {
             }
             ItemStack result = target.copy();
             result.setCount(1);
-            if (result.isDamageableItem()) {
+            var reactorComponent = com.shipovskijkorp.ic2modernadapter.reactor.ReactorStacks.spec(result);
+            if (reactorComponent != null && reactorComponent.kind() == com.shipovskijkorp.ic2modernadapter.reactor.ReactorComponent.Kind.CONDENSATOR) {
+                long repaired = (long) definition.fillerAmount() * fillers;
+                int damage = com.shipovskijkorp.ic2modernadapter.reactor.ReactorStacks.damage(result);
+                com.shipovskijkorp.ic2modernadapter.reactor.ReactorStacks.setDamage(result, (int)Math.max(0L, damage - repaired));
+            } else if (result.isDamageableItem()) {
                 long repaired = (long) definition.fillerAmount() * fillers;
                 int newDamage = (int) Math.max(0L, (long) result.getDamageValue() - repaired);
                 result.setDamageValue(newDamage);
@@ -119,7 +125,7 @@ public final class LegacyRecipeRuntime {
             DamageToken damage = parseDamageToken(normalizedToken);
             result = stackForItemId(damage.itemId());
             if (!result.isEmpty()) {
-                result.setDamageValue(damage.damage());
+                ReactorStacks.setRecipeDamage(result, damage.damage());
             }
         } else if (normalizedToken.startsWith("item:")) {
             result = stackForItemId(normalizedToken.substring("item:".length()));
@@ -395,7 +401,7 @@ public final class LegacyRecipeRuntime {
         }
         if (token.startsWith("damage:")) {
             DamageToken damage = parseDamageToken(token);
-            return damage.itemId().equals(itemId(stack)) && stack.getDamageValue() == damage.damage();
+            return damage.itemId().equals(itemId(stack)) && ReactorStacks.recipeDamage(stack) == damage.damage();
         }
         if (token.startsWith("variant:")) {
             return token.substring("variant:".length()).equals(stacks.variantKey(stack));

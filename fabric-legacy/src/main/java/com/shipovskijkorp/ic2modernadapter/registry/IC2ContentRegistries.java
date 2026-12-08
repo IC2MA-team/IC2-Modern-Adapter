@@ -6,6 +6,7 @@ import com.shipovskijkorp.ic2modernadapter.content.block.PickableLegacyVariantBl
 import com.shipovskijkorp.ic2modernadapter.worldgen.SilverOreVariant;
 import com.shipovskijkorp.ic2modernadapter.content.block.LegacyTeBlock;
 import com.shipovskijkorp.ic2modernadapter.generator.GeneratorBlockEntity;
+import com.shipovskijkorp.ic2modernadapter.reactor.*;
 import com.shipovskijkorp.ic2modernadapter.furnace.FurnaceSpec;
 import com.shipovskijkorp.ic2modernadapter.furnace.IronFurnaceBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.furnace.ElectricFurnaceBlockEntity;
@@ -172,7 +173,11 @@ public final class IC2ContentRegistries {
             MachineSpec machine = MachineSpec.fromBlockEntityPath(path);
             FurnaceSpec furnace = FurnaceSpec.fromBlockEntityPath(path);
             BlockEntityType<?> type;
-            if ("generator".equals(path)) {
+            if ("nuclear_reactor".equals(path)) {
+                type = BlockEntityType.Builder.of(ReactorBlockEntity::new, teBlock).build(null);
+            } else if (ReactorBlockEntity.isPartPath(path)) {
+                type = BlockEntityType.Builder.of((pos, state) -> new PlatformReactorPart(blockEntityType(path).get(), pos, state), teBlock).build(null);
+            } else if ("generator".equals(path)) {
                 type = BlockEntityType.Builder.of(GeneratorBlockEntity::new, teBlock).build(null);
             } else if (storage != null) {
                 type = BlockEntityType.Builder.of(
@@ -245,6 +250,8 @@ public final class IC2ContentRegistries {
                     variantCount,
                     IC2VariantStacks::placementVariantIndex,
                     GeneratorBlockEntity::new,
+                    ReactorBlockEntity::new,
+                    (pos, state) -> new PlatformReactorPart(blockEntityType(ReactorStructure.path(ReactorStructure.variant(state))).get(), pos, state),
                     EuStorageBlockEntity::new,
                     IC2ContentRegistries::createMachineBlockEntity,
                     IC2ContentRegistries::createFurnaceBlockEntity,
@@ -339,6 +346,8 @@ public final class IC2ContentRegistries {
     }
 
     private static Item createStandaloneItem(String path) {
+        if (ReactorComponent.find(path) != null) return new ReactorComponentItem(path, new Item.Properties());
+        if ("upgrade".equals(path)) return new ReactorUpgradeItem(new Item.Properties());
         if ("debug_item".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.EuDebugItem(
                 path, new Item.Properties().stacksTo(1), IC2VariantStacks::variantKey);
         if ("wrench".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.tool.ClassicWrenchItem(

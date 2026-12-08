@@ -1,5 +1,7 @@
 package com.shipovskijkorp.ic2modernadapter.content.item.armor;
 
+import com.shipovskijkorp.ic2modernadapter.energy.item.EuItemManager;
+import com.shipovskijkorp.ic2modernadapter.radiation.RadiationProtection;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -31,15 +33,27 @@ public final class HazmatSuit {
         return id != null && NAMESPACE.equals(id.getNamespace()) && PIECES.contains(id.getPath());
     }
 
+    private static final Map<EquipmentSlot, String> QUANTUM = Map.of(
+            EquipmentSlot.HEAD, "quantum_helmet", EquipmentSlot.CHEST, "quantum_chestplate",
+            EquipmentSlot.LEGS, "quantum_leggings", EquipmentSlot.FEET, "quantum_boots");
+
+    public static boolean protectsSlot(LivingEntity entity, EquipmentSlot slot) {
+        ItemStack stack = entity.getItemBySlot(slot);
+        if (stack.isEmpty()) return false;
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (id != null && NAMESPACE.equals(id.getNamespace())) {
+            if (id.getPath().equals(REQUIRED.get(slot))) return true;
+            if (id.getPath().equals(QUANTUM.get(slot))) return EuItemManager.stored(stack) > 0;
+        }
+        return stack.getItem() instanceof RadiationProtection protection
+                && protection.protectsFromRadiation(stack, entity, slot);
+    }
+
     public static boolean hasCompleteSuit(LivingEntity entity) {
         Objects.requireNonNull(entity, "entity");
-        for (Map.Entry<EquipmentSlot, String> entry : REQUIRED.entrySet()) {
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(entity.getItemBySlot(entry.getKey()).getItem());
-            if (id == null || !NAMESPACE.equals(id.getNamespace()) || !entry.getValue().equals(id.getPath())) {
-                return false;
-            }
-        }
-        return true;
+        return com.shipovskijkorp.ic2modernadapter.radiation.RadiationRules.completeProtection(
+                protectsSlot(entity, EquipmentSlot.HEAD), protectsSlot(entity, EquipmentSlot.CHEST),
+                protectsSlot(entity, EquipmentSlot.LEGS), protectsSlot(entity, EquipmentSlot.FEET));
     }
 
     public static int countPieces(LivingEntity entity) {

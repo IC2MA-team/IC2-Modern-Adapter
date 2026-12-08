@@ -2,6 +2,9 @@ package com.shipovskijkorp.ic2modernadapter.generator;
 
 import com.shipovskijkorp.ic2modernadapter.IC2ModernAdapter;
 import com.shipovskijkorp.ic2modernadapter.menu.GeneratorMenu;
+import com.shipovskijkorp.ic2modernadapter.menu.ReactorMenu;
+import com.shipovskijkorp.ic2modernadapter.menu.ReactorPortMenu;
+import com.shipovskijkorp.ic2modernadapter.reactor.*;
 import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,6 +27,13 @@ public final class GeneratorPlatform {
             () -> new MenuType<>((id, inventory) -> new GeneratorMenu(menuType(), id, inventory),
                     FeatureFlags.DEFAULT_FLAGS));
 
+    private static final java.util.function.Supplier<MenuType<ReactorMenu>> REACTOR_MENU = MENUS.register("nuclear_reactor",
+            () -> new MenuType<>((id, inv) -> new ReactorMenu(reactorMenuType(), id, inv), FeatureFlags.DEFAULT_FLAGS));
+    private static final java.util.function.Supplier<MenuType<ReactorPortMenu>> REACTOR_PORT_MENU = MENUS.register("reactor_fluid_port",
+            () -> new MenuType<>((id, inv) -> new ReactorPortMenu(reactorPortMenuType(), id, inv), FeatureFlags.DEFAULT_FLAGS));
+    public static MenuType<ReactorPortMenu> reactorPortMenuType() { return REACTOR_PORT_MENU.get(); }
+    public static MenuType<ReactorMenu> reactorMenuType() { return REACTOR_MENU.get(); }
+
     public static void register(IEventBus modEventBus) {
         MENUS.register(modEventBus);
         GeneratorFuelHooks.install(
@@ -45,7 +55,21 @@ public final class GeneratorPlatform {
         if (player.isShiftKeyDown()) {
             return;
         }
-        if (!(event.getLevel().getBlockEntity(event.getPos()) instanceof GeneratorBlockEntityBase generator)) {
+        var clicked = event.getLevel().getBlockEntity(event.getPos());
+        if (clicked instanceof ReactorPartBlockEntity port && port.isFluidPort()) {
+            player.openMenu(port);
+            event.setCancellationResult(InteractionResult.CONSUME);
+            event.setCanceled(true);
+            return;
+        }
+        ReactorBlockEntityBase reactor = clicked instanceof ReactorBlockEntityBase core ? core : clicked instanceof ReactorPartBlockEntity part ? part.menuReactor() : null;
+        if (reactor != null) {
+            player.openMenu(reactor);
+            event.setCancellationResult(InteractionResult.CONSUME);
+            event.setCanceled(true);
+            return;
+        }
+        if (!(clicked instanceof GeneratorBlockEntityBase generator)) {
             return;
         }
         player.openMenu(generator);

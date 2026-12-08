@@ -53,7 +53,7 @@ public class LegacyVariantFacingBlock extends Block {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         int variant = resolvePlacementVariant(context.getItemInHand());
-        Direction facing = variant == GeneratorConstants.VARIANT_INDEX || MachineSpec.isMachineVariantIndex(variant) || FurnaceSpec.isFurnaceVariantIndex(variant)
+        Direction facing = variant == GeneratorConstants.VARIANT_INDEX || variant == com.shipovskijkorp.ic2modernadapter.reactor.ReactorStructure.CORE || MachineSpec.isMachineVariantIndex(variant) || FurnaceSpec.isFurnaceVariantIndex(variant)
                 ? context.getHorizontalDirection().getOpposite()
                 : context.getNearestLookingDirection().getOpposite();
         var storage = com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageSpec.fromVariantIndex(variant);

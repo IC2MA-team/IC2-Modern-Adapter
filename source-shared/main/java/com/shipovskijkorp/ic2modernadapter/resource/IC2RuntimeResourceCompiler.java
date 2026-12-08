@@ -274,6 +274,9 @@ public final class IC2RuntimeResourceCompiler {
                     .forEach((key, value) -> language.addProperty(key, value));
             if ("ru_ru".equals(locale)) language.addProperty("ic2.resource.silver_ore", "Серебряная руда");
             if ("en_us".equals(locale)) language.addProperty("ic2.resource.silver_ore", "Silver Ore");
+            // No tritium name was shipped in the reference language bundle.
+            if (!language.has("ic2.tritium_fuel_rod")) language.addProperty("ic2.tritium_fuel_rod",
+                    "ru_ru".equals(locale) ? "\u0422\u043e\u043f\u043b\u0438\u0432\u043d\u044b\u0439 \u0441\u0442\u0435\u0440\u0436\u0435\u043d\u044c (\u0442\u0440\u0438\u0442\u0438\u0439)" : "Fuel Rod (Tritium)");
 
             for (Ic2FluidSpec spec : Ic2FluidSpec.values()) {
                 if (language.has(spec.translationKey())) {

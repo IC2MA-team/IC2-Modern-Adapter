@@ -26,6 +26,7 @@ public final class IC2ModernAdapter implements ModInitializer {
         IC2RuntimeResources.register();
         com.shipovskijkorp.ic2modernadapter.content.item.tool.ToolInteractionPlatform.register();
         GeneratorPlatform.register();
+        com.shipovskijkorp.ic2modernadapter.reactor.ReactorFluidStorage.register();
         FurnacePlatform.register();
         EuStoragePlatform.register();
         MachinePlatform.register();

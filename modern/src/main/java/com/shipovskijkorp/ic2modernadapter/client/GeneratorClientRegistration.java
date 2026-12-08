@@ -2,6 +2,8 @@ package com.shipovskijkorp.ic2modernadapter.client;
 
 import com.shipovskijkorp.ic2modernadapter.IC2ModernAdapter;
 import com.shipovskijkorp.ic2modernadapter.client.screen.GeneratorScreen;
+import com.shipovskijkorp.ic2modernadapter.client.screen.ReactorScreen;
+import com.shipovskijkorp.ic2modernadapter.client.screen.ReactorPortScreen;
 import com.shipovskijkorp.ic2modernadapter.generator.GeneratorPlatform;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -14,6 +16,8 @@ public final class GeneratorClientRegistration {
     @SubscribeEvent
     public static void onRegisterScreens(RegisterMenuScreensEvent event) {
         event.register(GeneratorPlatform.menuType(), GeneratorScreen::new);
+        event.register(GeneratorPlatform.reactorMenuType(), ReactorScreen::new);
+        event.register(GeneratorPlatform.reactorPortMenuType(), ReactorPortScreen::new);
     }
 
     private GeneratorClientRegistration() {

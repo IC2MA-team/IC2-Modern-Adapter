@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /** IC2 item that applies the original inventory radiation exposure while carried. */
-public final class RadioactiveItem extends LegacyTranslatedItem {
+public class RadioactiveItem extends LegacyTranslatedItem {
     private final String itemPath;
     private final Function<ItemStack, String> variantResolver;
 

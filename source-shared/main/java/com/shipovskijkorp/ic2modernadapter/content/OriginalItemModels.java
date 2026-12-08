@@ -105,6 +105,7 @@ public final class OriginalItemModels {
             case "dual_mox_fuel_rod" -> "reactor/fuel_rod/dual_mox";
             case "quad_mox_fuel_rod" -> "reactor/fuel_rod/quad_mox";
             case "lithium_fuel_rod" -> "reactor/fuel_rod/lithium";
+            case "tritium_fuel_rod" -> "reactor/fuel_rod/tritium";
             case "depleted_isotope_fuel_rod" -> "reactor/fuel_rod/depleted_isotope";
 
             case "mug", "booze_mug" -> "brewing/mug_empty";

@@ -1,5 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.content.block;
 
+import com.shipovskijkorp.ic2modernadapter.reactor.*;
 import com.shipovskijkorp.ic2modernadapter.energy.storage.AbstractEuStorageBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageSpec;
 import com.shipovskijkorp.ic2modernadapter.generator.GeneratorBlockEntityBase;
@@ -60,6 +61,8 @@ public final class LegacyTeBlock extends LegacyVariantFacingBlock implements Ent
     }
 
     private final BiFunction<BlockPos, BlockState, ? extends BlockEntity> generatorFactory;
+    private final BiFunction<BlockPos, BlockState, ? extends BlockEntity> reactorFactory;
+    private final BiFunction<BlockPos, BlockState, ? extends BlockEntity> reactorPartFactory;
     private final StorageFactory storageFactory;
     private final MachineFactory machineFactory;
     private final FurnaceFactory furnaceFactory;
@@ -70,12 +73,16 @@ public final class LegacyTeBlock extends LegacyVariantFacingBlock implements Ent
             int variantCount,
             ToIntFunction<ItemStack> variantResolver,
             BiFunction<BlockPos, BlockState, ? extends BlockEntity> generatorFactory,
+            BiFunction<BlockPos, BlockState, ? extends BlockEntity> reactorFactory,
+            BiFunction<BlockPos, BlockState, ? extends BlockEntity> reactorPartFactory,
             StorageFactory storageFactory,
             MachineFactory machineFactory,
             FurnaceFactory furnaceFactory,
             Function<String, ItemStack> variantStackFactory) {
         super(properties, variantCount, variantResolver);
         this.generatorFactory = generatorFactory;
+        this.reactorFactory = reactorFactory;
+        this.reactorPartFactory = reactorPartFactory;
         this.storageFactory = storageFactory;
         this.machineFactory = machineFactory;
         this.furnaceFactory = furnaceFactory;
@@ -124,7 +131,9 @@ public final class LegacyTeBlock extends LegacyVariantFacingBlock implements Ent
     @Override
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         String implementedVariant = null;
-        if (isGenerator(state)) {
+        if (ReactorStructure.isCore(state) || ReactorStructure.isPart(state)) {
+            implementedVariant = "te/" + ReactorStructure.path(ReactorStructure.variant(state));
+        } else if (isGenerator(state)) {
             implementedVariant = GeneratorConstants.VARIANT_KEY;
         } else {
             EuStorageSpec storage = EuStorageSpec.fromBlockState(state);
@@ -171,6 +180,8 @@ public final class LegacyTeBlock extends LegacyVariantFacingBlock implements Ent
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        if (ReactorStructure.isCore(state)) return reactorFactory.apply(pos, state);
+        if (ReactorStructure.isPart(state)) return reactorPartFactory.apply(pos, state);
         if (isGenerator(state)) {
             return generatorFactory.apply(pos, state);
         }
@@ -192,6 +203,12 @@ public final class LegacyTeBlock extends LegacyVariantFacingBlock implements Ent
             Level level, BlockState state, BlockEntityType<T> type) {
         if (level.isClientSide()) {
             return null;
+        }
+        if (ReactorStructure.isCore(state) || ReactorStructure.isPart(state)) {
+            return (tickLevel, pos, tickState, entity) -> {
+                if (entity instanceof ReactorBlockEntityBase reactor) reactor.serverTick();
+                else if (entity instanceof ReactorPartBlockEntity part) part.serverTick();
+            };
         }
         if (isGenerator(state)) {
             return (tickLevel, pos, tickState, blockEntity) -> {
@@ -241,6 +258,9 @@ public final class LegacyTeBlock extends LegacyVariantFacingBlock implements Ent
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        boolean removePort = ReactorStructure.variant(state) == ReactorStructure.FLUID_PORT && (!newState.is(this) || ReactorStructure.variant(newState) != ReactorStructure.FLUID_PORT);
+        if (removePort && !level.isClientSide() && level.getBlockEntity(pos) instanceof ReactorPartBlockEntity part) Containers.dropContents(level, pos, part.upgrades());
+        boolean removeReactor = ReactorStructure.isCore(state) && (!newState.is(this) || !ReactorStructure.isCore(newState));
         boolean removeGenerator = isGenerator(state) && (!newState.is(this) || !isGenerator(newState));
         EuStorageSpec oldStorage = EuStorageSpec.fromBlockState(state);
         EuStorageSpec newStorage = newState.is(this) ? EuStorageSpec.fromBlockState(newState) : null;
@@ -252,9 +272,11 @@ public final class LegacyTeBlock extends LegacyVariantFacingBlock implements Ent
         FurnaceSpec newFurnace = newState.is(this) ? FurnaceSpec.fromBlockState(newState) : null;
         boolean removeFurnace = oldFurnace != null && oldFurnace != newFurnace;
 
-        if ((removeGenerator || removeStorage || removeMachine || removeFurnace) && !level.isClientSide()) {
+        if ((removeReactor || removeGenerator || removeStorage || removeMachine || removeFurnace) && !level.isClientSide()) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof GeneratorBlockEntityBase generator) {
+            if (blockEntity instanceof ReactorBlockEntityBase reactor) {
+                Containers.dropContents(level, pos, reactor);
+            } else if (blockEntity instanceof GeneratorBlockEntityBase generator) {
                 Containers.dropContents(level, pos, generator);
             } else if (blockEntity instanceof AbstractEuStorageBlockEntity storage) {
                 Containers.dropContents(level, pos, storage);

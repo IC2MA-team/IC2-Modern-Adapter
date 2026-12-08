@@ -26,6 +26,7 @@ public final class IC2CreativeTab {
                         .getDefaultInstance())
                 .displayItems((parameters, output) -> {
                     OriginalCreativeTabLayout.entries().forEach(entry -> acceptEntry(output, entry));
+                    output.accept(IC2ContentRegistries.item("tritium_fuel_rod").get());
                     OreContent.creativeItems().forEach(output::accept);
                     for (var spec : com.shipovskijkorp.ic2modernadapter.fluid.Ic2FluidSpec.values()) output.accept(IC2ContentRegistries.fluidBucket(spec.path()).get());
                 })

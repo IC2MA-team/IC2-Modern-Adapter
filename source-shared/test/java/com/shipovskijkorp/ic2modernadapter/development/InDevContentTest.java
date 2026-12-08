@@ -119,12 +119,17 @@ class InDevContentTest {
     }
 
     @Test
+    void implementedReactorComponentsLeaveDevelopment() {
+        for (String path : com.shipovskijkorp.ic2modernadapter.reactor.ReactorComponent.paths()) {
+            if (!path.equals("lithium_fuel_rod")) assertFalse(InDevContent.isItem("ic2", path), path);
+        }
+    }
+
+    @Test
     void unfinishedFunctionalItemsRemainMarked() {
         for (String path : Set.of(
                 "quantum_helmet",
-                "heat_exchanger",
-                "heat_vent",
-                "uranium_fuel_rod",
+                "lithium_fuel_rod",
                 "upgrade")) {
             assertTrue(InDevContent.isItem("ic2", path), path + " still needs behavior");
         }
