@@ -1,0 +1,4 @@
+{
+  "type": "ic2ma:legacy_crafting",
+  "payload": "{\"kind\":\"SHAPED\",\"source\":\"ic2ma:lappack\",\"output\":\"item:ic2ma:lappack\",\"outputCount\":1,\"width\":3,\"height\":3,\"ingredients\":[\"item:ic2ma:iron_casing\",\"item:ic2ma:advanced_electronic_circuit\",\"item:ic2ma:iron_casing\",\"item:ic2ma:lapotron_crystal\",\"item:ic2ma:energy_pack\",\"item:ic2ma:lapotron_crystal\",\"item:ic2ma:iron_casing\",\"\",\"item:ic2ma:iron_casing\"],\"hidden\":false,\"consuming\":false,\"fillerAmount\":0,\"experience\":0.0,\"cookingTime\":200}"
+}

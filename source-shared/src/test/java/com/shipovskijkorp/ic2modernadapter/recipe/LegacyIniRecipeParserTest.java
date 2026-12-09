@@ -34,12 +34,12 @@ final class LegacyIniRecipeParserTest {
 
         LegacyRecipeDefinition smelting = LegacyIniRecipeParser.parseFurnace(bytes(
                 "ic2:resource#copper_ore = ic2:ingot#copper @xp:0.5\n")).get(0);
-        assertEquals("item:minecraft:copper_ore", smelting.ingredients().get(0));
+        assertEquals("item:minecraft:copper_ore|item:minecraft:deepslate_copper_ore", smelting.ingredients().get(0));
         assertEquals("item:minecraft:copper_ingot", smelting.output());
         assertEquals(0.5F, smelting.experience());
 
         assertEquals("item:minecraft:copper_ingot", LegacyIniRecipeParser.normalizeIngredient("ic2:ingot@2"));
-        assertEquals("item:minecraft:copper_ore", LegacyIniRecipeParser.normalizeIngredient("ic2:resource@1"));
+        assertEquals("item:minecraft:copper_ore|item:minecraft:deepslate_copper_ore", LegacyIniRecipeParser.normalizeIngredient("ic2:resource@1"));
         assertEquals("item:minecraft:copper_block", LegacyIniRecipeParser.normalizeIngredient("ic2:resource@6"));
     }
 
@@ -49,9 +49,9 @@ final class LegacyIniRecipeParserTest {
             assertEquals("item:minecraft:basalt", LegacyIniRecipeParser.normalizeIngredient(old));
             assertEquals("item:minecraft:basalt", LegacyIniRecipeParser.normalizeOutput(old));
         }
-        assertEquals("item:ic2ma:lead_ore", LegacyIniRecipeParser.normalizeIngredient("ic2:resource@2"));
-        assertEquals("item:ic2ma:tin_ore", LegacyIniRecipeParser.normalizeIngredient("ic2:resource#tin_ore"));
-        assertEquals("item:ic2ma:lead_ore|item:ic2ma:tin_ore|item:ic2ma:uranium_ore|item:ic2ma:bronze_block|item:ic2ma:lead_block|item:ic2ma:steel_block|item:ic2ma:tin_block|item:ic2ma:uranium_block|item:ic2ma:reinforced_stone|item:ic2ma:machine_casing|item:ic2ma:advanced_machine_casing|item:ic2ma:reactor_vessel|item:ic2ma:silver_block|item:ic2ma:silver_ore", LegacyIniRecipeParser.normalizeIngredient("ic2:resource@*"));
+        assertEquals("item:ic2ma:lead_ore|item:ic2ma:deepslate_lead_ore", LegacyIniRecipeParser.normalizeIngredient("ic2:resource@2"));
+        assertEquals("item:ic2ma:tin_ore|item:ic2ma:deepslate_tin_ore", LegacyIniRecipeParser.normalizeIngredient("ic2:resource#tin_ore"));
+        assertEquals("item:ic2ma:lead_ore|item:ic2ma:deepslate_lead_ore|item:ic2ma:tin_ore|item:ic2ma:deepslate_tin_ore|item:ic2ma:uranium_ore|item:ic2ma:deepslate_uranium_ore|item:ic2ma:bronze_block|item:ic2ma:lead_block|item:ic2ma:steel_block|item:ic2ma:tin_block|item:ic2ma:uranium_block|item:ic2ma:reinforced_stone|item:ic2ma:machine_casing|item:ic2ma:advanced_machine_casing|item:ic2ma:reactor_vessel|item:ic2ma:silver_block|item:ic2ma:silver_ore|item:ic2ma:deepslate_silver_ore", LegacyIniRecipeParser.normalizeIngredient("ic2:resource@*"));
     }
 
     @Test

@@ -178,11 +178,36 @@ public final class LegacyIniRecipeParser {
             return value;
         }
         String[] alternatives = value.split("\\|", -1);
-        List<String> normalized = new ArrayList<>(alternatives.length);
+        // Expand only recipe inputs: original ore blocks predate deepslate. Keep the
+        // imported result, quantity and XP unchanged, including explicit ore outputs.
+        java.util.Set<String> normalized = new java.util.LinkedHashSet<>();
         for (String alternative : alternatives) {
-            normalized.add(remapToken(normalizeSingle(alternative.trim(), false)));
+            String remapped = remapToken(normalizeSingle(alternative.trim(), false));
+            for (String token : remapped.split("\\|", -1)) {
+                normalized.add(token);
+                String deepslate = deepslateOreAlternative(token);
+                if (deepslate != null) normalized.add(deepslate);
+            }
         }
         return String.join("|", normalized);
+    }
+
+    private static String deepslateOreAlternative(String token) {
+        return switch (token) {
+            case "ore:oreTin", "item:ic2ma:tin_ore" -> "item:ic2ma:deepslate_tin_ore";
+            case "ore:oreLead", "item:ic2ma:lead_ore" -> "item:ic2ma:deepslate_lead_ore";
+            case "ore:oreSilver", "item:ic2ma:silver_ore" -> "item:ic2ma:deepslate_silver_ore";
+            case "ore:oreUranium", "item:ic2ma:uranium_ore" -> "item:ic2ma:deepslate_uranium_ore";
+            case "ore:oreCopper", "item:minecraft:copper_ore" -> "item:minecraft:deepslate_copper_ore";
+            case "ore:oreIron", "item:minecraft:iron_ore" -> "item:minecraft:deepslate_iron_ore";
+            case "ore:oreGold", "item:minecraft:gold_ore" -> "item:minecraft:deepslate_gold_ore";
+            case "item:minecraft:coal_ore" -> "item:minecraft:deepslate_coal_ore";
+            case "item:minecraft:diamond_ore" -> "item:minecraft:deepslate_diamond_ore";
+            case "item:minecraft:emerald_ore" -> "item:minecraft:deepslate_emerald_ore";
+            case "item:minecraft:lapis_ore" -> "item:minecraft:deepslate_lapis_ore";
+            case "item:minecraft:redstone_ore" -> "item:minecraft:deepslate_redstone_ore";
+            default -> null;
+        };
     }
 
     public static String normalizeOutput(String raw) {

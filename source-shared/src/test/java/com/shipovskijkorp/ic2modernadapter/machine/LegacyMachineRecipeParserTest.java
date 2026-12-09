@@ -16,7 +16,7 @@ class LegacyMachineRecipeParserTest {
 
         LegacyMachineRecipeDefinition recipe = recipes.get(0);
         assertEquals(MachineSpec.MACERATOR, recipe.machine());
-        assertEquals("ore:oreTin", recipe.input());
+        assertEquals("ore:oreTin|item:ic2ma:deepslate_tin_ore", recipe.input());
         assertEquals(1, recipe.inputCount());
         assertEquals(List.of(new LegacyMachineRecipeDefinition.Output("item:ic2ma:crushed_tin_ore", 2)), recipe.outputs());
     }

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "ic2ma:silver_ore"
+    "ic2ma:silver_ore",
+    "ic2ma:deepslate_silver_ore"
   ]
 }

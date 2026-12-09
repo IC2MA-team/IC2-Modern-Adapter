@@ -106,13 +106,14 @@ public final class LegacyRecipeRuntime {
 
     /** Returns a display/recipe-book approximation. Runtime matching remains exact. */
     public static Ingredient representativeIngredient(String token) {
+        List<ItemStack> representatives = new ArrayList<>();
         for (String alternative : splitAlternatives(token)) {
             ItemStack representative = representativeStack(alternative);
             if (!representative.isEmpty()) {
-                return Ingredient.of(representative);
+                representatives.add(representative);
             }
         }
-        return Ingredient.EMPTY;
+        return representatives.isEmpty() ? Ingredient.EMPTY : Ingredient.of(representatives.stream());
     }
 
     public static NonNullList<Ingredient> representativeCraftingIngredients(
@@ -446,13 +447,13 @@ public final class LegacyRecipeRuntime {
             case "plankWood" -> matchesTag(stack, "minecraft:planks");
             case "plateBronze" -> matchesItemOrCommonTag(stack, "ic2ma:bronze_plate", "plates/bronze");
             case "plateCopper" -> matchesItemOrCommonTag(stack, "ic2ma:copper_plate", "plates/copper");
-            case "oreGold" -> "minecraft:gold_ore".equals(itemId(stack)) || matchesCommonTag(stack, "ores/gold");
-            case "oreIron" -> "minecraft:iron_ore".equals(itemId(stack)) || matchesCommonTag(stack, "ores/iron");
-            case "oreCopper" -> "minecraft:copper_ore".equals(itemId(stack)) || matchesCommonTag(stack, "ores/copper");
-            case "oreTin" -> matchesItemOrCommonTag(stack, "ic2ma:tin_ore", "ores/tin");
-            case "oreLead" -> matchesItemOrCommonTag(stack, "ic2ma:lead_ore", "ores/lead");
-            case "oreSilver" -> matchesItemOrCommonTag(stack, "ic2ma:silver_ore", "ores/silver");
-            case "oreUranium" -> matchesItemOrCommonTag(stack, "ic2ma:uranium_ore", "ores/uranium");
+            case "oreGold" -> matchesOreBlock(stack, "minecraft", "gold");
+            case "oreIron" -> matchesOreBlock(stack, "minecraft", "iron");
+            case "oreCopper" -> matchesOreBlock(stack, "minecraft", "copper");
+            case "oreTin" -> matchesOreBlock(stack, "ic2ma", "tin");
+            case "oreLead" -> matchesOreBlock(stack, "ic2ma", "lead");
+            case "oreSilver" -> matchesOreBlock(stack, "ic2ma", "silver");
+            case "oreUranium" -> matchesOreBlock(stack, "ic2ma", "uranium");
             case "enderpearl" -> "minecraft:ender_pearl".equals(itemId(stack)) || matchesCommonTag(stack, "ender_pearls");
             case "plateDenseBronze" -> matchesItemId(stack, "ic2ma:dense_bronze_plate");
             case "plateDenseCopper" -> matchesItemId(stack, "ic2ma:dense_copper_plate");
@@ -677,6 +678,14 @@ public final class LegacyRecipeRuntime {
         return ("minecraft:" + color + "_dye").equals(itemId(stack))
                 || matchesTag(stack, "c:dyes/" + color)
                 || matchesTag(stack, "forge:dyes/" + color);
+    }
+
+    private static boolean matchesOreBlock(ItemStack stack, String namespace, String metal) {
+        String id = itemId(stack);
+        return id.equals(namespace + ":" + metal + "_ore")
+                || id.equals(namespace + ":deepslate_" + metal + "_ore")
+                || matchesTag(stack, "ic2ma:ores/" + metal)
+                || matchesCommonTag(stack, "ores/" + metal);
     }
 
     private static boolean matchesCommonTag(ItemStack stack, String path) {
