@@ -37,6 +37,10 @@ public final class WrenchAction {
         if (level.isClientSide()) return target(state) ? Result.ROTATED : Result.NOTHING;
         Direction facing = player.isShiftKeyDown() ? ctx.getClickedFace().getOpposite() : ctx.getClickedFace();
         if (state.getBlock() instanceof LegacyTeBlock && state.hasProperty(LegacyVariantFacingBlock.FACING)) {
+            if (level.getBlockEntity(pos) instanceof com.shipovskijkorp.ic2modernadapter.luminator.AbstractLuminatorBlockEntity lamp) {
+                lamp.toggleRedstone();
+                return Result.ROTATED;
+            }
             Direction old = state.getValue(LegacyVariantFacingBlock.FACING);
             EuStorageSpec storage = EuStorageSpec.fromBlockState(state);
             boolean horizontal = LegacyTeBlock.isGenerator(state) || LegacyTeBlock.isImplementedFurnace(state)

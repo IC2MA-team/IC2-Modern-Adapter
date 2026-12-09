@@ -56,6 +56,10 @@ public class LegacyVariantFacingBlock extends Block {
         Direction facing = variant == GeneratorConstants.VARIANT_INDEX || variant == com.shipovskijkorp.ic2modernadapter.reactor.ReactorStructure.CORE || MachineSpec.isMachineVariantIndex(variant) || FurnaceSpec.isFurnaceVariantIndex(variant)
                 ? context.getHorizontalDirection().getOpposite()
                 : context.getNearestLookingDirection().getOpposite();
+        if (variant == com.shipovskijkorp.ic2modernadapter.luminator.AbstractLuminatorBlockEntity.VARIANT_INDEX) {
+            facing = context.getClickedFace();
+            if (!com.shipovskijkorp.ic2modernadapter.luminator.AbstractLuminatorBlockEntity.validSupport(context.getLevel(), context.getClickedPos(), facing)) return null;
+        }
         var storage = com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageSpec.fromVariantIndex(variant);
         if (storage != null && storage.isChargepad() && facing == Direction.UP) facing = Direction.DOWN;
         return defaultBlockState()

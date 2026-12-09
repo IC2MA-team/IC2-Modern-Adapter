@@ -22,7 +22,17 @@ public final class ToolInteractionPlatform {
         boolean painter = stack.getItem() instanceof PainterItem && PainterItem.color(stack) != null
                 && PaintBlockSupport.supported(state, level.getBlockEntity(pos), PainterItem.color(stack));
         boolean wrench = (stack.getItem() instanceof ClassicWrenchItem || stack.getItem() instanceof ElectricWrenchItem) && WrenchAction.target(state);
-        return painter || wrench ? stack.getItem().useOn(context) : InteractionResult.PASS;
+        if (painter || wrench) return stack.getItem().useOn(context);
+        if (!player.isShiftKeyDown() && com.shipovskijkorp.ic2modernadapter.luminator.AbstractLuminatorBlockEntity.isLuminator(state)
+                && level.mayInteract(player, pos)) {
+            if (level.isClientSide()) return InteractionResult.SUCCESS;
+            if (level.getBlockEntity(pos) instanceof com.shipovskijkorp.ic2modernadapter.luminator.AbstractLuminatorBlockEntity lamp) {
+                lamp.activate(stack);
+                player.getInventory().setChanged();
+                return InteractionResult.CONSUME;
+            }
+        }
+        return InteractionResult.PASS;
     }
     public static boolean mayDismantle(ServerPlayer player, BlockPos pos, BlockState state) {
         return PlatformPermissions.mayBreak(player, pos, state);

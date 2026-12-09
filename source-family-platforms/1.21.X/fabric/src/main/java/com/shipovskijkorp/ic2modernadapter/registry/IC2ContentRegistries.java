@@ -5,6 +5,9 @@ import com.shipovskijkorp.ic2modernadapter.content.block.LegacyVariantBlock;
 import com.shipovskijkorp.ic2modernadapter.content.block.PickableLegacyVariantBlock;
 import com.shipovskijkorp.ic2modernadapter.worldgen.SilverOreVariant;
 import com.shipovskijkorp.ic2modernadapter.content.block.LegacyTeBlock;
+import com.shipovskijkorp.ic2modernadapter.content.block.ReinforcedGlassBlock;
+import com.shipovskijkorp.ic2modernadapter.luminator.AbstractLuminatorBlockEntity;
+import com.shipovskijkorp.ic2modernadapter.luminator.LuminatorBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.generator.GeneratorBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.reactor.*;
 import com.shipovskijkorp.ic2modernadapter.furnace.FurnaceSpec;
@@ -168,7 +171,9 @@ public final class IC2ContentRegistries {
             MachineSpec machine = MachineSpec.fromBlockEntityPath(path);
             FurnaceSpec furnace = FurnaceSpec.fromBlockEntityPath(path);
             BlockEntityType<?> type;
-            if ("nuclear_reactor".equals(path)) {
+            if (AbstractLuminatorBlockEntity.PATH.equals(path)) {
+                type = BlockEntityType.Builder.of(LuminatorBlockEntity::new, teBlock).build(null);
+            } else if ("nuclear_reactor".equals(path)) {
                 type = BlockEntityType.Builder.of(ReactorBlockEntity::new, teBlock).build(null);
             } else if (ReactorBlockEntity.isPartPath(path)) {
                 type = BlockEntityType.Builder.of((pos, state) -> new PlatformReactorPart(blockEntityType(path).get(), pos, state), teBlock).build(null);
@@ -266,6 +271,7 @@ public final class IC2ContentRegistries {
             case "rubber_wood" -> new RubberWoodBlock(properties.strength(1.0F).sound(SoundType.WOOD).randomTicks());
             case "leaves" -> new RubberLeavesBlock(properties.strength(0.2F).sound(SoundType.GRASS).randomTicks().isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false));
             case "sapling" -> new RubberSaplingBlock(properties.instabreak().noCollission().randomTicks().sound(SoundType.GRASS));
+            case "glass" -> new ReinforcedGlassBlock(properties);
             case "fence" -> new FenceBlock(properties);
             case "reinforced_door" -> new PlaceholderDoorBlock(properties);
             case "dynamite" -> new PlaceholderDynamiteBlock(properties);

@@ -1,6 +1,12 @@
 package com.shipovskijkorp.ic2modernadapter.content.block;
 
 import com.shipovskijkorp.ic2modernadapter.reactor.*;
+import com.shipovskijkorp.ic2modernadapter.luminator.AbstractLuminatorBlockEntity;
+import com.shipovskijkorp.ic2modernadapter.luminator.LuminatorBlockEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
 import com.shipovskijkorp.ic2modernadapter.energy.storage.AbstractEuStorageBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageSpec;
 import com.shipovskijkorp.ic2modernadapter.generator.GeneratorBlockEntityBase;
@@ -79,7 +85,8 @@ public final class LegacyTeBlock extends LegacyVariantFacingBlock implements Ent
             MachineFactory machineFactory,
             FurnaceFactory furnaceFactory,
             Function<String, ItemStack> variantStackFactory) {
-        super(properties, variantCount, variantResolver);
+        super(properties.lightLevel(state -> AbstractLuminatorBlockEntity.isLuminator(state)
+                && state.getValue(ACTIVE) ? 15 : 0), variantCount, variantResolver);
         this.generatorFactory = generatorFactory;
         this.reactorFactory = reactorFactory;
         this.reactorPartFactory = reactorPartFactory;
@@ -117,6 +124,7 @@ public final class LegacyTeBlock extends LegacyVariantFacingBlock implements Ent
     @Override
     public net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
             net.minecraft.world.phys.shapes.CollisionContext context) {
+        if (AbstractLuminatorBlockEntity.isLuminator(state)) return AbstractLuminatorBlockEntity.shape(state.getValue(FACING));
         EuStorageSpec spec = EuStorageSpec.fromBlockState(state);
         return spec != null && spec.isChargepad() ? box(0, 0, 0, 16, 15, 16) : super.getShape(state, level, pos, context);
     }
@@ -124,6 +132,7 @@ public final class LegacyTeBlock extends LegacyVariantFacingBlock implements Ent
     @Override
     public net.minecraft.world.phys.shapes.VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
             net.minecraft.world.phys.shapes.CollisionContext context) {
+        if (AbstractLuminatorBlockEntity.isLuminator(state)) return AbstractLuminatorBlockEntity.shape(state.getValue(FACING));
         EuStorageSpec spec = EuStorageSpec.fromBlockState(state);
         return spec != null && spec.isChargepad() ? box(0, 0, 0, 16, 15, 16) : super.getCollisionShape(state, level, pos, context);
     }
@@ -131,7 +140,9 @@ public final class LegacyTeBlock extends LegacyVariantFacingBlock implements Ent
     @Override
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         String implementedVariant = null;
-        if (ReactorStructure.isCore(state) || ReactorStructure.isPart(state)) {
+        if (AbstractLuminatorBlockEntity.isLuminator(state)) {
+            implementedVariant = AbstractLuminatorBlockEntity.KEY;
+        } else if (ReactorStructure.isCore(state) || ReactorStructure.isPart(state)) {
             implementedVariant = "te/" + ReactorStructure.path(ReactorStructure.variant(state));
         } else if (isGenerator(state)) {
             implementedVariant = GeneratorConstants.VARIANT_KEY;
@@ -180,6 +191,7 @@ public final class LegacyTeBlock extends LegacyVariantFacingBlock implements Ent
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        if (AbstractLuminatorBlockEntity.isLuminator(state)) return new LuminatorBlockEntity(pos, state);
         if (ReactorStructure.isCore(state)) return reactorFactory.apply(pos, state);
         if (ReactorStructure.isPart(state)) return reactorPartFactory.apply(pos, state);
         if (isGenerator(state)) {
@@ -203,6 +215,11 @@ public final class LegacyTeBlock extends LegacyVariantFacingBlock implements Ent
             Level level, BlockState state, BlockEntityType<T> type) {
         if (level.isClientSide()) {
             return null;
+        }
+        if (AbstractLuminatorBlockEntity.isLuminator(state)) {
+            return (tickLevel, pos, tickState, entity) -> {
+                if (entity instanceof AbstractLuminatorBlockEntity lamp) lamp.serverTick();
+            };
         }
         if (ReactorStructure.isCore(state) || ReactorStructure.isPart(state)) {
             return (tickLevel, pos, tickState, entity) -> {
@@ -323,18 +340,65 @@ public final class LegacyTeBlock extends LegacyVariantFacingBlock implements Ent
 
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {
-        return isEuStorage(state) || FurnaceSpec.fromBlockState(state) == FurnaceSpec.INDUCTION;
+        return AbstractLuminatorBlockEntity.isLuminator(state) || isEuStorage(state) || FurnaceSpec.fromBlockState(state) == FurnaceSpec.INDUCTION;
     }
 
     @Override
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof AbstractLuminatorBlockEntity lamp) return lamp.comparatorLevel();
         if (blockEntity instanceof AbstractEuStorageBlockEntity storage) {
             return storage.getComparatorLevel();
         }
         return blockEntity instanceof AbstractInductionFurnaceBlockEntity furnace
                 ? furnace.getComparatorLevel()
                 : 0;
+    }
+
+    @Override
+    public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        if (AbstractLuminatorBlockEntity.isLuminator(state)) {
+            // Legacy TE carrier has hardness 1; the flat lamp has its own hardness 5.
+            return super.getDestroyProgress(state, player, level, pos) / 5.0F;
+        }
+        return super.getDestroyProgress(state, player, level, pos);
+    }
+
+    @Override
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        return !AbstractLuminatorBlockEntity.isLuminator(state)
+                || AbstractLuminatorBlockEntity.validSupport(level, pos, state.getValue(FACING));
+    }
+
+    @Override
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighbor, BlockPos from, boolean moved) {
+        super.neighborChanged(state, level, pos, neighbor, from, moved);
+        if (!level.isClientSide() && AbstractLuminatorBlockEntity.isLuminator(state)
+                && level.getBlockEntity(pos) instanceof AbstractLuminatorBlockEntity lamp) lamp.checkSupport();
+    }
+
+    @Override
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        super.entityInside(state, level, pos, entity);
+        if (!level.isClientSide() && AbstractLuminatorBlockEntity.isLuminator(state) && state.getValue(ACTIVE)) {
+            LuminatorBlockEntity.igniteHostile(entity);
+        }
+    }
+
+    @Override
+    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+        super.stepOn(level, pos, state, entity);
+        if (!level.isClientSide() && AbstractLuminatorBlockEntity.isLuminator(state) && state.getValue(ACTIVE)) {
+            LuminatorBlockEntity.igniteHostile(entity);
+        }
+    }
+
+    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+        return AbstractLuminatorBlockEntity.isLuminator(state) ? variantStackFactory.apply(AbstractLuminatorBlockEntity.KEY) : new ItemStack(this);
+    }
+
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+        return getCloneItemStack((BlockGetter) level, pos, state);
     }
 
     @Override

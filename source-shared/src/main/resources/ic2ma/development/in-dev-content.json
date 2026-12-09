@@ -55,7 +55,6 @@
     "ic2:foam",
     "ic2:fence",
     "ic2:sheet",
-    "ic2:glass",
     "ic2:wall",
     "ic2:mining_pipe",
     "ic2:reinforced_door",
@@ -81,6 +80,7 @@
     "te/chargepad_batbox",
     "te/chargepad_cesu",
     "te/chargepad_mfe",
-    "te/chargepad_mfsu"
+    "te/chargepad_mfsu",
+    "te/luminator_flat"
   ]
 }

@@ -5,6 +5,9 @@ import com.shipovskijkorp.ic2modernadapter.content.block.LegacyVariantBlock;
 import com.shipovskijkorp.ic2modernadapter.content.block.PickableLegacyVariantBlock;
 import com.shipovskijkorp.ic2modernadapter.worldgen.SilverOreVariant;
 import com.shipovskijkorp.ic2modernadapter.content.block.LegacyTeBlock;
+import com.shipovskijkorp.ic2modernadapter.content.block.ReinforcedGlassBlock;
+import com.shipovskijkorp.ic2modernadapter.luminator.AbstractLuminatorBlockEntity;
+import com.shipovskijkorp.ic2modernadapter.luminator.LuminatorBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.generator.GeneratorBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.reactor.*;
 import com.shipovskijkorp.ic2modernadapter.furnace.FurnaceSpec;
@@ -178,6 +181,9 @@ public final class IC2ContentRegistries {
         Supplier<? extends Block> teBlock = requireBlock("te");
         for (String path : MANIFEST.registries().blockEntities()) {
             BLOCK_ENTITIES_BY_PATH.put(path, BLOCK_ENTITY_TYPES.register(path, () -> {
+                if (AbstractLuminatorBlockEntity.PATH.equals(path)) {
+                    return BlockEntityType.Builder.of(LuminatorBlockEntity::new, teBlock.get()).build(null);
+                }
                 if ("nuclear_reactor".equals(path)) {
                     return BlockEntityType.Builder.of(ReactorBlockEntity::new, teBlock.get()).build(null);
                 }
@@ -298,6 +304,7 @@ public final class IC2ContentRegistries {
             case "rubber_wood" -> new RubberWoodBlock(properties.strength(1.0F).sound(SoundType.WOOD).randomTicks());
             case "leaves" -> new RubberLeavesBlock(properties.strength(0.2F).sound(SoundType.GRASS).randomTicks().isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false));
             case "sapling" -> new RubberSaplingBlock(properties.instabreak().noCollission().randomTicks().sound(SoundType.GRASS));
+            case "glass" -> new ReinforcedGlassBlock(properties);
             case "fence" -> new FenceBlock(properties);
             case "reinforced_door" -> new PlaceholderDoorBlock(properties);
             case "dynamite" -> new PlaceholderDynamiteBlock(properties);
