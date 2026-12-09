@@ -1,29 +1,22 @@
 package com.shipovskijkorp.ic2modernadapter.content.item.armor;
 
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.event.entity.living.ArmorHurtEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.bus.api.EventPriority;
 
 public final class NanoArmorPlatform {
     private NanoArmorPlatform() {}
     public static void register() {
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, NanoArmorPlatform::hurt);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, NanoArmorPlatform::fall);
-    }
-    private static void hurt(LivingIncomingDamageEvent event) {
-        // Defer EU usage until the actual armor stage, after the shield and invulnerability checks.
-        var entity = event.getEntity();
-        event.addReductionModifier(DamageContainer.Reduction.ARMOR, (container, vanillaReduction) -> {
-            float incoming = container.getNewDamage();
-            if (incoming <= 0 || vanillaReduction >= incoming) return vanillaReduction;
-            float remaining = NanoArmorProtection.reduce(entity, container.getSource(), incoming);
-            // Combine existing vanilla reduction multiplicatively with NanoSuit reduction.
-            return Math.min(incoming, incoming - remaining + vanillaReduction * (remaining / incoming));
-        });
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, NanoArmorPlatform::armorWear);
     }
     private static void fall(LivingFallEvent event) {
-        if (NanoArmorProtection.absorbSmallFall(event.getEntity(), event.getDistance(), event.getDamageMultiplier())) event.setCanceled(true);
+        if (SuitArmorProtection.absorbFall(event.getEntity(), event.getDistance(), event.getDamageMultiplier())) event.setCanceled(true);
+    }
+    private static void armorWear(ArmorHurtEvent event) {
+        for (var slot : event.getArmorMap().keySet()) {
+            if (HazmatSuit.isHazmatPiece(event.getEntity().getItemBySlot(slot))) event.setNewDamage(slot, 0);
+        }
     }
 }

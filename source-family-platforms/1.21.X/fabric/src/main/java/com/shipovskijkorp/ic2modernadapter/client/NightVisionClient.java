@@ -12,7 +12,13 @@ public final class NightVisionClient {
     private NightVisionClient() {}
     public static void register() {
         KeyMapping key = KeyBindingHelper.registerKeyBinding(new KeyMapping(NightVisionModule.KEY, GLFW.GLFW_KEY_N, NightVisionModule.CATEGORY));
+        KeyBindingHelper.registerKeyBinding(QuantumClientControls.BOOST);
+        KeyBindingHelper.registerKeyBinding(QuantumClientControls.HOVER);
+        KeyBindingHelper.registerKeyBinding(QuantumClientControls.HUD);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            QuantumClientControls.tick(client, flags -> {
+                if (ClientPlayNetworking.canSend(QuantumInputPayload.TYPE)) ClientPlayNetworking.send(new QuantumInputPayload(flags));
+            });
             while (key.consumeClick()) {
                 if (client.player != null && ClientPlayNetworking.canSend(ToggleNightVisionPayload.TYPE))
                     ClientPlayNetworking.send(ToggleNightVisionPayload.INSTANCE);

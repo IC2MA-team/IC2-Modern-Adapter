@@ -5,9 +5,15 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "Ic2GasImmersionMixin",
-    "MilkRadiationMixin"
+    "MilkRadiationMixin",
+    "SuitArmorDamageMixin",
+    "QuantumFlightConnectionAccessor",
+    "QuantumPlayerTickMixin"
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "client": [
+    "QuantumHudMixin"
+  ]
 }

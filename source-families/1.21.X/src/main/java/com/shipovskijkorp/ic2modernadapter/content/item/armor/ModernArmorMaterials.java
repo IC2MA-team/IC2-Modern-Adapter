@@ -41,26 +41,26 @@ public final class ModernArmorMaterials {
 
     /** IL's diamond-like Nano/Quantum/NVG attributes; EU remains the wear/charge resource. */
     public static Holder<ArmorMaterial> electric(String name) {
-        boolean protective = name.equals("nano") || name.equals("quantum") || name.equals("nightvision");
+        boolean protective = name.equals("nano") || name.equals("nightvision");
         Map<ArmorItem.Type, Integer> defense = protective
                 ? Map.of(ArmorItem.Type.HELMET, 3, ArmorItem.Type.CHESTPLATE, 8,
                         ArmorItem.Type.LEGGINGS, 6, ArmorItem.Type.BOOTS, 3)
                 : Map.of(ArmorItem.Type.HELMET, 0, ArmorItem.Type.CHESTPLATE, 0,
                         ArmorItem.Type.LEGGINGS, 0, ArmorItem.Type.BOOTS, 0);
         Holder<SoundEvent> sound = name.equals("nightvision") || name.equals("rubber")
-                ? SoundEvents.ARMOR_EQUIP_LEATHER : protective ? SoundEvents.ARMOR_EQUIP_DIAMOND : SoundEvents.ARMOR_EQUIP_IRON;
+                ? SoundEvents.ARMOR_EQUIP_LEATHER : (protective || name.equals("quantum")) ? SoundEvents.ARMOR_EQUIP_DIAMOND : SoundEvents.ARMOR_EQUIP_IRON;
         return holder(name, defense, 0, sound, () -> Ingredient.EMPTY, protective ? 2.0F : 0.0F);
     }
 
     private static Spec utility(String name, int durability, Holder<SoundEvent> sound) {
         return new Spec(
                 holder(name,
-                        Map.of(ArmorItem.Type.HELMET, 3, ArmorItem.Type.CHESTPLATE, 8,
-                                ArmorItem.Type.LEGGINGS, 6, ArmorItem.Type.BOOTS, 3),
+                        Map.of(ArmorItem.Type.HELMET, 0, ArmorItem.Type.CHESTPLATE, 0,
+                                ArmorItem.Type.LEGGINGS, 0, ArmorItem.Type.BOOTS, 0),
                         0,
                         sound,
                         () -> Ingredient.EMPTY,
-                        2.0F),
+                        0.0F),
                 Map.of(ArmorItem.Type.HELMET, durability, ArmorItem.Type.CHESTPLATE, durability,
                         ArmorItem.Type.LEGGINGS, durability, ArmorItem.Type.BOOTS, durability));
     }
@@ -77,7 +77,10 @@ public final class ModernArmorMaterials {
                 enchantment,
                 equipSound,
                 repairIngredient,
-                List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath("ic2", name))),
+                name.equals("quantum")
+                        ? List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath("ic2", name), "", true),
+                                  new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath("ic2", name), "_overlay", false))
+                        : List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath("ic2", name))),
                 toughness,
                 0.0F));
     }

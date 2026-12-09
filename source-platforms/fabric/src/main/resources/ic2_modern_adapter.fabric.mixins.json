@@ -3,13 +3,18 @@
   "minVersion": "0.8",
   "package": "com.shipovskijkorp.ic2modernadapter.mixin",
   "client": [
-    "RequiredRuntimeResourcePackMixin"
+    "RequiredRuntimeResourcePackMixin",
+    "QuantumHudMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "mixins": [
     "LivingEntityNanoArmorMixin",
-    "MilkRadiationMixin"
+    "MilkRadiationMixin",
+    "SuitArmorDamageMixin",
+    "HazmatVanillaWearMixin",
+    "QuantumFlightConnectionAccessor",
+    "QuantumPlayerTickMixin"
   ]
 }

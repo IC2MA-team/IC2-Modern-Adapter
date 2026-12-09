@@ -115,6 +115,7 @@ public final class IC2ContentRegistries {
         var entities = binder.create(Registries.ENTITY_TYPE, NAMESPACE);
         var blockEntities = binder.create(Registries.BLOCK_ENTITY_TYPE, NAMESPACE);
         recipes.register("jetpack_attachment", () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(com.shipovskijkorp.ic2modernadapter.recipe.JetpackAttachmentRecipe::new)).get();
+        recipes.register("quantum_undye", () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(com.shipovskijkorp.ic2modernadapter.recipe.QuantumUndyeRecipe::new)).get();
         recipes.register("legacy_crafting", () -> new LegacyCraftingRecipe.Serializer()).get();
         recipes.register("legacy_smelting", () -> new LegacySmeltingRecipe.Serializer()).get();
 
@@ -322,6 +323,10 @@ public final class IC2ContentRegistries {
         return BuiltInRegistries.RECIPE_SERIALIZER.get(adapterId("jetpack_attachment"));
     }
 
+    public static net.minecraft.world.item.crafting.RecipeSerializer<?> quantumUndyeSerializer() {
+        return BuiltInRegistries.RECIPE_SERIALIZER.get(adapterId("quantum_undye"));
+    }
+
     private static Item createElectricArmor(String path) {
         ArmorItem.Type type = path.endsWith("_helmet") || path.equals("nightvision_goggles") ? ArmorItem.Type.HELMET
                 : path.endsWith("_leggings") ? ArmorItem.Type.LEGGINGS
@@ -333,6 +338,8 @@ public final class IC2ContentRegistries {
             case "nightvision_goggles" -> "nightvision";
             default -> path;
         };
+        if (path.startsWith("quantum_")) return new com.shipovskijkorp.ic2modernadapter.content.item.armor.QuantumArmorItem(path,
+                LegacyArmorMaterials.electric(texture), type, new Item.Properties().stacksTo(1), IC2VariantStacks::variantKey);
         return new com.shipovskijkorp.ic2modernadapter.content.item.armor.EuElectricArmorItem(path,
                 LegacyArmorMaterials.electric(texture), type, new Item.Properties().stacksTo(1), IC2VariantStacks::variantKey);
     }
@@ -395,6 +402,7 @@ public final class IC2ContentRegistries {
                     path, LegacyArmorMaterials.HAZMAT, ArmorItem.Type.LEGGINGS, new Item.Properties(), IC2VariantStacks::variantKey);
             case "rubber_boots" -> new HazmatArmorItem(
                     path, LegacyArmorMaterials.RUBBER_BOOTS, ArmorItem.Type.BOOTS, new Item.Properties(), IC2VariantStacks::variantKey);
+            case "filled_tin_can" -> new com.shipovskijkorp.ic2modernadapter.content.item.FilledTinCanItem(new Item.Properties());
             case "iodine_tablet" -> new IodineTabletItem(
                     path, new Item.Properties(), IC2VariantStacks::variantKey);
             case "nuclear" -> new RadioactiveItem(

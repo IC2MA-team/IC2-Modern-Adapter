@@ -22,7 +22,7 @@ public final class NightVisionModule {
     private static EuElectricItemSpec spec(ItemStack stack) {
         if (EuItemManager.single(stack) && stack.getItem() instanceof SpecElectricItem electric) {
             var spec = electric.spec();
-            if (spec == EuElectricItemSpec.NANO_HELMET || spec == EuElectricItemSpec.NIGHTVISION_GOGGLES) return spec;
+            if (spec == EuElectricItemSpec.NANO_HELMET || spec == EuElectricItemSpec.QUANTUM_HELMET || spec == EuElectricItemSpec.NIGHTVISION_GOGGLES) return spec;
         }
         return null;
     }
@@ -31,7 +31,7 @@ public final class NightVisionModule {
 
     // Preserve IL's two distinct item-specific flags, not the hotbar battery mode field.
     private static String stateKey(EuElectricItemSpec spec) {
-        return spec == EuElectricItemSpec.NANO_HELMET ? "Nightvision" : "active";
+        return spec == EuElectricItemSpec.NIGHTVISION_GOGGLES ? "active" : "Nightvision";
     }
 
     public static boolean active(ItemStack stack) {
@@ -60,7 +60,7 @@ public final class NightVisionModule {
             return;
         }
         boolean next = !active(stack);
-        if (next && !EuItemManager.canUse(stack, 1)) {
+        if (next && spec(stack) != EuElectricItemSpec.QUANTUM_HELMET && !EuItemManager.canUse(stack, 1)) {
             player.displayClientMessage(Component.translatable(PREFIX + "no_power"), true);
             return;
         }
@@ -73,6 +73,7 @@ public final class NightVisionModule {
     public static void tick(ItemStack stack, ServerPlayer player) {
         if (!player.isAlive() || player.getItemBySlot(EquipmentSlot.HEAD) != stack || !active(stack)) return;
         if (EuItemManager.discharge(stack, 1, Integer.MAX_VALUE, true, false, false) != 1) {
+            if (spec(stack) == EuElectricItemSpec.QUANTUM_HELMET) return;
             setActive(stack, false);
             player.getInventory().setChanged();
             player.displayClientMessage(Component.translatable(PREFIX + "no_power").withStyle(ChatFormatting.GRAY), true);
@@ -80,7 +81,7 @@ public final class NightVisionModule {
         }
         player.getInventory().setChanged();
         // IL's NanoHelmetItem checks combined local brightness. Its standalone goggles do not.
-        if (spec(stack) == EuElectricItemSpec.NANO_HELMET) {
+        if (spec(stack) != EuElectricItemSpec.NIGHTVISION_GOGGLES) {
             if (player.level().getMaxLocalRawBrightness(player.blockPosition()) > 8) {
                 player.removeEffect(MobEffects.NIGHT_VISION);
                 player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 0, true, true));

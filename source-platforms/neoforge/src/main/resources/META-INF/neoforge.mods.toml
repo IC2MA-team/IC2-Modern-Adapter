@@ -27,3 +27,6 @@ side="BOTH"
 
 [[mixins]]
 config="ic2_modern_adapter.neoforge.mixins.json"
+
+[[mixins]]
+config="ic2_modern_adapter.family.mixins.json"

@@ -11,4 +11,10 @@ public final class HazmatArmorItem extends TranslatedArmorItem {
         super(itemPath, material, type, properties, variantResolver);
     }
 
+    @Override public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level level,
+            net.minecraft.world.entity.Entity entity, int slot, boolean selected) {
+        super.inventoryTick(stack, level, entity, slot, selected);
+        if (!level.isClientSide() && entity instanceof net.minecraft.server.level.ServerPlayer player)
+            ArmorAbilities.tickHazmat(stack, player);
+    }
 }

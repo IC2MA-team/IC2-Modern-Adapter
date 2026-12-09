@@ -16,11 +16,12 @@ import org.lwjgl.glfw.GLFW;
 public final class NightVisionClient {
     private static final KeyMapping KEY = new KeyMapping(NightVisionModule.KEY, GLFW.GLFW_KEY_N, NightVisionModule.CATEGORY);
     private NightVisionClient() {}
-    @SubscribeEvent public static void register(RegisterKeyMappingsEvent event) { event.register(KEY); }
+    @SubscribeEvent public static void register(RegisterKeyMappingsEvent event) { event.register(KEY); event.register(QuantumClientControls.BOOST); event.register(QuantumClientControls.HOVER); event.register(QuantumClientControls.HUD); }
     @Mod.EventBusSubscriber(modid = IC2ModernAdapter.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
     public static final class Ticks {
         @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event) {
             if (event.phase != TickEvent.Phase.END) return;
+            QuantumClientControls.tick(Minecraft.getInstance(), flags -> NightVisionNetworking.CHANNEL.sendToServer(new NightVisionNetworking.QuantumInput(flags)));
             while (KEY.consumeClick()) {
                 if (Minecraft.getInstance().player != null) NightVisionNetworking.CHANNEL.sendToServer(new NightVisionNetworking.Toggle());
             }

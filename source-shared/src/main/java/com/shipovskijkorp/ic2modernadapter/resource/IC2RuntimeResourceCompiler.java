@@ -150,6 +150,10 @@ public final class IC2RuntimeResourceCompiler {
                 if (bytes != null) resources.putIfAbsent("textures/models/armor/" + name + "_layer_" + layer + ".png", bytes);
             }
         }
+        for (int layer = 1; layer <= 2; layer++) {
+            byte[] overlay = resources.get("textures/armor/quantum_" + layer + "_overlay.png");
+            if (overlay != null) resources.putIfAbsent("textures/models/armor/quantum_layer_" + layer + "_overlay.png", overlay);
+        }
         for (Map.Entry<String, String> entry : layers.entrySet()) {
             byte[] data = resources.get(entry.getKey());
             if (data != null) {

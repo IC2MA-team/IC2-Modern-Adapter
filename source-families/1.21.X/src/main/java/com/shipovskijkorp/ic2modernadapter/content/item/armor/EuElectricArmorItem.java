@@ -5,7 +5,7 @@ import java.util.function.Function;
 import net.minecraft.world.item.ItemStack;
 
 /** Wearable electric armor; protection/flight mechanics are independent from EU storage. */
-public final class EuElectricArmorItem extends TranslatedArmorItem implements SpecElectricItem {
+public class EuElectricArmorItem extends TranslatedArmorItem implements SpecElectricItem {
     private final EuElectricItemSpec spec;
     public EuElectricArmorItem(String path, net.minecraft.core.Holder<net.minecraft.world.item.ArmorMaterial> material, Type type, Properties properties, Function<ItemStack, String> resolver) {
         super(path, material, type, properties, resolver);
@@ -16,9 +16,8 @@ public final class EuElectricArmorItem extends TranslatedArmorItem implements Sp
             net.minecraft.world.entity.Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, level, entity, slot, selected);
         if (!level.isClientSide() && entity instanceof net.minecraft.server.level.ServerPlayer player) {
+            ArmorAbilities.tickQuantum(stack, player, spec);
             NightVisionModule.tick(stack, player);
-            if (spec == EuElectricItemSpec.QUANTUM_HELMET)
-                com.shipovskijkorp.ic2modernadapter.radiation.RadiationPlatform.treatWithQuantumHelmet(player, stack);
         }
     }
     @Override public boolean isBarVisible(ItemStack stack) { return EuItemManager.showBar(stack); }

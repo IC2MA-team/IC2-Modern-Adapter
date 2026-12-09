@@ -38,13 +38,13 @@ public final class LegacyArmorMaterials {
 
     /** IL's diamond-like Nano/Quantum/NVG attributes; EU remains the wear/charge resource. */
     public static ArmorMaterial electric(String name) {
-        boolean protective = name.equals("nano") || name.equals("quantum") || name.equals("nightvision");
+        boolean protective = name.equals("nano") || name.equals("nightvision");
         Map<ArmorItem.Type, Integer> defense = protective
                 ? Map.of(ArmorItem.Type.HELMET, 3, ArmorItem.Type.CHESTPLATE, 8,
                         ArmorItem.Type.LEGGINGS, 6, ArmorItem.Type.BOOTS, 3)
                 : Map.of();
         SoundEvent sound = name.equals("nightvision") || name.equals("rubber")
-                ? SoundEvents.ARMOR_EQUIP_LEATHER : protective ? SoundEvents.ARMOR_EQUIP_DIAMOND : SoundEvents.ARMOR_EQUIP_IRON;
+                ? SoundEvents.ARMOR_EQUIP_LEATHER : (protective || name.equals("quantum")) ? SoundEvents.ARMOR_EQUIP_DIAMOND : SoundEvents.ARMOR_EQUIP_IRON;
         return material(name, Map.of(), defense, 0, sound,
                 protective ? 2.0F : 0.0F, () -> Ingredient.EMPTY);
     }
@@ -54,11 +54,11 @@ public final class LegacyArmorMaterials {
                 name,
                 Map.of(ArmorItem.Type.HELMET, durability, ArmorItem.Type.CHESTPLATE, durability,
                         ArmorItem.Type.LEGGINGS, durability, ArmorItem.Type.BOOTS, durability),
-                Map.of(ArmorItem.Type.HELMET, 3, ArmorItem.Type.CHESTPLATE, 8,
-                        ArmorItem.Type.LEGGINGS, 6, ArmorItem.Type.BOOTS, 3),
+                Map.of(ArmorItem.Type.HELMET, 0, ArmorItem.Type.CHESTPLATE, 0,
+                        ArmorItem.Type.LEGGINGS, 0, ArmorItem.Type.BOOTS, 0),
                 0,
                 sound,
-                2.0F,
+                0.0F,
                 () -> Ingredient.EMPTY);
     }
 

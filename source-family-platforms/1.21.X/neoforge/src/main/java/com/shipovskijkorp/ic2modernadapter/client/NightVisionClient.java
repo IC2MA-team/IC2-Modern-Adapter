@@ -17,8 +17,9 @@ import org.lwjgl.glfw.GLFW;
 public final class NightVisionClient {
     private static final KeyMapping KEY = new KeyMapping(NightVisionModule.KEY, GLFW.GLFW_KEY_N, NightVisionModule.CATEGORY);
     private NightVisionClient() {}
-    @SubscribeEvent public static void register(RegisterKeyMappingsEvent event) { event.register(KEY); }
+    @SubscribeEvent public static void register(RegisterKeyMappingsEvent event) { event.register(KEY); event.register(QuantumClientControls.BOOST); event.register(QuantumClientControls.HOVER); event.register(QuantumClientControls.HUD); }
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+        QuantumClientControls.tick(Minecraft.getInstance(), flags -> PacketDistributor.sendToServer(new com.shipovskijkorp.ic2modernadapter.network.QuantumInputPayload(flags)));
         while (KEY.consumeClick()) {
             if (Minecraft.getInstance().player != null) PacketDistributor.sendToServer(ToggleNightVisionPayload.INSTANCE);
         }

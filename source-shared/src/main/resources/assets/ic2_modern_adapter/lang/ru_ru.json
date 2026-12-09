@@ -3,5 +3,10 @@
   "block.ic2_modern_adapter.deepslate_silver_ore": "Глубинная серебряная руда",
   "block.ic2_modern_adapter.deepslate_tin_ore": "Глубинная оловянная руда",
   "block.ic2_modern_adapter.deepslate_lead_ore": "Глубинная свинцовая руда",
-  "block.ic2_modern_adapter.deepslate_uranium_ore": "Глубинная урановая руда"
+  "block.ic2_modern_adapter.deepslate_uranium_ore": "Глубинная урановая руда",
+  "key.ic2_modern_adapter.quantum_boost": "Ускорение квантового костюма",
+  "key.ic2_modern_adapter.quantum_hover": "Режим зависания",
+  "key.ic2_modern_adapter.quantum_hud": "Режим интерфейса квантового шлема",
+  "message.ic2_modern_adapter.quantum.hover_on": "Режим зависания включён",
+  "message.ic2_modern_adapter.quantum.hover_off": "Режим зависания выключен"
 }

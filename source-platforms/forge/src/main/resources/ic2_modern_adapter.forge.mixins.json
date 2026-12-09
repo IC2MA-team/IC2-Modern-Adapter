@@ -5,13 +5,18 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "ic2_modern_adapter.forge.refmap.json",
   "client": [
-    "Ic2FluidRendererMixin"
+    "Ic2FluidRendererMixin",
+    "QuantumHudMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "mixins": [
     "Ic2GasImmersionMixin",
-    "MilkRadiationMixin"
+    "MilkRadiationMixin",
+    "SuitArmorDamageMixin",
+    "HazmatVanillaWearMixin",
+    "QuantumFlightConnectionAccessor",
+    "QuantumPlayerTickMixin"
   ]
 }

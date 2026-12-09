@@ -8,7 +8,8 @@
   "license": "${mod_license}",
   "environment": "*",
   "mixins": [
-    "ic2_modern_adapter.fabric.mixins.json"
+    "ic2_modern_adapter.fabric.mixins.json",
+    "ic2_modern_adapter.family.mixins.json"
   ],
   "entrypoints": {
     "main": [
