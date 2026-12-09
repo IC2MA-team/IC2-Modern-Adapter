@@ -11,6 +11,7 @@ public final class CapabilityFluidStorage<F> implements FluidStorage {
         Object identity();
         int tanks();
         F inTank(int tank);
+        default F create(Fluid fluid,int amount) {return null;}
         boolean empty(F stack);
         Fluid fluid(F stack);
         int amount(F stack);
@@ -20,6 +21,11 @@ public final class CapabilityFluidStorage<F> implements FluidStorage {
     }
     private final Access<F> access;
     public CapabilityFluidStorage(Access<F> access) { this.access = Objects.requireNonNull(access); }
+    @Override public int insert(Fluid fluid,int maxMb,boolean simulate) {
+        if(maxMb<=0||fluid==null)return 0;
+        F stack=access.create(fluid,maxMb);
+        return stack==null||access.empty(stack)?0:Math.max(0,Math.min(maxMb,access.fill(stack,simulate)));
+    }
     @Override public int moveTo(FluidStorage destination, Predicate<Fluid> allowed, int maxMb, boolean simulate,
                                 BiConsumer<Fluid, Integer> recoverOutput) {
         if (!(destination instanceof CapabilityFluidStorage<?> nativeDest) || maxMb <= 0

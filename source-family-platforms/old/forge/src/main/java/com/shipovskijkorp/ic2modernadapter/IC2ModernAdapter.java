@@ -39,6 +39,7 @@ public final class IC2ModernAdapter {
         modEventBus.addListener(IC2RuntimeResources::onAddPackFinders);
         MinecraftForge.EVENT_BUS.addListener(InDevTooltips::onItemTooltip);
         PlatformEvents.onServerLevelTickEnd(EuNetwork::onLevelTickEnd);
+        PlatformEvents.onServerLevelTickEnd(com.shipovskijkorp.ic2modernadapter.power.WindField::tick);
         com.shipovskijkorp.ic2modernadapter.network.ToolModeNetworking.register();
         com.shipovskijkorp.ic2modernadapter.network.NightVisionNetworking.register();
         com.shipovskijkorp.ic2modernadapter.content.item.armor.NanoArmorPlatform.register();

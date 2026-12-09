@@ -9,6 +9,8 @@ import net.minecraft.world.level.material.Fluid;
  * backends do not need it. Capability backends can only compensate best-effort if an external
  * handler violates its simulated acceptance. */
 public interface FluidStorage {
+    /** Insert newly produced, untagged fluid; simulation does not modify the endpoint. */
+    default int insert(Fluid fluid, int maxMb, boolean simulate) {return 0;}
     int moveTo(FluidStorage destination, Predicate<Fluid> allowed, int maxMb, boolean simulate,
                BiConsumer<Fluid, Integer> recoverOutput);
     default int moveTo(FluidStorage destination, Predicate<Fluid> allowed, int maxMb, boolean simulate) {

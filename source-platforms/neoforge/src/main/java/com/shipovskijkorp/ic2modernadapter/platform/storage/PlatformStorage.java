@@ -34,6 +34,7 @@ public final class PlatformStorage {
             public Object identity() { return handler; }
             public int tanks() { return handler.getTanks(); }
             public FluidStack inTank(int tank) { return handler.getFluidInTank(tank); }
+            public FluidStack create(Fluid fluid,int amount) {return new FluidStack(fluid,amount);}
             public boolean empty(FluidStack stack) { return stack.isEmpty(); }
             public Fluid fluid(FluidStack stack) { return stack.getFluid(); }
             public int amount(FluidStack stack) { return stack.getAmount(); }

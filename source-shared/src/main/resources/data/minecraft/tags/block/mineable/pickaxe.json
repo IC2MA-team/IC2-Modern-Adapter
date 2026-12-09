@@ -14,6 +14,7 @@
     "ic2ma:advanced_machine_casing",
     "ic2ma:reactor_vessel",
     "ic2ma:silver_block",
-    "ic2ma:silver_ore"
+    "ic2ma:silver_ore",
+    "ic2ma:manual_kinetic_generator"
   ]
 }

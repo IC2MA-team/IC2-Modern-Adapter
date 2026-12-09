@@ -34,11 +34,17 @@ public final class ReactorMeltdown {
         return ReactorBlastPlatform.resistance(level,pos,state,event);
     }
     public static void detonate(ServerLevel level, ReactorBlockEntityBase reactor, List<BlockPos> chambers, float power) {
-        BlockPos center=reactor.getBlockPos();
+        detonate(level,reactor.getBlockPos(),reactor,chambers,power,false,.01F);
+    }
+    public static void heatBurst(ServerLevel level,BlockPos center,float power,float dropRate) {
+        detonate(level,center,null,List.of(),power,true,dropRate);
+    }
+    private static void detonate(ServerLevel level,BlockPos center,ReactorBlockEntityBase reactor,
+                                 List<BlockPos> chambers,float power,boolean heat,float dropRate) {
         Vec3 origin=Vec3.atCenterOf(center);
         Explosion event=new Explosion(level,null,origin.x,origin.y,origin.z,power,false,Explosion.BlockInteraction.DESTROY,new ArrayList<>());
         if (ReactorBlastPlatform.cancelled(level,event)) return;
-        Set<BlockPos> core=new HashSet<>(chambers); core.add(center);
+        Set<BlockPos> core=new HashSet<>(chambers); if(reactor!=null) core.add(center);
         int range=ReactorBlast.range(power);
         List<Entity> entities=new ArrayList<>(level.getEntities((Entity)null,new AABB(center).inflate(range),
                 e -> e.isAlive() && !e.isSpectator() && (e instanceof LivingEntity||e instanceof ItemEntity)));
@@ -53,7 +59,11 @@ public final class ReactorMeltdown {
             if(s.isAir()) return ReactorBlast.AIR;
             if(s.getDestroySpeed(level,cursor)<0) return ReactorBlast.STOP;
             if(s.is(Blocks.WATER)) return 1.5F;
-            return ReactorBlast.materialCost(resistance(level,cursor,s,event));
+            float resist=resistance(level,cursor,s,event);
+            if(!heat) return ReactorBlast.materialCost(resist);
+            if(resist<0 || !Float.isFinite(resist)) return ReactorBlast.STOP;
+            float cost=.5F+1.8F*(resist+4F);
+            return cost>1000F?ReactorBlast.AIR:cost;
         },new ArrayList<>(targets.values()));
         Map<BlockPos,Boolean> affected=new HashMap<>();
         for(var hit:blast.trace()) affected.put(center.offset(hit.x(),hit.y(),hit.z()),hit.mayDrop());
@@ -73,7 +83,7 @@ public final class ReactorMeltdown {
             }
         }
         // Clear only the doomed core, so no fuel/inventory is duplicated by onRemove.
-        if(permitted.contains(center)&&level.getBlockEntity(center)==reactor) reactor.clearContent();
+        if(reactor!=null&&permitted.contains(center)&&level.getBlockEntity(center)==reactor) reactor.clearContent();
         for(BlockPos p:core) if(permitted.contains(p)&&level.hasChunkAt(p)) level.setBlockAndUpdate(p,Blocks.AIR.defaultBlockState());
         boolean drops=level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS);
         List<BlockPos> ordered=new ArrayList<>(permitted);
@@ -82,7 +92,7 @@ public final class ReactorMeltdown {
             if(core.contains(p)||!level.hasChunkAt(p)||level.isOutsideBuildHeight(p)||!level.getWorldBorder().isWithinBounds(p)) continue;
             BlockState state=level.getBlockState(p);
             if(state.isAir()||state.getDestroySpeed(level,p)<0) continue;
-            ReactorBlastPlatform.breakBlock(level,p,state,event,drops&&affected.getOrDefault(p,false));
+            ReactorBlastPlatform.breakBlock(level,p,state,event,drops&&affected.getOrDefault(p,false),dropRate);
         }
         if(power>0) {
             level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,origin.x,origin.y,origin.z,1,0,0,0,0);

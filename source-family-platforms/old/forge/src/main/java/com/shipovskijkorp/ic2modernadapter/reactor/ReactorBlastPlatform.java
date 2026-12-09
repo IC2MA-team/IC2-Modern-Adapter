@@ -20,10 +20,10 @@ final class ReactorBlastPlatform {
     static Vec3 knockback(ServerLevel level,Explosion explosion,Entity entity,Vec3 velocity) { return velocity; }
     static float resistance(ServerLevel level,BlockPos pos,BlockState state,Explosion explosion) { return state.getExplosionResistance(level,pos,explosion); }
     static void playSound(ServerLevel level,BlockPos pos) { level.playSound(null,pos,SoundEvents.GENERIC_EXPLODE,SoundSource.BLOCKS,4F,.7F); }
-    static void breakBlock(ServerLevel level,BlockPos pos,BlockState state,Explosion explosion,boolean drops) {
+    static void breakBlock(ServerLevel level,BlockPos pos,BlockState state,Explosion explosion,boolean drops,float dropRate) {
         if (drops && state.canDropFromExplosion(level,pos,explosion))
             for (var stack:Block.getDrops(state,level,pos,level.getBlockEntity(pos)))
-                if(level.random.nextFloat()<.01F) Block.popResource(level,pos,stack);
+                if(level.random.nextFloat()<dropRate) Block.popResource(level,pos,stack);
         state.onBlockExploded(level,pos,explosion);
     }
 }

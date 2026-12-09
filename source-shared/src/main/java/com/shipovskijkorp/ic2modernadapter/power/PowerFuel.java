@@ -9,6 +9,9 @@ public record PowerFuel(int energyPerMb, int rate) {
     public static PowerFuel forFluid(PowerUnitSpec spec, Fluid fluid) {
         if (fluid == null || fluid == Fluids.EMPTY) return null;
         if (spec == PowerUnitSpec.GEO) return fluid == Fluids.LAVA ? new PowerFuel(10, 20) : null;
+        if (spec==PowerUnitSpec.STEAM_KU||spec==PowerUnitSpec.CONDENSER) return KineticUnit.steam(fluid)?new PowerFuel(0,0):null;
+        if (spec==PowerUnitSpec.STIRLING_KU) return KineticUnit.huPerMb(fluid)>0?new PowerFuel(0,0):null;
+        if (spec==PowerUnitSpec.BOILER) return fluid==Fluids.WATER||fluid==KineticUnit.fluid("distilled_water")?new PowerFuel(0,0):null;
         if (spec != PowerUnitSpec.SEMIFLUID) return null;
         var id = BuiltInRegistries.FLUID.getKey(fluid);
         if (id == null) return null;

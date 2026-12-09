@@ -14,6 +14,7 @@ public final class IC2ModernAdapterClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         MenuScreenCatalog.generators(ClientMenuRegistration.REGISTRAR);
+        ClientMenuRegistration.registerRotorRenderers();
         EuItemClientRegistration.register();
         NightVisionClient.register();
         ToolModeClient.register();

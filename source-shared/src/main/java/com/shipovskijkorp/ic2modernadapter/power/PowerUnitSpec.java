@@ -12,6 +12,16 @@ public enum PowerUnitSpec {
     WATER("water_generator", 4, 2, 0, 0),
     WIND("wind_generator", 32, 1, 0, 0),
     CREATIVE("creative_generator", 320, 0, 0, 0),
+    MANUAL_KU("manual_kinetic_generator", 0, 0, 0, 0),
+    ELECTRIC_KU("electric_kinetic_generator", 10000, 11, 0, 0),
+    WIND_KU("wind_kinetic_generator", 0, 1, 0, 0),
+    WATER_KU("water_kinetic_generator", 0, 1, 0, 0),
+    STEAM_KU("steam_kinetic_generator", 0, 2, 21000, 0),
+    STIRLING_KU("stirling_kinetic_generator", 0, 7, 2000, 0),
+    KINETIC_EU("kinetic_generator", 0, 0, 0, 0),
+    ELECTRIC_HEAT("electric_heat_generator", 10000, 11, 0, 0),
+    BOILER("steam_generator", 0, 0, 10000, 0),
+    CONDENSER("condenser", 100000, 8, 100000, 0),
     LV("lv_transformer", 256, 0, 0, 1),
     MV("mv_transformer", 1024, 0, 0, 2),
     HV("hv_transformer", 4096, 0, 0, 3),
@@ -27,7 +37,11 @@ public enum PowerUnitSpec {
         this.lowTier = lowTier;
     }
     public boolean transformer() { return lowTier > 0; }
-    public boolean hasMenu() { return this != CREATIVE; }
+    public boolean hasMenu() { return this != CREATIVE && this != MANUAL_KU; }
+    public boolean kineticBranch() { return ordinal() >= MANUAL_KU.ordinal() && ordinal() <= CONDENSER.ordinal(); }
+    public boolean rotor() { return this == WIND_KU || this == WATER_KU; }
+    public boolean electricSink() { return this == ELECTRIC_KU || this == ELECTRIC_HEAT || this == CONDENSER; }
+    public int outputTankCapacity() { return this == STIRLING_KU ? 2000 : this == STEAM_KU || this == CONDENSER ? 1000 : 0; }
     public boolean fluidFuel() { return tankCapacity > 0; }
     public static PowerUnitSpec find(String path) {
         for (PowerUnitSpec spec : values()) if (spec.id.equals(path)) return spec;

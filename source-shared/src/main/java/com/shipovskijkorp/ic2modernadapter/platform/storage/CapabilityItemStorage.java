@@ -12,6 +12,14 @@ public final class CapabilityItemStorage implements ItemStorage {
     }
     private final Access access;
     public CapabilityItemStorage(Access access) { this.access = Objects.requireNonNull(access); }
+    @Override public java.util.List<ItemStack> resources() {
+        var result = new java.util.ArrayList<ItemStack>();
+        for (int slot=0; slot<access.slots(); slot++) {
+            var stack=access.inSlot(slot);
+            if (!stack.isEmpty()) result.add(stack.copyWithCount(1));
+        }
+        return result;
+    }
     @Override public ItemStack insert(ItemStack stack, boolean simulate) {
         if (stack.isEmpty()) return ItemStack.EMPTY;
         ItemStack remaining = stack.copy();

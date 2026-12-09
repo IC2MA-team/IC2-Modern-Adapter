@@ -38,6 +38,7 @@ public final class IC2ModernAdapter implements ModInitializer {
         com.shipovskijkorp.ic2modernadapter.containment.ContainmentBoxPlatform.register(registries);
         IC2CreativeTab.register();
         PlatformEvents.onServerLevelTickEnd(EuNetwork::onLevelTickEnd);
+        PlatformEvents.onServerLevelTickEnd(com.shipovskijkorp.ic2modernadapter.power.WindField::tick);
         com.shipovskijkorp.ic2modernadapter.network.ToolModeNetworking.register();
         com.shipovskijkorp.ic2modernadapter.network.NightVisionNetworking.register();
     }

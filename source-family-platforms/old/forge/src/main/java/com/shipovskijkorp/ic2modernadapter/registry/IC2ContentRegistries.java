@@ -294,7 +294,7 @@ public final class IC2ContentRegistries {
         BlockBehaviour.Properties properties = placeholderProperties(entry);
         if (PowerUnitSpec.find(path) != null) {
             if (PowerUnitSpec.find(path) == PowerUnitSpec.CREATIVE) properties.strength(-1.0F, 3600000.0F).noLootTable();
-            else properties.strength(2.0F, 10.0F);
+            else properties.strength(PowerUnitSpec.find(path)==PowerUnitSpec.MANUAL_KU?5.0F:2.0F, 10.0F);
         }
                 if (entry.group() == Group.MACHINE) {
             return new MachineCarrierBlock(
@@ -391,6 +391,9 @@ public final class IC2ContentRegistries {
     }
 
     private static Item createStandaloneItem(String path) {
+        var rotor = com.shipovskijkorp.ic2modernadapter.kinetic.RotorSpec.find(path);
+        if (rotor != null) return new com.shipovskijkorp.ic2modernadapter.kinetic.RotorItem(rotor, new Item.Properties());
+        if ("wind_meter".equals(path)) return new com.shipovskijkorp.ic2modernadapter.kinetic.WindMeterItem(new Item.Properties());
         if (ReactorComponent.find(path) != null) return new ReactorComponentItem(path, new Item.Properties());
         if ("debug_item".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.EuDebugItem(
                 path, new Item.Properties().stacksTo(1));

@@ -28,6 +28,12 @@ public final class PlatformStorage {
     }
     public static FluidStorage wrapFluids(Storage<FluidVariant> storage) { return storage == null ? null : new FabricFluids(storage); }
     private record FabricItems(Storage<ItemVariant> nativeStorage) implements ItemStorage {
+        @Override public java.util.List<ItemStack> resources() {
+            var result=new java.util.ArrayList<ItemStack>();
+            for(var view:nativeStorage) if(!view.isResourceBlank() && view.getAmount()>0)
+                result.add(view.getResource().toStack(1));
+            return result;
+        }
         @Override public ItemStack insert(ItemStack stack, boolean simulate) {
             if (stack.isEmpty()) return ItemStack.EMPTY;
             try (Transaction tx = Transaction.openOuter()) {
@@ -47,6 +53,15 @@ public final class PlatformStorage {
         }
     }
     private record FabricFluids(Storage<FluidVariant> nativeStorage) implements FluidStorage {
+        @Override public int insert(Fluid fluid,int maxMb,boolean simulate) {
+            if(fluid==null||fluid==net.minecraft.world.level.material.Fluids.EMPTY||maxMb<=0)return 0;
+            try(Transaction tx=Transaction.openOuter()) {
+                long moved=nativeStorage.insert(FluidVariant.of(fluid),maxMb*UNITS_PER_MB,tx);
+                if(moved<=0||moved%UNITS_PER_MB!=0)return 0;
+                if(!simulate)tx.commit();
+                return (int)(moved/UNITS_PER_MB);
+            }
+        }
         @Override public int moveTo(FluidStorage destination, Predicate<Fluid> allowed, int maxMb, boolean simulate,
                                     BiConsumer<Fluid, Integer> recoverOutput) {
             if (!(destination instanceof FabricFluids target) || nativeStorage == target.nativeStorage || maxMb <= 0) return 0;

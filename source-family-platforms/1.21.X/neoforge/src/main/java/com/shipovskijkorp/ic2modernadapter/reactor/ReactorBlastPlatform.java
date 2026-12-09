@@ -20,9 +20,9 @@ final class ReactorBlastPlatform {
     static Vec3 knockback(ServerLevel level,Explosion explosion,Entity entity,Vec3 velocity) { return EventHooks.getExplosionKnockback(level,explosion,entity,velocity); }
     static float resistance(ServerLevel level,BlockPos pos,BlockState state,Explosion explosion) { return state.getExplosionResistance(level,pos,explosion); }
     static void playSound(ServerLevel level,BlockPos pos) { level.playSound(null,pos,SoundEvents.GENERIC_EXPLODE.value(),SoundSource.BLOCKS,4F,.7F); }
-    static void breakBlock(ServerLevel level,BlockPos pos,BlockState state,Explosion explosion,boolean drops) {
+    static void breakBlock(ServerLevel level,BlockPos pos,BlockState state,Explosion explosion,boolean drops,float dropRate) {
         state.onExplosionHit(level,pos,explosion,(stack,at)-> {
-            if (drops && level.random.nextFloat()<.01F) Block.popResource(level,at,stack);
+            if (drops && level.random.nextFloat()<dropRate) Block.popResource(level,at,stack);
         });
     }
 }

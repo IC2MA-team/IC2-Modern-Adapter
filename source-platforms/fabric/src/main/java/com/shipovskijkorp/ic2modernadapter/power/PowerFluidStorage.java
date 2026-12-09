@@ -29,8 +29,12 @@ public final class PowerFluidStorage extends SnapshotParticipant<PowerUnitBlockE
         updateSnapshots(tx);
         return unit.fill(resource.getFluid(),amount,false)*UNIT;
     }
-    @Override public long extract(FluidVariant resource,long maxAmount,TransactionContext tx) { return 0; }
-    @Override public boolean supportsExtraction() { return false; }
+    @Override public long extract(FluidVariant resource,long maxAmount,TransactionContext tx) {
+        if(resource.isBlank() || !resource.equals(FluidVariant.of(resource.getFluid())) || maxAmount<=0) return 0;
+        int n=unit.drainOutput(resource.getFluid(),(int)Math.min(unit.spec().outputTankCapacity(),maxAmount/UNIT),true);
+        if(n<=0)return 0; updateSnapshots(tx); return unit.drainOutput(resource.getFluid(),n,false)*UNIT;
+    }
+    @Override public boolean supportsExtraction() { return unit.spec().outputTankCapacity()>0; }
     @Override protected PowerUnitBlockEntityBase.TankSnapshot createSnapshot() { return unit.tankSnapshot(); }
     @Override protected void readSnapshot(PowerUnitBlockEntityBase.TankSnapshot snapshot) { unit.restoreTank(snapshot); }
     @Override protected void onFinalCommit() { unit.setChanged(); }
@@ -42,6 +46,14 @@ public final class PowerFluidStorage extends SnapshotParticipant<PowerUnitBlockE
             @Override public long getCapacity() { return unit.isRemoved()?0:unit.spec().tankCapacity*UNIT; }
             @Override public long extract(FluidVariant resource,long maxAmount,TransactionContext tx) { return 0; }
         };
-        return List.of(view).iterator();
+        if(unit.spec().outputTankCapacity()==0)return List.of(view).iterator();
+        StorageView<FluidVariant> output=new StorageView<>() {
+            @Override public boolean isResourceBlank() {return getAmount()==0;}
+            @Override public FluidVariant getResource() {return isResourceBlank()?FluidVariant.blank():FluidVariant.of(unit.outputFluid());}
+            @Override public long getAmount() {return unit.isRemoved()?0:unit.outputAmount()*UNIT;}
+            @Override public long getCapacity() {return unit.isRemoved()?0:unit.spec().outputTankCapacity()*UNIT;}
+            @Override public long extract(FluidVariant resource,long maxAmount,TransactionContext tx) {return PowerFluidStorage.this.extract(resource,maxAmount,tx);}
+        };
+        return List.of(view,output).iterator();
     }
 }

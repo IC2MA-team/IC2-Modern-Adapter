@@ -21,7 +21,10 @@ public final class PowerUnitBlockEntity extends PowerUnitBlockEntityBase {
         ContainerHelper.saveAllItems(tag, mutableItems());
         savePower(tag);
     }
+    @Override public CompoundTag getUpdateTag() {return spec().rotor()?rotorVisualTag():super.getUpdateTag();}
+    @Override public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket() {return spec().rotor()?net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this):null;}
     @Override public void load(CompoundTag tag) {
+        if(loadRotorVisual(tag)) return;
         super.load(tag);
         ContainerHelper.loadAllItems(tag, mutableItems());
         loadPower(tag);

@@ -36,15 +36,17 @@ public final class PowerUnitMenu extends AbstractContainerMenu {
         container.startOpen(inv.player);
         for (Position pos : positions(spec)) addSlot(new Slot(container,pos.index(),pos.x(),pos.y()) {
             @Override public boolean mayPlace(ItemStack stack) { return PowerUnitBlockEntityBase.accepts(spec,pos.index(),stack); }
-            @Override public int getMaxStackSize() { return pos.index()==0 || spec==PowerUnitSpec.RT || spec==PowerUnitSpec.WATER ? 1 : super.getMaxStackSize(); }
+            @Override public int getMaxStackSize() { return PowerUnitBlockEntityBase.slotLimit(spec,pos.index()); }
         });
         machineSlots=slots.size();
         int y=inventoryY(spec);
+        if(spec!=PowerUnitSpec.BOILER) {
         for(int row=0;row<3;row++) for(int col=0;col<9;col++) addSlot(new Slot(inv,9+row*9+col,8+col*18,y+row*18));
         for(int col=0;col<9;col++) addSlot(new Slot(inv,col,8+col*18,y+58));
+        }
         addDataSlots(new WideContainerData(data));
     }
-    public static int inventoryY(PowerUnitSpec spec) { return spec.transformer() ? 137 : 84; }
+    public static int inventoryY(PowerUnitSpec spec) { return spec.transformer()?137:spec==PowerUnitSpec.STIRLING_KU?122:spec==PowerUnitSpec.CONDENSER?102:84; }
     public static List<Position> positions(PowerUnitSpec spec) {
         return switch(spec) {
             case GEO, SEMIFLUID -> List.of(new Position(1,27,17),new Position(2,27,53),new Position(0,115,49));
@@ -56,9 +58,25 @@ public final class PowerUnitMenu extends AbstractContainerMenu {
             case SOLAR -> List.of(new Position(0,80,26));
             case WATER -> List.of(new Position(0,81,18),new Position(1,81,54));
             case WIND -> List.of(new Position(0,81,27));
+            case ELECTRIC_KU, ELECTRIC_HEAT -> {
+                List<Position> ret=new ArrayList<>();
+                ret.add(new Position(0,8,62));
+                for(int i=0;i<10;i++) ret.add(new Position(i+1,44+i%5*18,27+i/5*18));
+                yield List.copyOf(ret);
+            }
+            case WIND_KU, WATER_KU -> List.of(new Position(0,80,26));
+            case STEAM_KU -> List.of(new Position(0,80,26),new Position(1,152,26));
+            case STIRLING_KU -> List.of(new Position(0,8,103),new Position(1,26,103),new Position(2,134,103),new Position(3,152,103),new Position(4,62,103),new Position(5,80,103),new Position(6,98,103));
+            case CONDENSER -> List.of(new Position(0,8,44),new Position(1,26,73),new Position(2,134,73),new Position(3,152,73),new Position(4,26,26),new Position(5,26,44),new Position(6,134,26),new Position(7,134,44));
             default -> List.of();
         };
     }
+    public static int screenHeight(PowerUnitSpec spec) {return spec.transformer()?219:spec==PowerUnitSpec.BOILER?220:spec==PowerUnitSpec.STIRLING_KU?204:spec==PowerUnitSpec.CONDENSER?184:166;}
+    public int kineticData(int index) {return data.get(index);}
+    public int outputAmount() {return Math.max(0,Math.min(spec.outputTankCapacity(),data.get(10)));}
+    public Fluid outputFluid() {Fluid f=BuiltInRegistries.FLUID.byId(data.get(11));return f==null?Fluids.EMPTY:f;}
+    public int rotorHealth() {ItemStack stack=container.getItem(0);return stack.getMaxDamage()<=0?0:Math.max(0,(int)(100f-100f*stack.getDamageValue()/stack.getMaxDamage()));}
+    public boolean hasTurbine() {return !container.getItem(0).isEmpty();}
     public PowerUnitSpec spec() { return spec; }
     public int energyStored() { return data.get(0); }
     public int mode() { return Math.max(0,Math.min(2,data.get(1))); }
@@ -76,7 +94,13 @@ public final class PowerUnitMenu extends AbstractContainerMenu {
     }
     @Override public boolean stillValid(Player player) { return container.stillValid(player); }
     @Override public boolean clickMenuButton(Player player,int id) {
-        if(!spec.transformer() || id<0 || id>BUTTON_REFRESH || !stillValid(player)) return false;
+        if(!stillValid(player)) return false;
+        if(spec==PowerUnitSpec.BOILER) {
+            if(id<0 || id>13) return false;
+            if(container instanceof PowerUnitBlockEntityBase unit) unit.adjustBoiler(id);
+            return true;
+        }
+        if(!spec.transformer() || id<0 || id>BUTTON_REFRESH) return false;
         if(container instanceof PowerUnitBlockEntityBase unit) {
             if(id==BUTTON_REFRESH) unit.refreshNetwork();
             else unit.setMode(id);

@@ -38,7 +38,8 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
 /** Simulation uses native IDs, mB and the existing EU packet network, independent of loader. */
-public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IEuEnergyStorage, WorldlyContainer, MenuProvider {
+public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IEuEnergyStorage, WorldlyContainer, MenuProvider,
+        com.shipovskijkorp.ic2modernadapter.kinetic.KineticSource, com.shipovskijkorp.ic2modernadapter.kinetic.HeatSource {
     public static final int REDSTONE = 0, STEP_DOWN = 1, STEP_UP = 2;
     private final PowerUnitSpec spec;
     private final NonNullList<ItemStack> items;
@@ -53,31 +54,34 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
     private double production;
     private long obstructionPeriod = Long.MIN_VALUE;
     private int obstacles;
-    public static final int DATA_COUNT = 8;
+    private final KineticUnit kinetic;
+    public static final int DATA_COUNT = 20;
 
     protected PowerUnitBlockEntityBase(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
         spec = java.util.Objects.requireNonNull(PowerUnitSpec.from(state));
         items = NonNullList.withSize(spec.slots, ItemStack.EMPTY);
+        kinetic = spec.kineticBranch() ? new KineticUnit(this) : null;
     }
     public final PowerUnitSpec spec() { return spec; }
     public final Fluid tankFluid() { return tankFluid; }
     public final int tankAmount() { return tankAmount; }
-    public record TankSnapshot(Fluid fluid, int amount) {}
-    public final TankSnapshot tankSnapshot() { return new TankSnapshot(tankFluid, tankAmount); }
-    public final void restoreTank(TankSnapshot snapshot) { tankFluid = snapshot.fluid(); tankAmount = snapshot.amount(); }
+    public record TankSnapshot(Fluid fluid, int amount, Fluid outputFluid, int outputAmount) {}
+    public final TankSnapshot tankSnapshot() { return new TankSnapshot(tankFluid, tankAmount, outputFluid(), outputAmount()); }
+    public final void restoreTank(TankSnapshot snapshot) { tankFluid = snapshot.fluid(); tankAmount = snapshot.amount(); if(kinetic!=null) kinetic.restoreOutput(snapshot.outputFluid(),snapshot.outputAmount()); }
     public final int fill(Fluid fluid, int amount, boolean simulate) {
+        if(spec==PowerUnitSpec.STEAM_KU && KineticUnit.acceptsTurbineWater(fluid)) return kinetic.fillTurbineWater(fluid,amount,simulate);
         if (isRemoved() || amount <= 0 || PowerFuel.forFluid(spec, fluid) == null || (tankAmount > 0 && tankFluid != fluid)) return 0;
         int accepted = Math.min(amount, spec.tankCapacity - tankAmount);
         if (!simulate && accepted > 0) { tankFluid = fluid; tankAmount += accepted; setChanged(); }
         return accepted;
     }
-    private void consumeFluid(int amount) {
+    void consumeFluid(int amount) {
         tankAmount -= amount;
         if (tankAmount == 0) tankFluid = Fluids.EMPTY;
     }
-    private record ContainerFuel(Fluid fluid, int amount, ItemStack remainder) {}
-    private static ContainerFuel containerFuel(ItemStack stack) {
+    record ContainerFuel(Fluid fluid, int amount, ItemStack remainder) {}
+    static ContainerFuel containerFuel(ItemStack stack) {
         var result = CannerFluidContainers.drain(stack);
         if (result == null) {
             // Standard buckets from other mods can supply the original external fuel types.
@@ -113,6 +117,7 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
     public final void serverTick() {
         Level level = getLevel();
         if (level == null || level.isClientSide() || isRemoved()) return;
+        if (kinetic != null) { kinetic.tick(); return; }
         if (spec.transformer()) {
             updateDirection();
             emit(stepUp() ? 1 : 4);
@@ -235,7 +240,7 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
         if (!spec.transformer()) return false;
         return mode == STEP_UP || (mode == REDSTONE && level != null && level.hasNeighborSignal(worldPosition));
     }
-    private Direction facing() { return getBlockState().getValue(MachineFacingBlock.FACING); }
+    Direction facing() { return getBlockState().getValue(MachineFacingBlock.FACING); }
     private void updateDirection() {
         if (getBlockState().getValue(MachineFacingBlock.ACTIVE) != stepUp()) {
             setActive(stepUp());
@@ -254,11 +259,11 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
             EuNetwork.invalidate(level,worldPosition);
         }
     }
-    private void setActive(boolean active) {
+    void setActive(boolean active) {
         BlockState state = getBlockState();
         if (state.getValue(MachineFacingBlock.ACTIVE) != active) level.setBlock(worldPosition, state.setValue(MachineFacingBlock.ACTIVE, active), 3);
     }
-    private void emit(int packets) {
+    void emit(int packets) {
         long packet = EuUtil.powerFromTier(getSourceTier());
         for (int i = 0; i < packets; i++) {
             long available = getEuStored();
@@ -274,12 +279,38 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
             if (spent == 0) break;
         }
     }
-    @Override public long getEuStored() { return spec == PowerUnitSpec.CREATIVE ? spec.capacity : energy; }
+    long internalEnergy() { return energy; }
+    void spendInternal(long amount) { if(amount>0) {energy=Math.max(0,energy-amount);setChanged();} }
+    void dischargeBattery(int slot,int tier) {
+        long n=EuItemManager.discharge(items.get(slot),spec.capacity-energy,tier,false,true,false);
+        if(n>0) {energy+=n;setChanged();}
+    }
+    public final boolean acceptsFluid(int tank,Fluid fluid) {
+        return tank==0?PowerFuel.forFluid(spec,fluid)!=null:tank==1 && spec==PowerUnitSpec.STEAM_KU && KineticUnit.acceptsTurbineWater(fluid);
+    }
+    public final Fluid outputFluid() { return kinetic==null?Fluids.EMPTY:kinetic.outputFluid(); }
+    public final int outputAmount() { return kinetic==null?0:kinetic.outputAmount(); }
+    public final int drainOutput(Fluid fluid,int amount,boolean simulate) { return kinetic==null?0:kinetic.drainOutput(fluid,amount,simulate); }
+    public final void crank(net.minecraft.server.level.ServerPlayer player) {if(kinetic!=null)kinetic.crank(player);}
+    int manualClickAmount(net.minecraft.server.level.ServerPlayer player) {return player.connection==null?20:400;}
+    public final void adjustBoiler(int button) {if(kinetic!=null)kinetic.adjust(button);}
+    public final int rotorStatus() {return kinetic==null?0:kinetic.rotorStatus();}
+    public final int windObstructions() {return kinetic==null?obstacles:kinetic.obstructions();}
+    public final double effectiveWind() {return kinetic==null?WindField.sample(level,worldPosition.getY())*Math.max(0,1-obstacles/567.0):kinetic.wind();}
+    public final int rotorMaterial() {return kinetic==null?-1:kinetic.material();}
+    public final int rotorDiameter() {return kinetic==null?0:kinetic.diameter();}
+    public final float rotorSpeed() {return kinetic==null?0:kinetic.speed();}
+    protected final CompoundTag rotorVisualTag() {return kinetic!=null && spec.rotor()?kinetic.visualTag():new CompoundTag();}
+    protected final boolean loadRotorVisual(CompoundTag tag) {if(kinetic==null || !tag.getBoolean("rotorVisual"))return false;kinetic.loadVisual(tag);return true;}
+    @Override public int kineticBandwidth(Direction side) {return kinetic==null?0:kinetic.bandwidth(side);}
+    @Override public int drawKinetic(Direction side,int amount,boolean simulate) {return kinetic==null?0:kinetic.draw(side,amount,simulate);}
+    @Override public int drawHeat(Direction side,int amount,boolean simulate) {return kinetic==null?0:kinetic.drawHeat(side,amount,simulate);}
+    @Override public long getEuStored() { return spec == PowerUnitSpec.KINETIC_EU ? kinetic.availableEu() : spec == PowerUnitSpec.CREATIVE ? spec.capacity : energy; }
     @Override public long getEuCapacity() { return spec.capacity; }
-    @Override public int getSinkTier() { return spec.transformer() ? spec.lowTier + (stepUp() ? 0 : 1) : 0; }
-    @Override public int getSourceTier() { return spec.transformer() ? spec.lowTier + (stepUp() ? 1 : 0) : 1; }
-    @Override public boolean canInsert(Direction side) { return spec.transformer() && side != null && (stepUp() != (side == facing())); }
-    @Override public boolean canExtract(Direction side) { return side != null && (!spec.transformer() || (stepUp() == (side == facing()))); }
+    @Override public int getSinkTier() { return spec.electricSink() ? (spec==PowerUnitSpec.CONDENSER?Math.min(14,3+("transformer_upgrade".equals(ContentIdentity.itemPath(items.get(3)))?items.get(3).getCount():0)):4) : spec.transformer() ? spec.lowTier + (stepUp() ? 0 : 1) : 0; }
+    @Override public int getSourceTier() { return spec==PowerUnitSpec.KINETIC_EU?Math.max(2,EuUtil.tierFromPower(getEuStored())) : spec.transformer() ? spec.lowTier + (stepUp() ? 1 : 0) : 1; }
+    @Override public boolean canInsert(Direction side) { return side!=null && (spec.electricSink() ? spec!=PowerUnitSpec.ELECTRIC_KU || side!=facing() : spec.transformer() && (stepUp() != (side == facing()))); }
+    @Override public boolean canExtract(Direction side) { return side!=null && (spec.kineticBranch()?spec==PowerUnitSpec.KINETIC_EU && side!=facing():!spec.transformer() || (stepUp() == (side == facing()))); }
     @Override public boolean isFullEnergyOutput() { return spec.transformer(); }
     @Override public boolean sendMultipleEnergyPackets() { return spec.transformer() || spec == PowerUnitSpec.CREATIVE; }
     @Override public int getMaxEnergyPacketCount() { return spec == PowerUnitSpec.CREATIVE ? 10 : spec.transformer() && !stepUp() ? 4 : 1; }
@@ -291,6 +322,7 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
     }
     @Override public long extractEu(long amount, Direction side, boolean simulate) {
         if (!canExtract(side) || amount <= 0 || isRemoved()) return 0;
+        if(spec==PowerUnitSpec.KINETIC_EU) return kinetic.drawEu(Math.min(amount,EuUtil.powerFromTier(getSourceTier())),simulate);
         long taken = Math.min(Math.min(amount, getEuStored()), EuUtil.powerFromTier(getSourceTier()));
         if (!simulate && taken > 0 && spec != PowerUnitSpec.CREATIVE) { energy -= taken; setChanged(); }
         return taken;
@@ -298,12 +330,34 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
     public static boolean isPellet(ItemStack stack) { return "rtg_pellet".equals(ContentIdentity.itemPath(stack)); }
     public static boolean accepts(PowerUnitSpec spec, int slot, ItemStack stack) {
         if (stack.isEmpty() || slot < 0 || slot >= spec.slots) return false;
+        if (spec.kineticBranch()) {
+            String id=ContentIdentity.itemPath(stack);
+            return switch(spec) {
+                case WIND_KU, WATER_KU -> {var rotor=com.shipovskijkorp.ic2modernadapter.kinetic.RotorSpec.of(stack);yield slot==0 && rotor!=null && (spec==PowerUnitSpec.WIND_KU || rotor.acceptsWater());}
+                case ELECTRIC_KU, ELECTRIC_HEAT -> slot==0? EuItemManager.discharge(stack,Long.MAX_VALUE,4,true,true,true)>0 : id.equals(spec==PowerUnitSpec.ELECTRIC_KU?"electric_motor":"coil");
+                case STEAM_KU -> slot==0?"steam_turbine".equals(id):isFluidUpgrade(id)||"pulling_upgrade".equals(id);
+                case STIRLING_KU -> slot==0?containerFuel(stack)!=null && KineticUnit.huPerMb(containerFuel(stack).fluid())>0:slot==2?CannerFluidContainers.isEmptyContainer(stack):slot>=4 && isTransferUpgrade(id);
+                case CONDENSER -> slot==0?EuItemManager.discharge(stack,Long.MAX_VALUE,14,true,true,true)>0:slot==1?CannerFluidContainers.isEmptyContainer(stack):slot==3?isTransferUpgrade(id)||"transformer_upgrade".equals(id):slot>=4 && "heat_vent".equals(id);
+                default -> false;
+            };
+        }
         if (slot == 0) return EuItemManager.charge(stack, Long.MAX_VALUE, 1, true, true) > 0;
         if (spec == PowerUnitSpec.RT) return isPellet(stack);
         if (slot != 1) return false;
         ContainerFuel fuel = containerFuel(stack);
         if (fuel == null) return false;
         return spec == PowerUnitSpec.WATER ? fuel.fluid == Fluids.WATER && fuel.amount == 1000 : PowerFuel.forFluid(spec, fuel.fluid) != null;
+    }
+    private static boolean isTransferUpgrade(String id) {return isFluidUpgrade(id)||"pulling_upgrade".equals(id)||"ejector_upgrade".equals(id);}
+    private static boolean isFluidUpgrade(String id) {return "fluid_ejector_upgrade".equals(id)||"fluid_pulling_upgrade".equals(id);}
+    public static int slotLimit(PowerUnitSpec spec,int slot) {
+        if(spec.kineticBranch()) return switch(spec) {
+            case STIRLING_KU -> 64;
+            case STEAM_KU -> slot==0?1:64;
+            case CONDENSER -> slot==0||slot>=4?1:64;
+            default -> 1;
+        };
+        return slot==0||spec==PowerUnitSpec.RT||spec==PowerUnitSpec.WATER?1:spec.fluidFuel()?64:1;
     }
     @Override public Component getDisplayName() { return getBlockState().getBlock().getName(); }
     @Override public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
@@ -315,7 +369,7 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
                 case 0 -> (int) getEuStored(); case 1 -> mode; case 2 -> stepUp() ? 1 : 0;
                 case 3 -> tankAmount; case 4 -> BuiltInRegistries.FLUID.getId(tankFluid);
                 case 5 -> (int)Math.round(production * 1000); case 6 -> waterTicks;
-                case 7 -> Math.max(environment > 0 ? 1 : 0,(int)Math.round(environment * 1000)); default -> 0;
+                case 7 -> Math.max(environment > 0 ? 1 : 0,(int)Math.round(environment * 1000)); default -> kinetic==null?0:kinetic.data(i);
             }; }
             @Override public void set(int i, int value) { }
             @Override public int getCount() { return DATA_COUNT; }
@@ -329,7 +383,7 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
     @Override public ItemStack removeItemNoUpdate(int slot) { return ContainerHelper.takeItem(items, slot); }
     @Override public void setItem(int slot, ItemStack stack) {
         items.set(slot, stack);
-        int max = slot == 0 || spec == PowerUnitSpec.RT || spec == PowerUnitSpec.WATER ? 1 : getMaxStackSize();
+        int max = Math.min(slotLimit(spec,slot),stack.getMaxStackSize());
         if (stack.getCount() > max) stack.setCount(max);
         setChanged();
     }
@@ -344,10 +398,21 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
         return java.util.stream.IntStream.range(0, items.size()).toArray();
     }
     @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) {
+        if(spec.kineticBranch()) {
+            if(!accepts(spec,slot,stack) || items.get(slot).getCount()>=slotLimit(spec,slot)) return false;
+            return switch(spec) {
+                case ELECTRIC_KU, ELECTRIC_HEAT -> slot>=1;
+                case STEAM_KU, WIND_KU, WATER_KU -> slot==0;
+                case STIRLING_KU -> slot==0 || slot==2;
+                case CONDENSER -> slot==1 || slot>=4;
+                default -> false;
+            };
+        }
         return !(spec == PowerUnitSpec.WATER && slot != 0) && accepts(spec, slot, stack)
                 && (slot != 0 && spec != PowerUnitSpec.RT || items.get(slot).isEmpty());
     }
     @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        if(spec.kineticBranch()) return spec.rotor() && slot==0 || spec==PowerUnitSpec.STIRLING_KU && (slot==1||slot==3) || spec==PowerUnitSpec.CONDENSER && slot==2;
         return slot == 0 || (spec.fluidFuel() && slot == 2);
     }
     protected final NonNullList<ItemStack> mutableItems() { return items; }
@@ -355,6 +420,7 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
         tag.putLong("energy",energy); tag.putDouble("fraction",fraction); tag.putInt("mode",mode);
         tag.putInt("fuelEu",fuelEu); tag.putInt("fuelRate",fuelRate); tag.putInt("waterTicks",waterTicks); tag.putInt("waterRate",waterRate);
         tag.putInt("tankAmount",tankAmount); tag.putString("tankFluid",BuiltInRegistries.FLUID.getKey(tankFluid).toString());
+        if(kinetic!=null) kinetic.save(tag);
     }
     protected final void loadPower(CompoundTag tag) {
         energy=Math.max(0,Math.min(spec.capacity,tag.getLong("energy")));
@@ -366,5 +432,6 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
         tankFluid=id==null?Fluids.EMPTY:BuiltInRegistries.FLUID.get(id);
         tankAmount=PowerFuel.forFluid(spec,tankFluid)==null?0:Math.max(0,Math.min(spec.tankCapacity,tag.getInt("tankAmount")));
         if(tankAmount==0) tankFluid=Fluids.EMPTY;
+        if(kinetic!=null) kinetic.load(tag);
     }
 }

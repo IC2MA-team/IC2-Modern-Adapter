@@ -93,7 +93,8 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
 
     public static boolean isHorizontalGenerator(BlockState state) {
         var power = PowerUnitSpec.from(state);
-        return isGenerator(state) || (power != null && !power.transformer() && power != PowerUnitSpec.CREATIVE);
+        return isGenerator(state) || (power != null && !power.transformer() && power != PowerUnitSpec.CREATIVE
+                && (!power.kineticBranch() || power.rotor() || power == PowerUnitSpec.BOILER || power == PowerUnitSpec.CONDENSER));
     }
 
     public static boolean isEuStorage(BlockState state) {
@@ -138,8 +139,8 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
         PowerUnitSpec power = PowerUnitSpec.from(state);
         if (power != null) return switch (power) {
             case CREATIVE -> List.of();
-            case GEO, SEMIFLUID, RT, SOLAR, WIND -> List.of(IC2Stacks.create("generator"));
-            case MV, HV, EV -> List.of(IC2Stacks.create("machine_casing"));
+            case GEO, SEMIFLUID, RT, SOLAR, WIND, KINETIC_EU -> List.of(IC2Stacks.create("generator"));
+            case MV, HV, EV, CONDENSER -> List.of(IC2Stacks.create("machine_casing"));
             default -> List.of(new ItemStack(this));
         };
         if (AbstractLuminatorBlockEntity.isLuminator(state) || ReactorStructure.isCore(state)

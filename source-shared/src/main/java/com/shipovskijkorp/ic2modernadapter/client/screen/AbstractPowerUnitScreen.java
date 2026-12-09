@@ -22,7 +22,7 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
     private static final ResourceLocation TRANSFORMER = ResourceLocation.tryParse("ic2ma:textures/gui/guitransfomer.png");
     private static final ResourceLocation SUN = ResourceLocation.tryParse("ic2ma:textures/gui/overlay/solar_sun.png");
     protected AbstractPowerUnitScreen(PowerUnitMenu menu, Inventory inv, Component title) {
-        super(menu,inv,title); imageWidth=176; imageHeight=menu.spec().transformer()?219:166;
+        super(menu,inv,title); imageWidth=176; imageHeight=PowerUnitMenu.screenHeight(menu.spec());
     }
     @Override protected void init() {
         super.init(); titleLabelX=(imageWidth-font.width(title))/2; titleLabelY=6;
@@ -38,6 +38,7 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
         drawVersionBackground(graphics,mouseX,mouseY,partialTick);
         super.render(graphics,mouseX,mouseY,partialTick); renderTooltip(graphics,mouseX,mouseY);
         var spec = menu.spec();
+        if(spec.kineticBranch()) {kineticTips(graphics,mouseX,mouseY);return;}
         if (spec.fluidFuel() && isHovering(56,16,20,55,mouseX,mouseY)) {
             Fluid fluid = menu.tankFluid();
             Component text = menu.tankAmount() <= 0 || fluid == Fluids.EMPTY
@@ -58,6 +59,7 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
     }
 
     @Override public boolean mouseClicked(double mouseX,double mouseY,int button) {
+        if(menu.spec()==PowerUnitSpec.BOILER && button==0 && boilerClick(mouseX,mouseY))return true;
         if (menu.spec().transformer() && button == 0 && isHovering(150,32,18,18,mouseX,mouseY)) {
             if (minecraft != null && minecraft.gameMode != null) {
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId,PowerUnitMenu.BUTTON_REFRESH);
@@ -71,6 +73,7 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
 
     @Override protected void renderBg(GuiGraphics g,float partialTick,int mouseX,int mouseY) {
         var spec=menu.spec();
+        if(spec.kineticBranch()) {renderKineticBg(g);return;}
         if(spec.transformer()) {
             g.blit(TRANSFORMER,leftPos,topPos,0,0,imageWidth,imageHeight);
             g.renderItem(new ItemStack(IC2ContentRegistries.item("wrench").get()),
@@ -102,6 +105,10 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
     @Override protected void renderLabels(GuiGraphics g,int mouseX,int mouseY) {
         g.drawString(font,title,titleLabelX,titleLabelY,0x404040,false);
         var spec=menu.spec();
+        if(spec.kineticBranch()) {
+            if(spec==PowerUnitSpec.KINETIC_EU)g.drawString(font,playerInventoryTitle,inventoryLabelX,inventoryLabelY,0x404040,false);
+            renderKineticLabels(g);return;
+        }
         if(spec.transformer()) {
             boolean up=menu.stepUp();
             g.drawString(font,Component.translatable("ic2ma.Transformer.gui.Output"),6,30,0x404040,false);
@@ -113,6 +120,170 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
         } else {
             g.drawString(font,playerInventoryTitle,inventoryLabelX,inventoryLabelY,0x404040,false);
         }
+    }
+
+    private ResourceLocation kineticTexture() {
+        String name=switch(menu.spec()) {
+            case ELECTRIC_KU -> "electrickineticgenerator";
+            case WIND_KU -> "windkineticgenerator";
+            case WATER_KU -> "waterkineticgenerator";
+            case STEAM_KU -> "steamkineticgenerator";
+            case STIRLING_KU -> "stirlingkineticgenerator";
+            case ELECTRIC_HEAT -> "electricheatgenerator";
+            case BOILER -> "steamgenerator";
+            case CONDENSER -> "condenser";
+            default -> "kineticgenerator";
+        };
+        return ResourceLocation.tryParse("ic2ma:textures/gui/gui"+name+".png");
+    }
+    private void renderKineticBg(GuiGraphics g) {
+        var spec=menu.spec(); var texture=kineticTexture();
+        if(spec==PowerUnitSpec.KINETIC_EU) {
+            drawDefaultBackground(g,leftPos,topPos,imageWidth,imageHeight);
+            int y=PowerUnitMenu.inventoryY(spec)-1;
+            for(int row=0;row<3;row++) for(int col=0;col<9;col++) drawSlot(g,leftPos+7+col*18,topPos+y+row*18);
+            for(int col=0;col<9;col++) drawSlot(g,leftPos+7+col*18,topPos+y+58);
+            return;
+        }
+        g.blit(texture,leftPos,topPos,0,0,imageWidth,imageHeight);
+        switch(spec) {
+            case ELECTRIC_KU,ELECTRIC_HEAT -> drawBolt(g,12,44);
+            case WIND_KU -> {if(menu.kineticData(9)==5) {g.blit(texture,leftPos+44,topPos+20,176,0,30,26);g.blit(texture,leftPos+102,topPos+20,176,0,30,26);}}
+            case STEAM_KU -> {
+                plainTank(g,75,21,26,26,menu.outputFluid(),menu.outputAmount(),spec.outputTankCapacity());
+                drawSlot(g,leftPos+79,topPos+25);
+                if(menu.hasTurbine() && (menu.kineticData(18)&1)!=0) g.blit(texture,leftPos+36,topPos+20,176,0,30,26);
+                if(menu.hasTurbine() && (menu.kineticData(18)&2)!=0) g.blit(texture,leftPos+110,topPos+20,176,0,30,26);
+            }
+            case STIRLING_KU -> {
+                plainTank(g,19,47,12,44,menu.tankFluid(),menu.tankAmount(),spec.tankCapacity);
+                plainTank(g,145,47,12,44,menu.outputFluid(),menu.outputAmount(),spec.outputTankCapacity());
+            }
+            case BOILER -> {
+                plainTank(g,10,155,75,47,menu.tankFluid(),menu.tankAmount(),spec.tankCapacity);
+                int heat=fillPixels(menu.kineticData(14)/5000.0,76), scale=fillPixels(menu.kineticData(15)/100000.0,58);
+                if(heat>0)g.blit(texture,leftPos+13,topPos+70+76-heat,177,1+76-heat,7,heat);
+                if(scale>0)g.blit(texture,leftPos+155,topPos+61+58-scale,187,1+58-scale,7,scale);
+            }
+            case CONDENSER -> {
+                drawBolt(g,12,26);
+                plainTank(g,46,27,84,33,menu.tankFluid(),menu.tankAmount(),spec.tankCapacity);
+                plainTank(g,46,74,84,15,menu.outputFluid(),menu.outputAmount(),spec.outputTankCapacity());
+                int progress=fillPixels(menu.kineticData(8)/10000.0,82);
+                if(progress>0)g.blit(texture,leftPos+47,topPos+63,1,185,progress,7);
+            }
+            default -> { }
+        }
+    }
+    private void drawBolt(GuiGraphics g,int x,int y) {
+        blit(g,leftPos+x-4,topPos+y-1,96,64,16,16);
+        int h=fillPixels(menu.energyStored()/(double)menu.spec().capacity,13);
+        if(h>0)blit(g,leftPos+x,topPos+y+13-h,116,65+13-h,7,h);
+    }
+    private void plainTank(GuiGraphics g,int x,int y,int w,int h,Fluid f,int amount,int capacity) {
+        if(amount<=0||f==Fluids.EMPTY||capacity<=0)return;
+        int fill=fillPixels(amount/(double)capacity,h), left=leftPos+x,bottom=topPos+y+h;
+        if(fill<=0)return;
+        var a=PowerFluidClient.appearance(f,amount);int color=a.argb();
+        g.enableScissor(left,bottom-fill,left+w,bottom);
+        try {
+            for(int ty=bottom-16;ty>=bottom-fill-15;ty-=16)for(int tx=left;tx<left+w;tx+=16)
+                g.blit(tx,ty,0,16,16,a.sprite(),((color>>>16)&255)/255f,((color>>>8)&255)/255f,(color&255)/255f,(color>>>24)/255f);
+        }finally{g.disableScissor();}
+    }
+    private void centered(GuiGraphics g,Component text,int center,int y,int color) {
+        g.drawString(font,text,center-font.width(text)/2,y,color,false);
+    }
+    private void renderKineticLabels(GuiGraphics g) {
+        final int green=0x20eb3e;
+        int status=menu.kineticData(9),output=menu.kineticData(8);
+        switch(menu.spec()) {
+            case ELECTRIC_KU -> centered(g,Component.translatable("ic2ma.ElectricKineticGenerator.gui.kUmax",status,1000),88,69,5752026);
+            case ELECTRIC_HEAT -> centered(g,Component.translatable("ic2ma.ElectricHeatGenerator.gui.hUmax",menu.kineticData(19),status),88,69,5752026);
+            case WIND_KU -> {
+                String p="ic2ma.WindKineticGenerator.gui.";
+                centered(g,Component.translatable(p+(status==1?"rotormiss":status==2?"rotorspace":status==3?"windweak1":"output"),output),88,51,green);
+                if(status==3)centered(g,Component.translatable(p+"windweak2"),88,69,green);
+                else if(status==0||status==5)centered(g,Component.translatable(p+"rotorhealth",menu.rotorHealth()).append(" %"),88,69,green);
+            }
+            case WATER_KU -> {
+                String p="ic2ma.WaterKineticGenerator.gui.";
+                centered(g,Component.translatable(p+(status==4?"wrongbiome1":status==1?"rotormiss":status==2?"rotorspace":"output"),output),88,52,green);
+                if(status==4)centered(g,Component.translatable(p+"wrongbiome2"),88,69,green);
+                else if(status==0)centered(g,Component.translatable(p+"rotorhealth",menu.rotorHealth()),88,69,green);
+            }
+            case STEAM_KU -> {
+                String p="ic2ma.SteamKineticGenerator.gui.";
+                boolean blocked=(menu.kineticData(18)&4)!=0, active=(menu.kineticData(18)&8)!=0;
+                boolean error=!menu.hasTurbine()||blocked;
+                centered(g,Component.translatable(p+(!menu.hasTurbine()?"error.noturbine":blocked?"error.filledupwithwater":active?"aktive":"waiting")),88,54,error?14946604:green);
+                if(!error)centered(g,Component.translatable(p+"turbine.ouput",output),88,71,green);
+            }
+            case KINETIC_EU -> {
+                g.drawString(font,Component.translatable("ic2ma.KineticGenerator.gui.Bandwidth",output),41,33,0x404040,false);
+                g.drawString(font,Component.translatable("ic2ma.KineticGenerator.gui.Output",status),41,45,0x404040,false);
+            }
+            case BOILER -> {
+                String p="ic2ma.SteamGenerator.gui.";
+                centered(g,Component.translatable(p+"pressurevalve",menu.kineticData(12)),43,38,green);
+                centered(g,Component.literal(Integer.toString(menu.kineticData(13))).append(Component.translatable("ic2ma.generic.text.mb")).append(Component.translatable("ic2ma.generic.text.tick")),115,175,green);
+                centered(g,Component.translatable(p+"heatInput",menu.kineticData(16)),86,136,green);
+                centered(g,Component.literal(Integer.toString(menu.kineticData(17))).append(Component.translatable("ic2ma.generic.text.mb")).append(Component.translatable("ic2ma.generic.text.tick")),106,28,green);
+                Fluid fluid=menu.outputFluid();
+                String outputKey=fluid==Fluids.WATER?"water":net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fluid).getPath();
+                String suffix=switch(outputKey){case "distilled_water"->"destiwater";case "superheated_steam"->"hotsteam";case "water","steam"->outputKey;default->"";};
+                centered(g,suffix.isEmpty()?Component.empty():Component.translatable("ic2ma.SteamGenerator.output."+suffix),116,48,green);
+            }
+            default -> { }
+        }
+    }
+    private boolean boilerClick(double x,double y) {
+        int[] pressure={8,2,0}, feed={12,10,6,4};
+        for(int i=0;i<pressure.length;i++)for(int plus=0;plus<2;plus++)if(isHovering(23+i*10,plus==1?25:49,9,9,x,y)){sendButton(pressure[i]+plus);return true;}
+        for(int i=0;i<feed.length;i++)for(int plus=0;plus<2;plus++)if(isHovering(92+i*10,plus==1?162:186,9,9,x,y)){sendButton(feed[i]+plus);return true;}
+        return false;
+    }
+    private void sendButton(int id) {if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,id);}
+    private void tankTip(GuiGraphics g,int mx,int my,int x,int y,int w,int h,Fluid fluid,int amount,int capacity) {
+        if(isHovering(x,y,w,h,mx,my))g.renderTooltip(font,(amount<=0?Component.translatable("ic2ma.generic.text.empty"):fluidName(fluid,amount).copy().append(": "+amount+" / "+capacity+" mB")),mx,my);
+    }
+    private void kineticTips(GuiGraphics g,int mx,int my) {
+        var spec=menu.spec();
+        switch(spec) {
+            case STEAM_KU -> {
+                String p="ic2ma.SteamKineticGenerator.gui.";
+                if(isHovering(80,26,16,16,mx,my)) {
+                    if(!menu.hasTurbine())g.renderTooltip(font,Component.translatable(p+"turbineslot"),mx,my);
+                } else tankTip(g,mx,my,75,21,26,26,menu.outputFluid(),menu.outputAmount(),1000);
+                if(menu.hasTurbine() && (menu.kineticData(18)&1)!=0 && isHovering(36,20,30,26,mx,my))g.renderTooltip(font,Component.translatable(p+"ventingWarning"),mx,my);
+                if(menu.hasTurbine() && (menu.kineticData(18)&2)!=0 && isHovering(110,20,30,26,mx,my))g.renderTooltip(font,Component.translatable(p+"condensationwarrning"),mx,my);
+            }
+            case STIRLING_KU -> {tankTip(g,mx,my,19,47,12,44,menu.tankFluid(),menu.tankAmount(),2000);tankTip(g,mx,my,145,47,12,44,menu.outputFluid(),menu.outputAmount(),2000);}
+            case BOILER -> {
+                tankTip(g,mx,my,10,155,75,47,menu.tankFluid(),menu.tankAmount(),spec.tankCapacity);
+                if(isHovering(13,70,7,76,mx,my))g.renderTooltip(font,Component.translatable("ic2ma.SteamGenerator.gui.systemheat",menu.kineticData(14)/10f),mx,my);
+                if(isHovering(155,61,7,58,mx,my))g.renderTooltip(font,Component.translatable("ic2ma.SteamGenerator.gui.calcification",menu.kineticData(15)/1000f).append("%"),mx,my);
+                String tip=isHovering(22,35,42,13,mx,my)?"pressvalve":isHovering(66,25,81,13,mx,my)?"fluidoutput":isHovering(39,131,94,14,mx,my)?"heatinput":isHovering(92,173,46,13,mx,my)?"waterinput":null;
+                if(tip!=null)g.renderTooltip(font,Component.translatable("ic2ma.SteamGenerator.gui.info."+tip),mx,my);
+            }
+            case CONDENSER -> {
+                tankTip(g,mx,my,46,27,84,33,menu.tankFluid(),menu.tankAmount(),spec.tankCapacity);tankTip(g,mx,my,46,74,84,15,menu.outputFluid(),menu.outputAmount(),spec.outputTankCapacity());
+                if(isHovering(25,25,18,36,mx,my)||isHovering(133,25,18,36,mx,my)) {
+                    if(hoveredSlot==null||!hoveredSlot.hasItem())g.renderTooltip(font,Component.translatable("ic2ma.Condenser.gui.tooltipvent",2),mx,my);
+                }
+            }
+            case ELECTRIC_KU -> {
+                if(isHovering(43,26,90,36,mx,my) && (hoveredSlot==null||!hoveredSlot.hasItem()))g.renderTooltip(font,Component.translatable("ic2ma.ElectricKineticGenerator.gui.motors"),mx,my);
+                if(isHovering(29,66,119,13,mx,my))g.renderTooltip(font,Component.translatable("ic2ma.ElectricKineticGenerator.gui.tooltipkin"),mx,my);
+            }
+            case ELECTRIC_HEAT -> {
+                if(isHovering(43,26,90,36,mx,my) && (hoveredSlot==null||!hoveredSlot.hasItem()))g.renderTooltip(font,Component.translatable("ic2ma.ElectricHeatGenerator.gui.coils"),mx,my);
+                if(isHovering(29,66,119,13,mx,my))g.renderTooltip(font,Component.translatable("ic2ma.ElectricHeatGenerator.gui.tooltipheat"),mx,my);
+            }
+            case WIND_KU -> {if(menu.kineticData(9)==5 && (isHovering(44,20,30,26,mx,my)||isHovering(102,20,30,26,mx,my)))g.renderTooltip(font,Component.translatable("ic2ma.WindKineticGenerator.error.overload"),mx,my);}
+            default -> { }
+        }
+        if(spec.electricSink() && isHovering(8,spec==PowerUnitSpec.CONDENSER?25:43,16,16,mx,my))g.renderTooltip(font,Component.literal(OriginalEnergyFormat.gauge(menu.energyStored(),spec.capacity)).append(Component.translatable("ic2ma.generic.text.EU")),mx,my);
     }
 
     private static Component fluidName(Fluid fluid,int amount) {

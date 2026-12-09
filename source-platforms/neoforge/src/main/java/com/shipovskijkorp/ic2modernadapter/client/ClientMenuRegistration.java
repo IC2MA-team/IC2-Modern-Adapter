@@ -14,6 +14,10 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 @EventBusSubscriber(modid = IC2ModernAdapter.MOD_ID, value = Dist.CLIENT)
 public final class ClientMenuRegistration {
     private ClientMenuRegistration() {}
+    @SubscribeEvent public static void registerRotorRenderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        for(var spec:com.shipovskijkorp.ic2modernadapter.power.PowerUnitSpec.values()) if(spec.rotor())
+            event.registerBlockEntityRenderer(com.shipovskijkorp.ic2modernadapter.client.render.KineticRotorRenderer.type(spec),com.shipovskijkorp.ic2modernadapter.client.render.KineticRotorRenderer::new);
+    }
     @SubscribeEvent public static void onRegisterScreens(RegisterMenuScreensEvent event) {
         MenuScreenCatalog.registerAll(new ScreenRegistrar() {
             @Override public <M extends AbstractContainerMenu,S extends Screen & MenuAccess<M>> void register(MenuType<M> type, Factory<M,S> factory) {
