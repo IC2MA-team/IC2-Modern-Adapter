@@ -15,10 +15,9 @@ import java.util.Set;
 /**
  * Central list of item identities that are still considered unfinished.
  *
- * <p>The list deliberately uses full registry IDs rather than Java classes. Legacy roots such as
- * {@code ic2:te} normally mark all of their NBT/meta variants at once, while
- * {@code completedVariants} can exempt individual finished subtypes without incorrectly marking
- * every sibling as production-ready.</p>
+ * <p>Every entry is a native IC2MA item registry ID. A marker indicates missing or materially
+ * incomplete gameplay, not merely a missing integration test or an unfinished unrelated machine.
+ * Plain crafting materials do not require a custom item class.</p>
  */
 public final class InDevContent {
     public static final String RESOURCE = "/ic2ma/development/in-dev-content.json";
@@ -26,18 +25,9 @@ public final class InDevContent {
     private static final Gson GSON = new GsonBuilder().create();
     private static final InDevManifest MANIFEST = load();
     private static final Set<String> ITEM_IDS = Set.copyOf(MANIFEST.items);
-    private static final Set<String> COMPLETED_VARIANTS = Set.copyOf(MANIFEST.completedVariants);
 
     public static boolean isItem(String namespace, String path) {
         return ITEM_IDS.contains(namespace + ":" + path);
-    }
-
-    /**
-     * Variant-aware development state for legacy root items such as {@code ic2:te}.
-     * A completed subtype may leave development while unfinished siblings keep the root marker.
-     */
-    public static boolean isItem(String namespace, String path, String variantKey) {
-        return isItem(namespace, path);
     }
 
     public static boolean isItem(String registryId) {
@@ -46,10 +36,6 @@ public final class InDevContent {
 
     public static Set<String> items() {
         return ITEM_IDS;
-    }
-
-    public static Set<String> completedVariants() {
-        return COMPLETED_VARIANTS;
     }
 
     private static InDevManifest load() {
@@ -70,10 +56,6 @@ public final class InDevContent {
     private static void validate(InDevManifest manifest) {
         Objects.requireNonNull(manifest, "in-dev manifest");
         Objects.requireNonNull(manifest.items, "in-dev items");
-        if (manifest.completedVariants == null) {
-            manifest.completedVariants = List.of();
-        }
-
         Set<String> unique = new LinkedHashSet<>();
         for (String id : manifest.items) {
             if (id == null || id.isBlank()) {
@@ -83,7 +65,7 @@ public final class InDevContent {
             if (separator <= 0 || separator == id.length() - 1 || separator != id.lastIndexOf(':')) {
                 throw new IllegalStateException("Invalid item registry ID in " + RESOURCE + ": " + id);
             }
-            if (!id.equals(id.toLowerCase())) {
+            if (!id.equals(id.toLowerCase(java.util.Locale.ROOT))) {
                 throw new IllegalStateException("In-dev item registry ID must be lowercase: " + id);
             }
             if (!unique.add(id)) {
@@ -92,7 +74,7 @@ public final class InDevContent {
         }
 
         Set<String> registered = new LinkedHashSet<>();
-        NativeContent.items().forEach(entry -> registered.add("ic2ma:" + entry.id()));
+        NativeContent.items().forEach(entry -> registered.add(NativeContent.NAMESPACE + ":" + entry.id()));
         Set<String> unknown = new LinkedHashSet<>(unique);
         unknown.removeAll(registered);
         if (!unknown.isEmpty()) throw new IllegalStateException("Unknown development IDs: " + unknown);
@@ -101,7 +83,6 @@ public final class InDevContent {
 
     private static final class InDevManifest {
         private List<String> items;
-        private List<String> completedVariants;
     }
 
     private InDevContent() {

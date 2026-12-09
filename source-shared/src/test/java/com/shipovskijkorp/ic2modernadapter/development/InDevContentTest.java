@@ -8,56 +8,34 @@ import org.junit.jupiter.api.Test;
 
 class InDevContentTest {
     @Test
-    void completedEnergyVariantsLeaveDevelopmentWithoutCompletingOtherTeVariants() {
-        assertTrue(InDevContent.isItem("ic2", "te"));
-        for (String variant : Set.of(
-                "te/generator",
-                "te/compressor",
-                "te/extractor",
-                "te/macerator",
-                "te/iron_furnace",
-                "te/electric_furnace",
-                "te/induction_furnace",
-                "te/canner",
-                "te/solid_canner",
-                "te/metal_former",
-                "te/ore_washing_plant",
-                "te/centrifuge",
-                "te/batbox",
-                "te/cesu",
-                "te/mfe",
-                "te/mfsu",
-                "te/chargepad_batbox",
-                "te/chargepad_cesu",
-                "te/chargepad_mfe",
-                "te/chargepad_mfsu")) {
-            assertFalse(InDevContent.isItem("ic2", "te", variant), variant + " should be implemented");
-            assertTrue(InDevContent.completedVariants().contains(variant));
+    void completedMachinesLeaveDevelopmentWithoutCompletingUnfinishedMachines() {
+        assertTrue(InDevContent.isItem("ic2ma", "solar_generator"));
+        for (String path : Set.of(
+                "generator", "compressor", "extractor", "macerator", "iron_furnace",
+                "electric_furnace", "induction_furnace", "canner", "solid_canner",
+                "metal_former", "ore_washing_plant", "centrifuge", "batbox", "cesu", "mfe", "mfsu",
+                "chargepad_batbox", "chargepad_cesu", "chargepad_mfe", "chargepad_mfsu",
+                "nuclear_reactor", "reactor_chamber", "reactor_access_hatch", "reactor_fluid_port",
+                "reactor_redstone_port", "luminator", "reinforced_glass", "foam", "reinforced_foam")) {
+            assertFalse(InDevContent.isItem("ic2ma", path), path + " should be implemented");
         }
-        assertFalse(InDevContent.isItem("ic2", "cable"), "all fourteen cable variants are implemented");
-        assertFalse(InDevContent.isItem("ic2", "cutter"), "insulation cutter is implemented");
-        for (String path : Set.of("rubber_wood", "leaves", "sapling", "treetap", "electric_treetap")) {
-            assertFalse(InDevContent.isItem("ic2", path), path + " has rubber tree gameplay");
+        for (var entry : com.shipovskijkorp.ic2modernadapter.content.NativeContent.group(
+                com.shipovskijkorp.ic2modernadapter.content.NativeContent.Group.CABLE)) {
+            assertFalse(InDevContent.isItem("ic2ma", entry.id()), entry.id());
         }
-        assertFalse(InDevContent.isItem("ic2", "forge_hammer"), "forge hammer crafting behavior is implemented");
-        assertFalse(InDevContent.isItem("ic2", "iodine_tablet"), "iodine tablet radiation reduction is implemented");
-        assertFalse(InDevContent.isItem("ic2", "tool_box"), "tool box inventory behavior is implemented");
+        for (String path : Set.of("cutter", "rubber_wood", "rubber_leaves", "rubber_sapling",
+                "treetap", "electric_treetap", "forge_hammer", "iodine_tablet", "tool_box")) {
+            assertFalse(InDevContent.isItem("ic2ma", path), path);
+        }
     }
 
     @Test
     void craftingMaterialFamiliesAreProductionReady() {
         for (String path : Set.of(
-                "crushed",
-                "purified",
-                "dust",
-                "ingot",
-                "plate",
-                "casing",
-                "crafting",
-                "misc_resource",
-                "nuclear",
-                "resource")) {
-            assertFalse(InDevContent.isItem("ic2", path), path + " is a material/component family");
+                "crushed_tin_ore", "purified_crushed_uranium_ore", "copper_dust",
+                "tin_ingot", "iron_plate", "copper_casing", "electronic_circuit",
+                "iridium_shard", "enriched_uranium", "uranium_ore")) {
+            assertFalse(InDevContent.isItem("ic2ma", path), path + " is a material/component family");
         }
     }
 
@@ -78,8 +56,9 @@ class InDevContentTest {
                 "hazmat_helmet",
                 "hazmat_chestplate",
                 "hazmat_leggings",
-                "rubber_boots")) {
-            assertFalse(InDevContent.isItem("ic2", path), path + " now has functional equipment behavior");
+                "rubber_boots", "quantum_helmet", "quantum_chestplate", "quantum_leggings", "quantum_boots",
+                "filled_tin_can")) {
+            assertFalse(InDevContent.isItem("ic2ma", path), path + " now has functional equipment behavior");
         }
     }
 
@@ -88,14 +67,14 @@ class InDevContentTest {
         for (String path : Set.of("re_battery", "advanced_re_battery", "energy_crystal", "lapotron_crystal",
                 "charging_re_battery", "advanced_charging_re_battery", "charging_energy_crystal", "charging_lapotron_crystal",
                 "batpack", "advanced_batpack", "energy_pack", "lappack", "solar_helmet", "static_boots")) {
-            assertFalse(InDevContent.isItem("ic2", path), path + " has charging behavior");
+            assertFalse(InDevContent.isItem("ic2ma", path), path + " has charging behavior");
         }
     }
 
     @Test
     void nanoSuitAndNightVisionAreImplemented() {
         for (String path : Set.of("nano_helmet", "nano_chestplate", "nano_leggings", "nano_boots", "nightvision_goggles")) {
-            assertFalse(InDevContent.isItem("ic2", path), path + " has functional electric armor behavior");
+            assertFalse(InDevContent.isItem("ic2ma", path), path + " has functional electric armor behavior");
         }
     }
 
@@ -104,7 +83,7 @@ class InDevContentTest {
         for (String path : Set.of(
                 "drill", "diamond_drill", "iridium_drill", "chainsaw", "electric_hoe",
                 "nano_saber", "wrench", "electric_wrench", "painter", "containment_box")) {
-            assertFalse(InDevContent.isItem("ic2", path), path + " now has functional tool behavior");
+            assertFalse(InDevContent.isItem("ic2ma", path), path + " now has functional tool behavior");
         }
     }
 
@@ -114,24 +93,25 @@ class InDevContentTest {
                 "meter", "scanner", "advanced_scanner", "cropnalyzer", "mining_laser",
                 "wind_meter", "obscurator", "wrench_new", "crowbar",
                 "frequency_transmitter", "remote", "weeding_trowel")) {
-            assertTrue(InDevContent.isItem("ic2", path), path + " still needs behavior");
+            assertTrue(InDevContent.isItem("ic2ma", path), path + " still needs behavior");
         }
     }
 
     @Test
     void implementedReactorComponentsLeaveDevelopment() {
         for (String path : com.shipovskijkorp.ic2modernadapter.reactor.ReactorComponent.paths()) {
-            if (!path.equals("lithium_fuel_rod")) assertFalse(InDevContent.isItem("ic2", path), path);
+            assertFalse(InDevContent.isItem("ic2ma", path), path);
         }
     }
 
     @Test
     void unfinishedFunctionalItemsRemainMarked() {
         for (String path : Set.of(
-                "quantum_helmet",
-                "lithium_fuel_rod",
-                "upgrade")) {
-            assertTrue(InDevContent.isItem("ic2", path), path + " still needs behavior");
+                "reinforced_stone", "reactor_vessel", "resin", "scrap_box", "cf_powder",
+                "water_sheet", "lava_sheet", "jetpack_attachment_plate", "single_use_battery",
+                "jetpack_electric", "empty_fluid_cell", "coolant_fluid_cell", "foam_sprayer",
+                "overclocker_upgrade", "fluid_pulling_upgrade", "fluid_ejector_upgrade")) {
+            assertTrue(InDevContent.isItem("ic2ma", path), path + " still needs behavior");
         }
     }
 }
