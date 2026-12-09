@@ -20,5 +20,6 @@
   "key.ic2ma.quantum_hover": "Режим зависания",
   "key.ic2ma.quantum_hud": "Режим интерфейса квантового шлема",
   "message.ic2ma.quantum.hover_on": "Режим зависания включён",
-  "message.ic2ma.quantum.hover_off": "Режим зависания выключен"
+  "message.ic2ma.quantum.hover_off": "Режим зависания выключен",
+  "message.ic2ma.laser.steep": "Слишком крутой угол наведения лазера"
 }

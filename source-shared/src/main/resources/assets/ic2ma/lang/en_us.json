@@ -27,5 +27,6 @@
   "key.ic2ma.quantum_hover": "Quantum hover mode",
   "key.ic2ma.quantum_hud": "Quantum HUD mode",
   "message.ic2ma.quantum.hover_on": "Hover mode enabled",
-  "message.ic2ma.quantum.hover_off": "Hover mode disabled"
+  "message.ic2ma.quantum.hover_off": "Hover mode disabled",
+  "message.ic2ma.laser.steep": "Mining laser aiming angle too steep"
 }

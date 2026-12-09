@@ -9,9 +9,11 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Shared painter, wrench and chainsaw interaction rules. */
 public final class ToolInteractionPlatform {
+    private static final ThreadLocal<Boolean> PERMISSION_QUERY = new ThreadLocal<>();
     private ToolInteractionPlatform() {}
     public static void register() {
-        PlatformEvents.onHandledBlockBreak(ElectricMiningToolItem::shearBlock);
+        PlatformEvents.onHandledBlockBreak((player,pos,state) -> !Boolean.TRUE.equals(PERMISSION_QUERY.get())
+                && ElectricMiningToolItem.shearBlock(player,pos,state));
         PlatformEvents.onToolUse(ToolInteractionPlatform::useBlock);
     }
     private static InteractionResult useBlock(UseOnContext context) {
@@ -22,7 +24,8 @@ public final class ToolInteractionPlatform {
         boolean painter = stack.getItem() instanceof PainterItem && PainterItem.color(stack) != null
                 && PaintBlockSupport.supported(state, level.getBlockEntity(pos), PainterItem.color(stack));
         boolean wrench = (stack.getItem() instanceof ClassicWrenchItem || stack.getItem() instanceof ElectricWrenchItem) && WrenchAction.target(state);
-        if (painter || wrench) return stack.getItem().useOn(context);
+        if (painter || wrench || stack.getItem() instanceof com.shipovskijkorp.ic2modernadapter.laser.MiningLaserItem)
+            return stack.getItem().useOn(context);
         if (!player.isShiftKeyDown() && com.shipovskijkorp.ic2modernadapter.luminator.AbstractLuminatorBlockEntity.isLuminator(state)
                 && level.mayInteract(player, pos)) {
             if (level.isClientSide()) return InteractionResult.SUCCESS;
@@ -35,6 +38,13 @@ public final class ToolInteractionPlatform {
         return InteractionResult.PASS;
     }
     public static boolean mayDismantle(ServerPlayer player, BlockPos pos, BlockState state) {
-        return PlatformPermissions.mayBreak(player, pos, state);
+        return mayBreak(player, pos, state);
+    }
+    /** Permission queries must not run our own chainsaw break handler. */
+    public static boolean mayBreak(ServerPlayer player, BlockPos pos, BlockState state) {
+        Boolean previous = PERMISSION_QUERY.get();
+        PERMISSION_QUERY.set(true);
+        try { return PlatformPermissions.mayBreak(player, pos, state); }
+        finally { if (previous == null) PERMISSION_QUERY.remove(); else PERMISSION_QUERY.set(previous); }
     }
 }

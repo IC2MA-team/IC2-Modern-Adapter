@@ -64,6 +64,8 @@ public final class MenuScreenCatalog {
         registrar.register(FurnacePlatform.inductionMenuType(), InductionFurnaceScreen::new);
     }
     public static void boxes(ScreenRegistrar registrar) {
+        registrar.register(com.shipovskijkorp.ic2modernadapter.laser.MiningToolsPlatform.scannerMenu(),
+                com.shipovskijkorp.ic2modernadapter.client.screen.OreScannerScreen::new);
         registrar.register(ToolBoxPlatform.menuType(), ToolBoxScreen::new);
         registrar.register(ContainmentBoxPlatform.menuType(), ContainmentBoxScreen::new);
     }

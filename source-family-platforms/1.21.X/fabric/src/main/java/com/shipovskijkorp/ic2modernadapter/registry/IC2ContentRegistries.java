@@ -142,7 +142,9 @@ public final class IC2ContentRegistries {
         }
 
         for (String path : NativeContent.ENTITIES) {
-            EntityType<?> value = entities.register(path, () -> EntityType.Builder.<Entity>of((type, level) -> null, MobCategory.MISC)
+            EntityType<?> value = entities.<EntityType<?>>register(path, () -> path.equals("mining_laser")
+                            ? com.shipovskijkorp.ic2modernadapter.laser.MiningToolsPlatform.createLaserType()
+                            : EntityType.Builder.<Entity>of((type, level) -> null, MobCategory.MISC)
                             .sized(0.25F, 0.25F)
                             .build(NAMESPACE + ":" + path)).get();
             ENTITIES_BY_PATH.put(path, () -> value);
@@ -369,6 +371,9 @@ public final class IC2ContentRegistries {
         if ("painter".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.tool.PainterItem(
                 path, new Item.Properties());
         EuElectricItemSpec electric = EuElectricItemSpec.fromItemPath(path);
+        if (electric == EuElectricItemSpec.MINING_LASER) return new com.shipovskijkorp.ic2modernadapter.laser.MiningLaserItem(path, new Item.Properties());
+        if (electric == EuElectricItemSpec.SCANNER || electric == EuElectricItemSpec.ADVANCED_SCANNER)
+            return new com.shipovskijkorp.ic2modernadapter.scanner.OreScannerItem(path, electric, new Item.Properties());
         if ("electric_wrench".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.tool.ElectricWrenchItem(
                 path, new Item.Properties());
         if (Set.of("drill", "diamond_drill", "iridium_drill", "chainsaw", "electric_hoe", "nano_saber").contains(path))

@@ -15,6 +15,8 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 public final class ClientMenuRegistration {
     private ClientMenuRegistration() {}
     @SubscribeEvent public static void registerRotorRenderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(com.shipovskijkorp.ic2modernadapter.laser.MiningToolsPlatform.laserType(),
+                com.shipovskijkorp.ic2modernadapter.client.render.MiningLaserRenderer::new);
         for(var spec:com.shipovskijkorp.ic2modernadapter.power.PowerUnitSpec.values()) if(spec.rotor())
             event.registerBlockEntityRenderer(com.shipovskijkorp.ic2modernadapter.client.render.KineticRotorRenderer.type(spec),com.shipovskijkorp.ic2modernadapter.client.render.KineticRotorRenderer::new);
     }

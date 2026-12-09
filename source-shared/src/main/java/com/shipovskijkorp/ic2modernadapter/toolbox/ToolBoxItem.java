@@ -36,6 +36,7 @@ public final class ToolBoxItem extends LegacyTranslatedItem {
             return com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks.chargeMode(stack) == 1;
         }
         if (stack.getItem() instanceof com.shipovskijkorp.ic2modernadapter.content.item.tool.ElectricMiningToolItem
+                || stack.getItem() instanceof com.shipovskijkorp.ic2modernadapter.laser.MiningLaserItem
                 || stack.getItem() instanceof com.shipovskijkorp.ic2modernadapter.content.item.tool.PainterItem
                 || stack.getItem() instanceof com.shipovskijkorp.ic2modernadapter.content.item.tool.ElectricWrenchItem) return true;
         if (stack.isDamageableItem()) {

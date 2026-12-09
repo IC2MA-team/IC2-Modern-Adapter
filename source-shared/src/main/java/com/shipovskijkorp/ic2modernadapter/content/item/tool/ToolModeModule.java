@@ -13,6 +13,7 @@ public final class ToolModeModule {
         ItemStack stack = player.getMainHandItem();
         boolean changed = false;
         if (stack.getItem() instanceof ElectricMiningToolItem tool) changed = tool.cycleMode(stack, player);
+        else if (stack.getItem() instanceof com.shipovskijkorp.ic2modernadapter.laser.MiningLaserItem laser) changed = laser.cycleMode(stack, player);
         else if (stack.getItem() instanceof PainterItem roller) changed = roller.cycleMode(stack, player);
         if (changed) { player.getInventory().setChanged(); player.inventoryMenu.broadcastChanges(); }
     }

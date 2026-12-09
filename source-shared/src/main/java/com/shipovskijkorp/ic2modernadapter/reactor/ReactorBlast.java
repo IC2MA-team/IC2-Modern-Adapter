@@ -19,8 +19,11 @@ public final class ReactorBlast {
         private final double x,y,z,distance;
         private double damage, push;
         public Target(double x,double y,double z) {
+            this(x,y,z,.5,.5,.5);
+        }
+        public Target(double x,double y,double z,double originX,double originY,double originZ) {
             this.x=x; this.y=y; this.z=z;
-            distance=Math.sqrt(square(x-.5)+square(y-.5)+square(z-.5));
+            distance=Math.sqrt(square(x-originX)+square(y-originY)+square(z-originZ));
         }
         public double damage() { return damage; }
         public double push() { return Math.min(60,push); }
@@ -28,11 +31,16 @@ public final class ReactorBlast {
     private final Medium medium;
     private final Random random;
     private final float power;
+    private final double originX, originY, originZ;
     private final int radius, width;
     private final float[][] costs;
     private final byte[][] hits;
     private final List<Target> targets;
     public ReactorBlast(float power, long seed, Medium medium, List<Target> targets) {
+        this(power,seed,medium,targets,.5,.5,.5);
+    }
+    public ReactorBlast(float power, long seed, Medium medium, List<Target> targets, double originX, double originY, double originZ) {
+        this.originX=originX; this.originY=originY; this.originZ=originZ;
         this.power=Float.isFinite(power) ? Math.max(0,Math.min(LIMIT,power)) : 0;
         radius=(int)Math.ceil(this.power/.4)+1;
         width=2*radius+1;
@@ -56,7 +64,7 @@ public final class ReactorBlast {
         for (int j=0;j<n;j++) {
             double p=Math.PI*j/n, sp=Math.sin(p), cp=Math.cos(p);
             for (int i=0;i<2*n;i++)
-                ray(.5,.5,.5,sp*cosAz[i%n],cp,sp*sinAz[i%n],power,
+                ray(originX,originY,originZ,sp*cosAz[i%n],cp,sp*sinAz[i%n],power,
                         !targets.isEmpty() && i%8==0 && j%8==0);
         }
         var result=new ArrayList<Hit>();

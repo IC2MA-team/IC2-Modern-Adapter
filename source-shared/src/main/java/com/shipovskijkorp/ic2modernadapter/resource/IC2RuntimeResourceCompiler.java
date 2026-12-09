@@ -81,6 +81,7 @@ public final class IC2RuntimeResourceCompiler {
             resources.put(asset, archive.readAsset(asset));
         }
 
+        compileMiningToolSounds(archive, resources);
         normalizeLegacyTextureLayout(resources);
         resources.remove("models/block/resource/basalt.json");
         resources.remove("textures/block/resource/basalt.png");
@@ -105,6 +106,42 @@ public final class IC2RuntimeResourceCompiler {
         LegacyMachineRecipeCompiler.Result machineRecipes = LegacyMachineRecipeCompiler.compile(archive);
         LegacyMachineRecipeRegistry.replaceAll(machineRecipes.byMachine());
         return new CompiledIc2ResourcePack(archive.path(), resources, recipes.resources());
+    }
+
+    /** The old IC2 audio manager used direct OGG paths (including upper-case path components).
+     * Publish modern sound events without distributing the original audio, and keep source-only
+     * archives usable when the optional audio tracks are absent. */
+    private static void compileMiningToolSounds(OriginalIc2Archive archive, Map<String, byte[]> output) throws IOException {
+        Map<String,String> paths = new LinkedHashMap<>();
+        for (String asset : archive.listAssets()) if (asset.toLowerCase(Locale.ROOT).endsWith(".ogg"))
+            paths.putIfAbsent(asset.toLowerCase(Locale.ROOT), asset);
+        JsonObject events = output.containsKey("sounds.json") ? parseJsonObject(output.get("sounds.json"), "sounds.json") : new JsonObject();
+        String[][] sounds = {
+            {"ore_scanner", "tools/odscanner", "block.note_block.pling"},
+            {"laser_mining", "tools/mininglaser/mininglaser", "entity.firework_rocket.shoot"},
+            {"laser_low_focus", "tools/mininglaser/mininglaserlowfocus", "entity.arrow.shoot"},
+            {"laser_long_range", "tools/mininglaser/mininglaserlongrange", "entity.firework_rocket.shoot"},
+            {"laser_scatter", "tools/mininglaser/mininglaserscatter", "entity.firework_rocket.shoot"},
+            {"laser_explosive", "tools/mininglaser/mininglaserexplosive", "entity.firework_rocket.shoot"}
+        };
+        for (String[] sound : sounds) {
+            JsonObject entry = new JsonObject();
+            JsonArray variants = new JsonArray();
+            String asset = paths.get("sounds/" + sound[1] + ".ogg");
+            if (asset != null) {
+                String target = "tools/" + sound[0];
+                output.put("sounds/" + target + ".ogg", archive.readAsset(asset));
+                variants.add("ic2ma:" + target);
+            } else {
+                JsonObject fallback = new JsonObject();
+                fallback.addProperty("name", "minecraft:" + sound[2]);
+                fallback.addProperty("type", "event");
+                variants.add(fallback);
+            }
+            entry.add("sounds", variants);
+            events.add(sound[0], entry);
+        }
+        putJson(output, "sounds.json", events);
     }
 
     /**
@@ -280,6 +317,7 @@ public final class IC2RuntimeResourceCompiler {
                     .forEach((key, value) -> language.addProperty(key, value));
             if ("ru_ru".equals(locale)) language.addProperty("ic2.resource.silver_ore", "Серебряная руда");
             if ("en_us".equals(locale)) language.addProperty("ic2.resource.silver_ore", "Silver Ore");
+            language.addProperty("message.ic2ma.laser.steep", "ru_ru".equals(locale) ? "Слишком крутой угол наведения лазера" : "Mining laser aiming angle too steep");
             // No tritium name was shipped in the reference language bundle.
             if (!language.has("ic2.tritium_fuel_rod")) language.addProperty("ic2.tritium_fuel_rod",
                     "ru_ru".equals(locale) ? "\u0422\u043e\u043f\u043b\u0438\u0432\u043d\u044b\u0439 \u0441\u0442\u0435\u0440\u0436\u0435\u043d\u044c (\u0442\u0440\u0438\u0442\u0438\u0439)" : "Fuel Rod (Tritium)");

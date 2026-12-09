@@ -3,6 +3,9 @@ package com.shipovskijkorp.ic2modernadapter.reactor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import com.shipovskijkorp.ic2modernadapter.content.item.tool.ToolInteractionPlatform;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -34,22 +37,28 @@ public final class ReactorMeltdown {
         return ReactorBlastPlatform.resistance(level,pos,state,event);
     }
     public static void detonate(ServerLevel level, ReactorBlockEntityBase reactor, List<BlockPos> chambers, float power) {
-        detonate(level,reactor.getBlockPos(),reactor,chambers,power,false,.01F);
+        detonate(level,Vec3.atCenterOf(reactor.getBlockPos()),reactor,chambers,power,false,.01F,null,null);
     }
     public static void heatBurst(ServerLevel level,BlockPos center,float power,float dropRate) {
-        detonate(level,center,null,List.of(),power,true,dropRate);
+        detonate(level,Vec3.atCenterOf(center),null,List.of(),power,true,dropRate,null,null);
     }
-    private static void detonate(ServerLevel level,BlockPos center,ReactorBlockEntityBase reactor,
-                                 List<BlockPos> chambers,float power,boolean heat,float dropRate) {
-        Vec3 origin=Vec3.atCenterOf(center);
-        Explosion event=new Explosion(level,null,origin.x,origin.y,origin.z,power,false,Explosion.BlockInteraction.DESTROY,new ArrayList<>());
+    /** A normal (not nuclear or heat) IC2 explosion at a projectile's precise position. */
+    public static void laserBurst(ServerLevel level,Vec3 origin,Entity projectile,ServerPlayer owner) {
+        detonate(level,origin,null,List.of(),5F,false,.85F,projectile,owner);
+    }
+    private static void detonate(ServerLevel level,Vec3 origin,ReactorBlockEntityBase reactor,
+                                 List<BlockPos> chambers,float power,boolean heat,float dropRate,Entity source,ServerPlayer actor) {
+        BlockPos center=BlockPos.containing(origin.x,origin.y,origin.z);
+        double ox=origin.x-center.getX(),oy=origin.y-center.getY(),oz=origin.z-center.getZ();
+        Explosion event=new Explosion(level,source,origin.x,origin.y,origin.z,power,false,Explosion.BlockInteraction.DESTROY,new ArrayList<>());
         if (ReactorBlastPlatform.cancelled(level,event)) return;
         Set<BlockPos> core=new HashSet<>(chambers); if(reactor!=null) core.add(center);
         int range=ReactorBlast.range(power);
         List<Entity> entities=new ArrayList<>(level.getEntities((Entity)null,new AABB(center).inflate(range),
-                e -> e.isAlive() && !e.isSpectator() && (e instanceof LivingEntity||e instanceof ItemEntity)));
+                e -> e.isAlive() && !e.isSpectator() && (e instanceof LivingEntity||e instanceof ItemEntity)
+                        && (actor==null || !(e instanceof Player target) || target==actor || actor.canHarmPlayer(target))));
         Map<Entity,ReactorBlast.Target> targets=new HashMap<>();
-        for(Entity e:entities) targets.put(e,new ReactorBlast.Target(e.getX()-center.getX(),e.getY()-center.getY(),e.getZ()-center.getZ()));
+        for(Entity e:entities) targets.put(e,new ReactorBlast.Target(e.getX()-center.getX(),e.getY()-center.getY(),e.getZ()-center.getZ(),ox,oy,oz));
         BlockPos.MutableBlockPos cursor=new BlockPos.MutableBlockPos();
         var blast=new ReactorBlast(power,level.random.nextLong(),(x,y,z)-> {
             cursor.set(center.getX()+x,center.getY()+y,center.getZ()+z);
@@ -58,13 +67,13 @@ public final class ReactorMeltdown {
             BlockState s=level.getBlockState(cursor);
             if(s.isAir()) return ReactorBlast.AIR;
             if(s.getDestroySpeed(level,cursor)<0) return ReactorBlast.STOP;
-            if(s.is(Blocks.WATER)) return 1.5F;
+            if(s.is(Blocks.WATER) && actor==null) return 1.5F;
             float resist=resistance(level,cursor,s,event);
             if(!heat) return ReactorBlast.materialCost(resist);
             if(resist<0 || !Float.isFinite(resist)) return ReactorBlast.STOP;
             float cost=.5F+1.8F*(resist+4F);
             return cost>1000F?ReactorBlast.AIR:cost;
-        },new ArrayList<>(targets.values()));
+        },new ArrayList<>(targets.values()),ox,oy,oz);
         Map<BlockPos,Boolean> affected=new HashMap<>();
         for(var hit:blast.trace()) affected.put(center.offset(hit.x(),hit.y(),hit.z()),hit.mayDrop());
         for(BlockPos p:core) affected.put(p,false);
@@ -92,6 +101,8 @@ public final class ReactorMeltdown {
             if(core.contains(p)||!level.hasChunkAt(p)||level.isOutsideBuildHeight(p)||!level.getWorldBorder().isWithinBounds(p)) continue;
             BlockState state=level.getBlockState(p);
             if(state.isAir()||state.getDestroySpeed(level,p)<0) continue;
+            if(actor!=null && (!actor.mayBuild() || !level.mayInteract(actor,p) || !ToolInteractionPlatform.mayBreak(actor,p,state)
+                    || level.getBlockState(p)!=state)) continue;
             ReactorBlastPlatform.breakBlock(level,p,state,event,drops&&affected.getOrDefault(p,false),dropRate);
         }
         if(power>0) {

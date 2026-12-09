@@ -9,8 +9,8 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 
 /** 1.21.x smelting recipe bridge. */
-final class SmeltingRecipeSupport {
-    static SmeltingRecipeMatch find(Level level, ItemStack input) {
+public final class SmeltingRecipeSupport {
+    public static SmeltingRecipeMatch find(Level level, ItemStack input) {
         if (level == null || input == null || input.isEmpty()) {
             return null;
         }

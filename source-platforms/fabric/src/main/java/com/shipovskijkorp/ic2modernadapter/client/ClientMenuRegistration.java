@@ -9,6 +9,8 @@ import net.minecraft.client.gui.screens.MenuScreens;
 public final class ClientMenuRegistration {
     private ClientMenuRegistration() {}
     public static void registerRotorRenderers() {
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.shipovskijkorp.ic2modernadapter.laser.MiningToolsPlatform.laserType(),
+                com.shipovskijkorp.ic2modernadapter.client.render.MiningLaserRenderer::new);
         for(var spec:com.shipovskijkorp.ic2modernadapter.power.PowerUnitSpec.values()) if(spec.rotor())
             net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(com.shipovskijkorp.ic2modernadapter.client.render.KineticRotorRenderer.type(spec),com.shipovskijkorp.ic2modernadapter.client.render.KineticRotorRenderer::new);
     }
