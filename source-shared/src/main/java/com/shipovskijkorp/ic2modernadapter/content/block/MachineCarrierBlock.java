@@ -1,6 +1,9 @@
 package com.shipovskijkorp.ic2modernadapter.content.block;
 
 import com.shipovskijkorp.ic2modernadapter.reactor.*;
+import com.shipovskijkorp.ic2modernadapter.power.PowerUnitSpec;
+import com.shipovskijkorp.ic2modernadapter.power.PowerUnitBlockEntity;
+import com.shipovskijkorp.ic2modernadapter.power.PowerUnitBlockEntityBase;
 import com.shipovskijkorp.ic2modernadapter.luminator.AbstractLuminatorBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.luminator.LuminatorBlockEntity;
 import net.minecraft.world.entity.Entity;
@@ -88,6 +91,11 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
         return "generator".equals(path(state));
     }
 
+    public static boolean isHorizontalGenerator(BlockState state) {
+        var power = PowerUnitSpec.from(state);
+        return isGenerator(state) || (power != null && !power.transformer() && power != PowerUnitSpec.CREATIVE);
+    }
+
     public static boolean isEuStorage(BlockState state) {
         return EuStorageSpec.isStorage(state);
     }
@@ -127,6 +135,13 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
 
     @Override
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        PowerUnitSpec power = PowerUnitSpec.from(state);
+        if (power != null) return switch (power) {
+            case CREATIVE -> List.of();
+            case GEO, SEMIFLUID, RT, SOLAR, WIND -> List.of(IC2Stacks.create("generator"));
+            case MV, HV, EV -> List.of(IC2Stacks.create("machine_casing"));
+            default -> List.of(new ItemStack(this));
+        };
         if (AbstractLuminatorBlockEntity.isLuminator(state) || ReactorStructure.isCore(state)
                 || ReactorStructure.isPart(state) || isGenerator(state)
                 || EuStorageSpec.fromBlockState(state) != null || MachineSpec.fromBlockState(state) != null
@@ -158,6 +173,7 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        if (PowerUnitSpec.from(state) != null) return new PowerUnitBlockEntity(pos, state);
         if (AbstractLuminatorBlockEntity.isLuminator(state)) return new LuminatorBlockEntity(pos, state);
         if (ReactorStructure.isCore(state)) return reactorFactory.apply(pos, state);
         if (ReactorStructure.isPart(state)) return reactorPartFactory.apply(pos, state);
@@ -192,6 +208,11 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
             return (tickLevel, pos, tickState, entity) -> {
                 if (entity instanceof ReactorBlockEntityBase reactor) reactor.serverTick();
                 else if (entity instanceof ReactorPartBlockEntity part) part.serverTick();
+            };
+        }
+        if (PowerUnitSpec.from(state) != null) {
+            return (tickLevel, pos, tickState, entity) -> {
+                if (entity instanceof PowerUnitBlockEntityBase power) power.serverTick();
             };
         }
         if (isGenerator(state)) {
@@ -242,6 +263,10 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!newState.is(this) && PowerUnitSpec.from(state) != null && !level.isClientSide()
+                && level.getBlockEntity(pos) instanceof PowerUnitBlockEntityBase power) {
+            Containers.dropContents(level, pos, power);
+        }
         boolean removePort = ReactorStructure.kind(state) == ReactorStructure.Kind.FLUID_PORT && (!newState.is(this) || ReactorStructure.kind(newState) != ReactorStructure.Kind.FLUID_PORT);
         if (removePort && !level.isClientSide() && level.getBlockEntity(pos) instanceof ReactorPartBlockEntity part) Containers.dropContents(level, pos, part.upgrades());
         boolean removeReactor = ReactorStructure.isCore(state) && (!newState.is(this) || !ReactorStructure.isCore(newState));

@@ -7,6 +7,8 @@ import com.shipovskijkorp.ic2modernadapter.content.block.ReinforcedGlassBlock;
 import com.shipovskijkorp.ic2modernadapter.luminator.AbstractLuminatorBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.luminator.LuminatorBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.generator.GeneratorBlockEntity;
+import com.shipovskijkorp.ic2modernadapter.power.PowerUnitSpec;
+import com.shipovskijkorp.ic2modernadapter.power.PowerUnitBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.reactor.*;
 import com.shipovskijkorp.ic2modernadapter.furnace.FurnaceSpec;
 import com.shipovskijkorp.ic2modernadapter.furnace.IronFurnaceBlockEntity;
@@ -160,6 +162,8 @@ public final class IC2ContentRegistries {
                 type = BlockEntityType.Builder.of((pos, state) -> new PlatformReactorPart(blockEntityType(path).get(), pos, state), validBlocks).build(null);
             } else if ("generator".equals(path)) {
                 type = BlockEntityType.Builder.of(GeneratorBlockEntity::new, validBlocks).build(null);
+            } else if (PowerUnitSpec.find(path) != null) {
+                type = BlockEntityType.Builder.of(PowerUnitBlockEntity::new, validBlocks).build(null);
             } else if (storage != null) {
                 type = BlockEntityType.Builder.of(
                         (pos, state) -> new EuStorageBlockEntity(storage, pos, state), validBlocks).build(null);
@@ -257,6 +261,10 @@ public final class IC2ContentRegistries {
         Ic2FluidSpec fluid = Ic2FluidSpec.find(path);
         if (fluid != null) return new Ic2FluidBlock(fluid);
         BlockBehaviour.Properties properties = placeholderProperties(entry);
+        if (PowerUnitSpec.find(path) != null) {
+            if (PowerUnitSpec.find(path) == PowerUnitSpec.CREATIVE) properties.strength(-1.0F, 3600000.0F).noLootTable();
+            else properties.strength(2.0F, 10.0F);
+        }
                 if (entry.group() == Group.MACHINE) {
             return new MachineCarrierBlock(
                     properties,

@@ -38,6 +38,10 @@ public final class MenuScreenCatalog {
     }
     public static void generators(ScreenRegistrar registrar) {
         registrar.register(GeneratorPlatform.menuType(), GeneratorScreen::new);
+        for (var spec : com.shipovskijkorp.ic2modernadapter.power.PowerUnitSpec.values()) {
+            if (spec.hasMenu()) registrar.register(com.shipovskijkorp.ic2modernadapter.power.PowerUnitPlatform.menuType(spec),
+                    com.shipovskijkorp.ic2modernadapter.client.screen.PowerUnitScreen::new);
+        }
         registrar.register(GeneratorPlatform.reactorMenuType(), ReactorScreen::new);
         registrar.register(GeneratorPlatform.reactorPortMenuType(), ReactorPortScreen::new);
     }

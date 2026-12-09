@@ -27,6 +27,7 @@ public final class GeneratorPlatform {
 
     public static void register(RegistryBinder binder) {
         MENUS.bind(binder);
+        com.shipovskijkorp.ic2modernadapter.power.PowerUnitPlatform.register(binder);
         GeneratorFuelHooks.install(
                 PlatformFuel::burnTime,
                 PlatformFuel::craftingRemainder);

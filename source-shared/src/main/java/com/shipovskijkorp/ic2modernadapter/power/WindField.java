@@ -1,0 +1,37 @@
+package com.shipovskijkorp.ic2modernadapter.power;
+
+import java.util.WeakHashMap;
+import net.minecraft.world.level.Level;
+
+/** One wind field per level, sampled on the original 128-tick cadence. */
+final class WindField {
+    private static final WeakHashMap<Level, WindField> FIELDS = new WeakHashMap<>();
+    private int strength;
+    private long period;
+    private WindField(Level level, long period) {
+        strength = 5 + level.random.nextInt(20);
+        this.period = period;
+    }
+    static double sample(Level level, int y) {
+        if (!level.dimensionType().hasSkyLight()) return 0;
+        long period = level.getGameTime() / 128;
+        var field = FIELDS.computeIfAbsent(level, key -> new WindField(key, period));
+        if (field.period != period) {
+            field.period = period;
+            int up = 10 - Math.max(0, field.strength - 20);
+            int down = 10 - Math.max(0, 10 - field.strength);
+            if (level.random.nextInt(100) < up) field.strength++;
+            else if (level.random.nextInt(100) < down) field.strength--;
+        }
+        // Cubic with zero at ground and 1.125 * world top, and a stationary maximum
+        // of one halfway between sea level and world top. Solve in normalized coordinates.
+        double height = Math.max(1, level.getMaxBuildHeight());
+        double sea = Math.max(0, Math.min(height - 1, level.getSeaLevel()));
+        double peak = (height + sea) / 2.0;
+        double t = Math.max(0, y) / peak, end = 1.125 * height / peak;
+        // p(t)= (2+c)t +(-1-2c)t^2+c*t^3; p(1)=1 and p'(1)=0.
+        double c = (end - 2) / ((end - 1) * (end - 1));
+        double factor = Math.max(0, (2 + c) * t + (-1 - 2*c) * t*t + c*t*t*t);
+        return 2.4 * field.strength * factor * (level.isThundering() ? 1.5 : level.isRaining() ? 1.25 : 1);
+    }
+}

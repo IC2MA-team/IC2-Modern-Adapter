@@ -21,7 +21,8 @@ public final class WrenchAction {
     public enum Result { NOTHING, ROTATED, REMOVED }
     private WrenchAction() {}
     public static boolean target(BlockState state) {
-        return state.getBlock() instanceof MachineCarrierBlock
+        return (state.getBlock() instanceof MachineCarrierBlock
+                && com.shipovskijkorp.ic2modernadapter.power.PowerUnitSpec.from(state) != com.shipovskijkorp.ic2modernadapter.power.PowerUnitSpec.CREATIVE)
                 || simpleVanilla(state);
     }
     private static boolean simpleVanilla(BlockState state) {
@@ -36,16 +37,18 @@ public final class WrenchAction {
         if (level.isClientSide()) return target(state) ? Result.ROTATED : Result.NOTHING;
         Direction facing = player.isShiftKeyDown() ? ctx.getClickedFace().getOpposite() : ctx.getClickedFace();
         if (state.getBlock() instanceof MachineCarrierBlock && state.hasProperty(MachineFacingBlock.FACING)) {
+            if (!target(state)) return Result.NOTHING;
             if (level.getBlockEntity(pos) instanceof com.shipovskijkorp.ic2modernadapter.luminator.AbstractLuminatorBlockEntity lamp) {
                 lamp.toggleRedstone();
                 return Result.ROTATED;
             }
             Direction old = state.getValue(MachineFacingBlock.FACING);
             EuStorageSpec storage = EuStorageSpec.fromBlockState(state);
-            boolean horizontal = MachineCarrierBlock.isGenerator(state) || MachineCarrierBlock.isImplementedFurnace(state)
+            boolean horizontal = MachineCarrierBlock.isHorizontalGenerator(state) || MachineCarrierBlock.isImplementedFurnace(state)
                     || com.shipovskijkorp.ic2modernadapter.machine.MachineSpec.fromBlockState(state) != null;
             boolean supported = (!horizontal || facing.getAxis().isHorizontal()) && (storage == null || !storage.isChargepad() || facing != Direction.UP);
             if (old != facing && supported && level.setBlock(pos, state.setValue(MachineFacingBlock.FACING, facing), Block.UPDATE_ALL)) {
+                com.shipovskijkorp.ic2modernadapter.energy.net.EuNetwork.invalidate(level,pos);
                 return Result.ROTATED;
             }
             if (!remove) return Result.NOTHING;

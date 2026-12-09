@@ -9,9 +9,10 @@ import org.junit.jupiter.api.Test;
 class InDevContentTest {
     @Test
     void completedMachinesLeaveDevelopmentWithoutCompletingUnfinishedMachines() {
-        assertTrue(InDevContent.isItem("ic2ma", "solar_generator"));
+        assertTrue(InDevContent.isItem("ic2ma", "wind_kinetic_generator"));
         for (String path : Set.of(
-                "generator", "compressor", "extractor", "macerator", "iron_furnace",
+                "generator", "geo_generator", "semifluid_generator", "rt_generator", "solar_generator", "creative_generator",
+                "lv_transformer", "mv_transformer", "hv_transformer", "ev_transformer", "compressor", "extractor", "macerator", "iron_furnace",
                 "electric_furnace", "induction_furnace", "canner", "solid_canner",
                 "metal_former", "ore_washing_plant", "centrifuge", "batbox", "cesu", "mfe", "mfsu",
                 "chargepad_batbox", "chargepad_cesu", "chargepad_mfe", "chargepad_mfsu",
