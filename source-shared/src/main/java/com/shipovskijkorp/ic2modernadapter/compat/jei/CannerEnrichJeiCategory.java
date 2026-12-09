@@ -3,7 +3,7 @@ package com.shipovskijkorp.ic2modernadapter.compat.jei;
 import com.shipovskijkorp.ic2modernadapter.machine.CannerEnrichRecipeDefinition;
 import com.shipovskijkorp.ic2modernadapter.machine.Ic2FluidKind;
 import com.shipovskijkorp.ic2modernadapter.machine.MachineSpec;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import java.util.Objects;
 import java.util.Optional;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -23,12 +23,12 @@ import net.minecraft.world.level.material.Fluids;
 /** Original IC2 Fluid/Solid Canning Machine JEI category for EnrichLiquid recipes. */
 public final class CannerEnrichJeiCategory implements IRecipeCategory<CannerEnrichRecipeDefinition> {
     public static final RecipeType<CannerEnrichRecipeDefinition> ENRICHING = RecipeType.create(
-            "ic2_modern_adapter", "canner_enriching", CannerEnrichRecipeDefinition.class);
+            "ic2ma", "canner_enriching", CannerEnrichRecipeDefinition.class);
 
     private static final ResourceLocation CANNER_GUI = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/guicanner.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/guicanner.png"));
     private static final ResourceLocation COMMON = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/common.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/common.png"));
     private static final int WIDTH = 96;
     private static final int HEIGHT = 81;
     private static final int BACKGROUND_U = 40;
@@ -59,7 +59,7 @@ public final class CannerEnrichJeiCategory implements IRecipeCategory<CannerEnri
 
     public CannerEnrichJeiCategory(IGuiHelper guiHelper) {
         this.background = guiHelper.createBlankDrawable(WIDTH, HEIGHT);
-        this.icon = guiHelper.createDrawableItemStack(IC2VariantStacks.create(MachineSpec.CANNER.variantKey()));
+        this.icon = guiHelper.createDrawableItemStack(IC2Stacks.create(MachineSpec.CANNER.contentPath()));
     }
 
     @Override
@@ -69,7 +69,7 @@ public final class CannerEnrichJeiCategory implements IRecipeCategory<CannerEnri
 
     @Override
     public Component getTitle() {
-        return Component.translatable("ic2.Canner.gui.switch.EnrichLiquid");
+        return Component.translatable("ic2ma.Canner.gui.switch.EnrichLiquid");
     }
 
     @Override

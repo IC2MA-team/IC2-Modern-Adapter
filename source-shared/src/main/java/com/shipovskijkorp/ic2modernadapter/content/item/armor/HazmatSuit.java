@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Shared IC2 hazmat suit identity helpers. */
 public final class HazmatSuit {
-    private static final String NAMESPACE = "ic2";
+    private static final String NAMESPACE = "ic2ma";
     private static final Set<String> PIECES = Set.of(
             "hazmat_helmet",
             "hazmat_chestplate",

@@ -29,7 +29,7 @@ public final class PlatformEvents {
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> handler.use(new UseOnContext(player, hand, hit)));
     }
     public static void onHandledBlockBreak(BlockBreakHandler handler) {
-        ResourceLocation phase = Objects.requireNonNull(ResourceLocation.tryParse("ic2:chainsaw_shearing"));
+        ResourceLocation phase = Objects.requireNonNull(ResourceLocation.tryParse("ic2ma:chainsaw_shearing"));
         PlayerBlockBreakEvents.BEFORE.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, phase);
         PlayerBlockBreakEvents.BEFORE.register(phase, (world, player, pos, state, entity) ->
                 !(player instanceof ServerPlayer server) || !handler.handle(server, pos, state));

@@ -14,7 +14,7 @@ public final class ChestLootPlatform {
             if (source.isBuiltin() && OriginalChestLoot.applies(key.location())) {
                 builder.withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1)).add(NestedLootTable.lootTableReference(
                         ResourceKey.create(Registries.LOOT_TABLE,
-                                ResourceLocation.fromNamespaceAndPath("ic2_modern_adapter", key.location().getPath())))));
+                                ResourceLocation.fromNamespaceAndPath("ic2ma", key.location().getPath())))));
             }
         });
     }

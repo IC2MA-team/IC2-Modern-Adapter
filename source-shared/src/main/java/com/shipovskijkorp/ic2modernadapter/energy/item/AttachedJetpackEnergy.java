@@ -1,6 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.energy.item;
 
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
@@ -15,12 +15,12 @@ public final class AttachedJetpackEnergy implements SpecElectricItem {
                 || (stack.getItem() instanceof ArmorItem armor && armor.getEquipmentSlot() == EquipmentSlot.CHEST));
     }
     public static boolean attached(ItemStack stack) {
-        return stack != null && isChest(stack) && IC2VariantStacks.electricData(stack).getBoolean("hasIC2Jetpack");
+        return stack != null && isChest(stack) && IC2Stacks.electricData(stack).getBoolean("hasIC2Jetpack");
     }
     public static void attach(ItemStack stack) {
         if (!isChest(stack)) return;
-        var data = IC2VariantStacks.electricData(stack);
+        var data = IC2Stacks.electricData(stack);
         data.putBoolean("hasIC2Jetpack", true);
-        IC2VariantStacks.setElectricData(stack, data);
+        IC2Stacks.setElectricData(stack, data);
     }
 }

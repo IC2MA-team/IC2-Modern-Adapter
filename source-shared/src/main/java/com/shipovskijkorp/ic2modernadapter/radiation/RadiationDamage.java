@@ -10,7 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 
 /** Shared custom IC2 radiation damage source lookup. */
 public final class RadiationDamage {
-    public static final ResourceLocation ID = Objects.requireNonNull(ResourceLocation.tryParse("ic2:radiation"));
+    public static final ResourceLocation ID = Objects.requireNonNull(ResourceLocation.tryParse("ic2ma:radiation"));
     public static final ResourceKey<DamageType> KEY = ResourceKey.create(Registries.DAMAGE_TYPE, ID);
 
     public static DamageSource source(LivingEntity entity) {

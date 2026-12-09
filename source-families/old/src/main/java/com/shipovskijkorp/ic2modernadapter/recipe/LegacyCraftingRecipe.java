@@ -28,13 +28,13 @@ public final class LegacyCraftingRecipe implements CraftingRecipe {
     @Override
     public boolean matches(CraftingContainer input, Level level) {
         return LegacyRecipeRuntime.matchesCrafting(
-                definition, input.getWidth(), input.getHeight(), input::getItem, LegacyRecipeStacks.INSTANCE);
+                definition, input.getWidth(), input.getHeight(), input::getItem);
     }
 
     @Override
     public ItemStack assemble(CraftingContainer input, RegistryAccess registryAccess) {
         return LegacyRecipeRuntime.assembleCrafting(
-                definition, input.getContainerSize(), input::getItem, LegacyRecipeStacks.INSTANCE);
+                definition, input.getContainerSize(), input::getItem);
     }
 
     @Override
@@ -49,18 +49,18 @@ public final class LegacyCraftingRecipe implements CraftingRecipe {
 
     @Override
     public ItemStack getResultItem(RegistryAccess registryAccess) {
-        return LegacyRecipeRuntime.createResult(definition.output(), definition.outputCount(), LegacyRecipeStacks.INSTANCE);
+        return LegacyRecipeRuntime.createResult(definition.output(), definition.outputCount());
     }
 
     @Override
     public NonNullList<Ingredient> getIngredients() {
-        return LegacyRecipeRuntime.representativeCraftingIngredients(definition, LegacyRecipeStacks.INSTANCE);
+        return LegacyRecipeRuntime.representativeCraftingIngredients(definition);
     }
 
     @Override
     public NonNullList<ItemStack> getRemainingItems(CraftingContainer input) {
         return LegacyRecipeRuntime.craftingRemainders(
-                definition, input.getContainerSize(), input::getItem, LegacyRecipeStacks.INSTANCE);
+                definition, input.getContainerSize(), input::getItem);
     }
 
     @Override

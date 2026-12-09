@@ -16,34 +16,29 @@ public record RadioactivitySpec(int durationTicks, int amplifier) {
             "quad_mox_fuel_rod");
 
     private static final Map<String, RadioactivitySpec> NUCLEAR_RESOURCES = Map.ofEntries(
-            entry("nuclear/uranium", 60, 100),
-            entry("nuclear/uranium_235", 150, 100),
-            entry("nuclear/uranium_238", 10, 90),
-            entry("nuclear/plutonium", 150, 100),
-            entry("nuclear/mox", 300, 100),
-            entry("nuclear/small_uranium_235", 150, 100),
-            entry("nuclear/small_uranium_238", 10, 90),
-            entry("nuclear/small_plutonium", 150, 100),
-            entry("nuclear/uranium_pellet", 60, 100),
-            entry("nuclear/mox_pellet", 300, 100),
-            entry("nuclear/rtg_pellet", 2, 90),
-            entry("nuclear/depleted_uranium", 10, 100),
-            entry("nuclear/depleted_dual_uranium", 10, 100),
-            entry("nuclear/depleted_quad_uranium", 10, 100),
-            entry("nuclear/depleted_mox", 10, 100),
-            entry("nuclear/depleted_dual_mox", 10, 100),
-            entry("nuclear/depleted_quad_mox", 10, 100),
-            entry("nuclear/near_depleted_uranium", 15, 100),
-            entry("nuclear/re_enriched_uranium", 30, 100));
+            entry("enriched_uranium", 60, 100),
+            entry("uranium_235", 150, 100),
+            entry("uranium_238", 10, 90),
+            entry("plutonium", 150, 100),
+            entry("mox_fuel", 300, 100),
+            entry("small_uranium_235", 150, 100),
+            entry("small_uranium_238", 10, 90),
+            entry("small_plutonium", 150, 100),
+            entry("uranium_pellet", 60, 100),
+            entry("mox_pellet", 300, 100),
+            entry("rtg_pellet", 2, 90),
+            entry("depleted_uranium_fuel_rod", 10, 100),
+            entry("depleted_dual_uranium_fuel_rod", 10, 100),
+            entry("depleted_quad_uranium_fuel_rod", 10, 100),
+            entry("depleted_mox_fuel_rod", 10, 100),
+            entry("depleted_dual_mox_fuel_rod", 10, 100),
+            entry("depleted_quad_mox_fuel_rod", 10, 100),
+            entry("near_depleted_uranium_fuel_rod", 15, 100),
+            entry("re_enriched_uranium_fuel_rod", 30, 100));
 
-    public static RadioactivitySpec forItemStack(String itemPath, String variantKey) {
-        if (RADIOACTIVE_FUEL_RODS.contains(itemPath)) {
-            return FUEL_ROD_EXPOSURE;
-        }
-        if (!"nuclear".equals(itemPath) || variantKey == null) {
-            return null;
-        }
-        return NUCLEAR_RESOURCES.get(variantKey);
+    public static RadioactivitySpec forItemPath(String itemPath) {
+        if (itemPath == null) return null;
+        return RADIOACTIVE_FUEL_RODS.contains(itemPath) ? FUEL_ROD_EXPOSURE : NUCLEAR_RESOURCES.get(itemPath);
     }
 
     public static Map<String, RadioactivitySpec> nuclearResources() {
@@ -54,7 +49,7 @@ public record RadioactivitySpec(int durationTicks, int amplifier) {
         return RADIOACTIVE_FUEL_RODS;
     }
 
-    private static Map.Entry<String, RadioactivitySpec> entry(String variantKey, int seconds, int amplifier) {
-        return Map.entry(variantKey, new RadioactivitySpec(seconds * TICKS_PER_SECOND, amplifier));
+    private static Map.Entry<String, RadioactivitySpec> entry(String path, int seconds, int amplifier) {
+        return Map.entry(path, new RadioactivitySpec(seconds * TICKS_PER_SECOND, amplifier));
     }
 }

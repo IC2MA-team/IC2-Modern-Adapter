@@ -1,8 +1,7 @@
 package com.shipovskijkorp.ic2modernadapter.luminator;
 
-import com.shipovskijkorp.ic2modernadapter.content.OriginalContentManifest;
-import com.shipovskijkorp.ic2modernadapter.content.block.LegacyTeBlock;
-import com.shipovskijkorp.ic2modernadapter.content.block.LegacyVariantFacingBlock;
+import com.shipovskijkorp.ic2modernadapter.content.block.MachineCarrierBlock;
+import com.shipovskijkorp.ic2modernadapter.content.block.MachineFacingBlock;
 import com.shipovskijkorp.ic2modernadapter.energy.api.IEuEnergyStorage;
 import com.shipovskijkorp.ic2modernadapter.energy.cable.CableBlock;
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuItemManager;
@@ -22,9 +21,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Flat, face-mounted LV lamp. Internal quarter-EU units avoid rounding the per-tick cost. */
 public abstract class AbstractLuminatorBlockEntity extends BlockEntity implements IEuEnergyStorage {
-    public static final String PATH = "luminator_flat";
-    public static final String KEY = "te/" + PATH;
-    public static final int VARIANT_INDEX = OriginalContentManifest.get().stackVariantIndex(KEY);
+    public static final String PATH = "luminator";
     private static final long GRID_CAPACITY = 5;
     private static final long MANUAL_CAPACITY = 10_000;
     private static final long UNITS_PER_EU = 4;
@@ -37,7 +34,7 @@ public abstract class AbstractLuminatorBlockEntity extends BlockEntity implement
     }
 
     public static boolean isLuminator(BlockState state) {
-        return state.getBlock() instanceof LegacyTeBlock && state.getValue(LegacyVariantFacingBlock.VARIANT) == VARIANT_INDEX;
+        return state.getBlock() instanceof MachineCarrierBlock && PATH.equals(MachineFacingBlock.path(state));
     }
 
     private static final java.util.Map<Direction, VoxelShape> SHAPES = java.util.Map.of(
@@ -51,7 +48,7 @@ public abstract class AbstractLuminatorBlockEntity extends BlockEntity implement
     public static VoxelShape shape(Direction facing) { return SHAPES.get(facing); }
 
     private Direction facing() {
-        return getBlockState().getValue(LegacyVariantFacingBlock.FACING);
+        return getBlockState().getValue(MachineFacingBlock.FACING);
     }
 
     public static boolean validSupport(LevelReader level, BlockPos pos, Direction facing) {
@@ -91,8 +88,8 @@ public abstract class AbstractLuminatorBlockEntity extends BlockEntity implement
             setChanged();
         }
         BlockState state = getBlockState();
-        if (state.getValue(LegacyVariantFacingBlock.ACTIVE) != lit) {
-            level.setBlock(worldPosition, state.setValue(LegacyVariantFacingBlock.ACTIVE, lit), Block.UPDATE_ALL);
+        if (state.getValue(MachineFacingBlock.ACTIVE) != lit) {
+            level.setBlock(worldPosition, state.setValue(MachineFacingBlock.ACTIVE, lit), Block.UPDATE_ALL);
         }
         updateComparator(before);
     }

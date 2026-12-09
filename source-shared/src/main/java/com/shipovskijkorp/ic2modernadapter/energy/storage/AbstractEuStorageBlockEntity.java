@@ -1,6 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.energy.storage;
 
-import com.shipovskijkorp.ic2modernadapter.content.block.LegacyVariantFacingBlock;
+import com.shipovskijkorp.ic2modernadapter.content.block.MachineFacingBlock;
 import com.shipovskijkorp.ic2modernadapter.energy.api.IEuEnergyStorage;
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuItemManager;
 import com.shipovskijkorp.ic2modernadapter.energy.net.EuNetwork;
@@ -99,7 +99,7 @@ public abstract class AbstractEuStorageBlockEntity extends BlockEntity
         if (stateSpec != null && stateSpec != spec) {
             throw new IllegalArgumentException(
                     "EU storage block entity type " + spec.blockEntityPath()
-                            + " does not match block state variant " + stateSpec.variantKey());
+                            + " does not match block state variant " + stateSpec.contentPath());
         }
     }
 
@@ -143,8 +143,8 @@ public abstract class AbstractEuStorageBlockEntity extends BlockEntity
                 && player.getY() >= worldPosition.getY() + 0.90 && player.getY() <= worldPosition.getY() + 1.15);
         boolean active = energy > 0 && !players.isEmpty();
         BlockState state = getBlockState();
-        if (state.getValue(LegacyVariantFacingBlock.ACTIVE) != active) {
-            level.setBlock(worldPosition, state.setValue(LegacyVariantFacingBlock.ACTIVE, active), 3);
+        if (state.getValue(MachineFacingBlock.ACTIVE) != active) {
+            level.setBlock(worldPosition, state.setValue(MachineFacingBlock.ACTIVE, active), 3);
         }
         if (!active) return false;
         long before = energy;
@@ -212,8 +212,8 @@ public abstract class AbstractEuStorageBlockEntity extends BlockEntity
 
     public final Direction getOutputSide() {
         BlockState state = getBlockState();
-        Direction facing = state.hasProperty(LegacyVariantFacingBlock.FACING)
-                ? state.getValue(LegacyVariantFacingBlock.FACING) : Direction.DOWN;
+        Direction facing = state.hasProperty(MachineFacingBlock.FACING)
+                ? state.getValue(MachineFacingBlock.FACING) : Direction.DOWN;
         return spec.isChargepad() && facing == Direction.UP ? Direction.DOWN : facing;
     }
 
@@ -237,7 +237,7 @@ public abstract class AbstractEuStorageBlockEntity extends BlockEntity
     /** Mirrors IC2 TileEntityElectricBlock.shouldEmitRedstone(). */
     public final boolean shouldEmitRedstone() {
         if (spec.isChargepad()) {
-            boolean active = getBlockState().getValue(LegacyVariantFacingBlock.ACTIVE);
+            boolean active = getBlockState().getValue(MachineFacingBlock.ACTIVE);
             return redstoneMode == 0 ? active : !active;
         }
         long capacity = spec.capacityEu();
@@ -291,7 +291,7 @@ public abstract class AbstractEuStorageBlockEntity extends BlockEntity
         updateRedstoneOutput();
         if (player != null && !player.level().isClientSide()) {
             player.displayClientMessage(
-                    Component.translatable((spec.isChargepad() ? "ic2.blockChargepad.gui.mod.redstone" : "ic2.EUStorage.gui.mod.redstone") + redstoneMode),
+                    Component.translatable((spec.isChargepad() ? "ic2ma.blockChargepad.gui.mod.redstone" : "ic2ma.EUStorage.gui.mod.redstone") + redstoneMode),
                     false);
         }
     }

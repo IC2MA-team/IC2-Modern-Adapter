@@ -1,9 +1,7 @@
 package com.shipovskijkorp.ic2modernadapter.content.item;
 
 import com.shipovskijkorp.ic2modernadapter.content.block.RubberWoodBlock;
-import java.util.function.Function;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -11,8 +9,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class TreetapItem extends LegacyCraftingToolItem {
     public static final int MAX_USES = 16;
 
-    public TreetapItem(String path, Properties properties, Function<ItemStack, String> variantResolver) {
-        super(path, properties, variantResolver);
+    public TreetapItem(String path, Properties properties) {
+        super(path, properties);
     }
 
     @Override

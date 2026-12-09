@@ -11,9 +11,9 @@ class CannerRecipeRegistryTest {
         assertEquals(22, CannerRecipeRegistry.bottleRecipes().size());
         assertTrue(CannerRecipeRegistry.bottleRecipes().stream()
                 .anyMatch(recipe -> recipe.id().equals("uranium_fuel_rod")
-                        && recipe.container().equals("variant:crafting/fuel_rod")
-                        && recipe.fill().equals("variant:nuclear/uranium")
-                        && recipe.output().equals("item:ic2:uranium_fuel_rod")));
+                        && recipe.container().equals("item:ic2ma:empty_fuel_rod")
+                        && recipe.fill().equals("item:ic2ma:enriched_uranium")
+                        && recipe.output().equals("item:ic2ma:uranium_fuel_rod")));
         assertTrue(CannerRecipeRegistry.bottleRecipes().stream()
                 .anyMatch(recipe -> recipe.id().equals("cake")
                         && recipe.containerCount() == 12

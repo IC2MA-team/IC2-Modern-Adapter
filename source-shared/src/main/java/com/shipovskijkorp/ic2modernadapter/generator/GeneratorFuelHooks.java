@@ -11,15 +11,12 @@ import net.minecraft.world.item.ItemStack;
 public final class GeneratorFuelHooks {
     private static volatile ToIntFunction<ItemStack> burnTimeResolver = stack -> 0;
     private static volatile Function<ItemStack, ItemStack> remainderResolver = stack -> ItemStack.EMPTY;
-    private static volatile Function<ItemStack, String> variantKeyResolver = stack -> null;
 
     public static void install(
             ToIntFunction<ItemStack> burnTimeResolver,
-            Function<ItemStack, ItemStack> remainderResolver,
-            Function<ItemStack, String> variantKeyResolver) {
+            Function<ItemStack, ItemStack> remainderResolver) {
         GeneratorFuelHooks.burnTimeResolver = Objects.requireNonNull(burnTimeResolver, "burnTimeResolver");
         GeneratorFuelHooks.remainderResolver = Objects.requireNonNull(remainderResolver, "remainderResolver");
-        GeneratorFuelHooks.variantKeyResolver = Objects.requireNonNull(variantKeyResolver, "variantKeyResolver");
     }
 
     /**
@@ -37,9 +34,8 @@ public final class GeneratorFuelHooks {
 
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         String itemId = id == null ? null : id.toString();
-        String variantKey = variantKeyResolver.apply(stack);
         int fallbackBurnTime = burnTimeResolver.applyAsInt(stack);
-        return GeneratorFuelRules.getFuelTicks(itemId, variantKey, fallbackBurnTime);
+        return GeneratorFuelRules.getFuelTicks(itemId, fallbackBurnTime);
     }
 
     public static boolean isFuel(ItemStack stack) {

@@ -18,8 +18,8 @@ import java.util.List;
 
 /** Legacy thermal thresholds; modern block tags replace the removed Material enum. */
 final class ReactorThermalEffects {
-    private static final TagKey<Block> MELTS = TagKey.create(Registries.BLOCK,ResourceLocation.tryParse("ic2_modern_adapter:reactor_melts"));
-    private static final TagKey<Block> BURNS = TagKey.create(Registries.BLOCK,ResourceLocation.tryParse("ic2_modern_adapter:reactor_burns"));
+    private static final TagKey<Block> MELTS = TagKey.create(Registries.BLOCK,ResourceLocation.tryParse("ic2ma:reactor_melts"));
+    private static final TagKey<Block> BURNS = TagKey.create(Registries.BLOCK,ResourceLocation.tryParse("ic2ma:reactor_burns"));
     private ReactorThermalEffects() {}
     static void apply(ServerLevel level,BlockPos center,int heat,int maxHeat,float modifier) {
         if(heat<4000) return;

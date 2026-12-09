@@ -8,11 +8,11 @@ public final class EuItemClientRegistration {
     public static void register() {
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((stack, index) -> index == 0 ? ((net.minecraft.world.item.DyeableLeatherItem) stack.getItem()).getColor(stack) : -1,
                 IC2ContentRegistries.item("quantum_helmet").get(), IC2ContentRegistries.item("quantum_chestplate").get(), IC2ContentRegistries.item("quantum_leggings").get(), IC2ContentRegistries.item("quantum_boots").get());
-        ItemProperties.register(IC2ContentRegistries.item("nano_saber").get(), new ResourceLocation("ic2", "saber_active"), (stack, level, entity, seed) ->
+        ItemProperties.register(IC2ContentRegistries.item("nano_saber").get(), new ResourceLocation("ic2ma", "saber_active"), (stack, level, entity, seed) ->
                 com.shipovskijkorp.ic2modernadapter.content.item.tool.ElectricMiningToolItem.active(stack) ? 1F : 0F);
         for (EuElectricItemSpec spec : EuElectricItemSpec.values()) {
             if (spec.isBattery()) ItemProperties.register(IC2ContentRegistries.item(spec.itemPath()).get(),
-                    new ResourceLocation("ic2", "charge_level"), (stack, level, entity, seed) ->
+                    new ResourceLocation("ic2ma", "charge_level"), (stack, level, entity, seed) ->
                             EuChargeMath.modelLevel(EuItemManager.stored(stack), EuItemManager.capacity(stack)) / 4.0F);
         }
     }

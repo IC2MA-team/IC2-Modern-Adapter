@@ -5,7 +5,6 @@ import com.shipovskijkorp.ic2modernadapter.platform.registry.MenuRegistrar;
 import java.util.function.Supplier;
 import com.shipovskijkorp.ic2modernadapter.platform.events.PlatformEvents;
 import com.shipovskijkorp.ic2modernadapter.menu.EuStorageMenu;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
 import net.minecraft.world.inventory.MenuType;
 
 /** Common menu registration and interaction rules. */
@@ -17,7 +16,6 @@ public final class EuStoragePlatform {
 
     public static void register(RegistryBinder binder) {
         MENUS.bind(binder);
-        EuStorageItemHooks.install(IC2VariantStacks::variantKey);
         PlatformEvents.onBlockMenu(be -> be instanceof AbstractEuStorageBlockEntity storage ? storage : null);
     }
 

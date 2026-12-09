@@ -1,14 +1,13 @@
 package com.shipovskijkorp.ic2modernadapter.reactor;
 
 import com.shipovskijkorp.ic2modernadapter.content.item.RadioactiveItem;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
 import net.minecraft.world.item.ItemStack;
 
 /** A reactor component's wear is stored in the adapter's version-neutral stack data. */
 public final class ReactorComponentItem extends RadioactiveItem {
     private final ReactorComponent component;
     public ReactorComponentItem(String path, Properties properties) {
-        super(path, properties.stacksTo(ReactorComponent.find(path).stackLimit()), IC2VariantStacks::variantKey);
+        super(path, properties.stacksTo(ReactorComponent.find(path).stackLimit()));
         component = ReactorComponent.find(path);
     }
     @Override public boolean isBarVisible(ItemStack stack) { return component.capacity() > 0; }

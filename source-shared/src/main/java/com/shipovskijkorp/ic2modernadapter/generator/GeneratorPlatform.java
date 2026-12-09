@@ -9,7 +9,6 @@ import com.shipovskijkorp.ic2modernadapter.menu.GeneratorMenu;
 import com.shipovskijkorp.ic2modernadapter.menu.ReactorMenu;
 import com.shipovskijkorp.ic2modernadapter.menu.ReactorPortMenu;
 import com.shipovskijkorp.ic2modernadapter.reactor.*;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
 import net.minecraft.world.inventory.MenuType;
 
 /** Common menu registration and interaction rules. */
@@ -30,8 +29,7 @@ public final class GeneratorPlatform {
         MENUS.bind(binder);
         GeneratorFuelHooks.install(
                 PlatformFuel::burnTime,
-                PlatformFuel::craftingRemainder,
-                IC2VariantStacks::variantKey);
+                PlatformFuel::craftingRemainder);
         PlatformEvents.onBlockMenu(clicked -> {
             if (clicked instanceof ReactorPartBlockEntity port && port.isFluidPort()) return port;
             ReactorBlockEntityBase reactor = clicked instanceof ReactorBlockEntityBase core ? core : clicked instanceof ReactorPartBlockEntity part ? part.menuReactor() : null;

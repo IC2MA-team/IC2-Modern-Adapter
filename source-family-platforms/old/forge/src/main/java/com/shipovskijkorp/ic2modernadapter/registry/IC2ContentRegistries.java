@@ -1,10 +1,8 @@
 package com.shipovskijkorp.ic2modernadapter.registry;
 
-import com.shipovskijkorp.ic2modernadapter.content.OriginalContentManifest;
-import com.shipovskijkorp.ic2modernadapter.content.block.LegacyVariantBlock;
-import com.shipovskijkorp.ic2modernadapter.content.block.PickableLegacyVariantBlock;
-import com.shipovskijkorp.ic2modernadapter.worldgen.SilverOreVariant;
-import com.shipovskijkorp.ic2modernadapter.content.block.LegacyTeBlock;
+import com.shipovskijkorp.ic2modernadapter.content.NativeContent;
+import com.shipovskijkorp.ic2modernadapter.content.NativeContent.Group;
+import com.shipovskijkorp.ic2modernadapter.content.block.MachineCarrierBlock;
 import com.shipovskijkorp.ic2modernadapter.content.block.ReinforcedGlassBlock;
 import com.shipovskijkorp.ic2modernadapter.luminator.AbstractLuminatorBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.luminator.LuminatorBlockEntity;
@@ -83,7 +81,6 @@ import net.minecraftforge.fluids.FluidType;
 import com.shipovskijkorp.ic2modernadapter.fluid.PlatformFluid;
 import com.shipovskijkorp.ic2modernadapter.fluid.Ic2FluidSpec;
 import com.shipovskijkorp.ic2modernadapter.fluid.Ic2FluidBlock;
-import com.shipovskijkorp.ic2modernadapter.fluid.Ic2WorldFluid;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Items;
 
@@ -95,8 +92,7 @@ import net.minecraft.world.item.Items;
  * their real behavior without changing the original registry IDs.</p>
  */
 public final class IC2ContentRegistries {
-    private static final OriginalContentManifest MANIFEST = OriginalContentManifest.get();
-    private static final String NAMESPACE = MANIFEST.namespace();
+    private static final String NAMESPACE = NativeContent.NAMESPACE;
 
     private static final DeferredRegistry<Block> BLOCKS =
             DeferredRegistry.create(Registries.BLOCK, NAMESPACE);
@@ -113,7 +109,7 @@ public final class IC2ContentRegistries {
     private static final DeferredRegistry<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
             DeferredRegistry.create(Registries.BLOCK_ENTITY_TYPE, NAMESPACE);
     private static final DeferredRegistry<RecipeSerializer<?>> RECIPE_SERIALIZERS =
-            DeferredRegistry.create(Registries.RECIPE_SERIALIZER, "ic2_modern_adapter");
+            DeferredRegistry.create(Registries.RECIPE_SERIALIZER, "ic2ma");
     private static final Supplier<RecipeSerializer<?>> JETPACK_ATTACHMENT_SERIALIZER = RECIPE_SERIALIZERS.register("jetpack_attachment",
             () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(com.shipovskijkorp.ic2modernadapter.recipe.JetpackAttachmentRecipe::new));
     private static final Supplier<RecipeSerializer<?>> QUANTUM_UNDYE_SERIALIZER = RECIPE_SERIALIZERS.register("quantum_undye",
@@ -122,13 +118,6 @@ public final class IC2ContentRegistries {
             RECIPE_SERIALIZERS.register("legacy_crafting", LegacyCraftingRecipe.Serializer::new);
     private static final Supplier<RecipeSerializer<?>> LEGACY_SMELTING_SERIALIZER =
             RECIPE_SERIALIZERS.register("legacy_smelting", LegacySmeltingRecipe.Serializer::new);
-
-    /** Internal modern carrier block for the original standalone ic2:cable item. */
-    private static final Supplier<CableBlock> CABLE_BLOCK = BLOCKS.register("cable", () -> new CableCarrierBlock(
-            BlockBehaviour.Properties.of().strength(0.2F).sound(SoundType.WOOL).noOcclusion(),
-            IC2VariantStacks::variantKey,
-            IC2VariantStacks::create,
-            CableBlockEntity::new));
 
     private static final Map<String, Supplier<? extends Block>> BLOCKS_BY_PATH = new LinkedHashMap<>();
     private static final Map<String, Supplier<? extends Item>> ITEMS_BY_PATH = new LinkedHashMap<>();
@@ -139,7 +128,6 @@ public final class IC2ContentRegistries {
     private static final Map<String, Supplier<? extends EntityType<?>>> ENTITIES_BY_PATH = new LinkedHashMap<>();
     private static final Map<String, Supplier<? extends BlockEntityType<?>>> BLOCK_ENTITIES_BY_PATH =
             new LinkedHashMap<>();
-    private static final Set<String> BLOCK_ITEM_PATHS = Set.copyOf(MANIFEST.registries().runtimeBlockItems());
 
     static {
         for (Ic2FluidSpec spec : Ic2FluidSpec.values()) {
@@ -150,76 +138,64 @@ public final class IC2ContentRegistries {
                     new Item.Properties().stacksTo(1).craftRemainder(Items.BUCKET))));
         }
 
-        for (String path : MANIFEST.registries().blocks()) {
-            BLOCKS_BY_PATH.put(path, BLOCKS.register(path, () -> createPlaceholderBlock(path)));
+        for (NativeContent.Entry entry : NativeContent.blocks()) {
+            BLOCKS_BY_PATH.put(entry.id(), BLOCKS.register(entry.id(), () -> createContentBlock(entry)));
+        }
+        for (NativeContent.Entry entry : NativeContent.items()) {
+            ITEMS_BY_PATH.put(entry.id(), ITEMS.register(entry.id(), () -> createContentItem(entry)));
         }
 
-        for (String path : MANIFEST.registries().runtimeItems()) {
-            Supplier<? extends Item> item;
-            if ("cable".equals(path)) {
-                item = ITEMS.register(path, () -> new CableItem(
-                        new Item.Properties(), CABLE_BLOCK.get(), IC2VariantStacks::variantKey));
-            } else if (BLOCK_ITEM_PATHS.contains(path) || "dynamite".equals(path)) {
-                Supplier<? extends Block> block = requireBlock(path);
-                item = ITEMS.register(path, () -> createBlockItem(path, block.get()));
-            } else {
-                item = ITEMS.register(path, () -> createStandaloneItem(path));
-            }
-            ITEMS_BY_PATH.put(path, item);
-        }
-
-
-        for (String path : MANIFEST.registries().mobEffects()) {
+        for (String path : NativeContent.EFFECTS) {
             EFFECTS_BY_PATH.put(path, MOB_EFFECTS.register(path, RadiationEffect::new));
         }
 
-        for (String path : MANIFEST.registries().entities()) {
+        for (String path : NativeContent.ENTITIES) {
             ENTITIES_BY_PATH.put(path, ENTITY_TYPES.register(path, () -> EntityType.Builder
                     .<Entity>of((type, level) -> null, MobCategory.MISC)
                     .sized(0.25F, 0.25F)
                     .build(NAMESPACE + ":" + path)));
         }
 
-        Supplier<? extends Block> teBlock = requireBlock("te");
-        for (String path : MANIFEST.registries().blockEntities()) {
+        for (String path : NativeContent.BLOCK_ENTITIES) {
             BLOCK_ENTITIES_BY_PATH.put(path, BLOCK_ENTITY_TYPES.register(path, () -> {
+                Block[] validBlocks = entityBlocks(path);
                 if (AbstractLuminatorBlockEntity.PATH.equals(path)) {
-                    return BlockEntityType.Builder.of(LuminatorBlockEntity::new, teBlock.get()).build(null);
+                    return BlockEntityType.Builder.of(LuminatorBlockEntity::new, validBlocks).build(null);
                 }
                 if ("nuclear_reactor".equals(path)) {
-                    return BlockEntityType.Builder.of(ReactorBlockEntity::new, teBlock.get()).build(null);
+                    return BlockEntityType.Builder.of(ReactorBlockEntity::new, validBlocks).build(null);
                 }
                 if (ReactorBlockEntity.isPartPath(path)) {
-                    return BlockEntityType.Builder.of((pos, state) -> new ForgeReactorPart(blockEntityType(path).get(), pos, state), teBlock.get()).build(null);
+                    return BlockEntityType.Builder.of((pos, state) -> new ForgeReactorPart(blockEntityType(path).get(), pos, state), validBlocks).build(null);
                 }
                 if ("generator".equals(path)) {
-                    return BlockEntityType.Builder.of(GeneratorBlockEntity::new, teBlock.get()).build(null);
+                    return BlockEntityType.Builder.of(GeneratorBlockEntity::new, validBlocks).build(null);
                 }
                 EuStorageSpec storage = EuStorageSpec.fromBlockEntityPath(path);
                 if (storage != null) {
                     return BlockEntityType.Builder.of(
                             (pos, state) -> new EuStorageBlockEntity(storage, pos, state),
-                            teBlock.get()).build(null);
+                            validBlocks).build(null);
                 }
                 MachineSpec machine = MachineSpec.fromBlockEntityPath(path);
                 if (machine != null) {
                     return BlockEntityType.Builder.of(
                             (pos, state) -> createMachineBlockEntity(machine, pos, state),
-                            teBlock.get()).build(null);
+                            validBlocks).build(null);
                 }
                 FurnaceSpec furnace = FurnaceSpec.fromBlockEntityPath(path);
                 if (furnace != null) {
                     return BlockEntityType.Builder.of(
                             (pos, state) -> createFurnaceBlockEntity(furnace, pos, state),
-                            teBlock.get()).build(null);
+                            validBlocks).build(null);
                 }
                 if ("cable".equals(path) || "detector_cable".equals(path) || "splitter_cable".equals(path)) {
                     return BlockEntityType.Builder.of(
                             (pos, state) -> new CableBlockEntity(
                                     java.util.Objects.requireNonNull(EuCableVariant.fromBlockState(state)), pos, state),
-                            CABLE_BLOCK.get()).build(null);
+                            validBlocks).build(null);
                 }
-                return BlockEntityType.Builder.<BlockEntity>of((pos, state) -> null, teBlock.get()).build(null);
+                return BlockEntityType.Builder.<BlockEntity>of((pos, state) -> null, validBlocks).build(null);
             }));
         }
 
@@ -237,6 +213,14 @@ public final class IC2ContentRegistries {
         RECIPE_SERIALIZERS.bind(binder);
     }
 
+    public static Block[] blockGroup(Group root) {
+        return NativeContent.group(root).stream().filter(NativeContent.Entry::block)
+                .map(entry -> block(entry.id()).get()).toArray(Block[]::new);
+    }
+    public static Item[] itemGroup(Group root) {
+        return NativeContent.group(root).stream().filter(NativeContent.Entry::item)
+                .map(entry -> item(entry.id()).get()).toArray(Item[]::new);
+    }
     public static Supplier<? extends Block> block(String path) {
         return require(BLOCKS_BY_PATH, "block", path);
     }
@@ -272,64 +256,76 @@ public final class IC2ContentRegistries {
         return require(BLOCK_ENTITIES_BY_PATH, "block entity type", path);
     }
 
-    private static Block createPlaceholderBlock(String path) {
+    private static Block[] entityBlocks(String path) {
+        if (path.equals("cable") || path.equals("detector_cable") || path.equals("splitter_cable")) {
+            return NativeContent.group(Group.CABLE).stream().filter(entry ->
+                    EuCableVariant.fromContentPath(entry.id()).blockEntityPath().equals(path))
+                    .map(entry -> block(entry.id()).get()).toArray(Block[]::new);
+        }
+        if (path.equals("wall")) return blockGroup(Group.FOAM_WALL);
+        var entry = NativeContent.get(path);
+        return entry != null && entry.block() ? new Block[]{block(entry.id()).get()} : new Block[0];
+    }
+
+    private static Item createContentItem(NativeContent.Entry entry) {
+        String path = entry.id();
+        if (entry.group() == Group.CABLE) return new CableItem(new Item.Properties(),
+                (CableBlock) block(entry.id()).get());
+        if (entry.block()) return createBlockItem(path, block(path).get());
+        if (entry.group() == Group.NUCLEAR_MATERIAL) return new RadioactiveItem(path, new Item.Properties());
+        if (entry.group() == Group.UPGRADE) return new ReactorUpgradeItem(new Item.Properties());
+        if (entry.group() == Group.PAINTER) return new com.shipovskijkorp.ic2modernadapter.content.item.tool.PainterItem(path, new Item.Properties());
+        return createStandaloneItem(path);
+    }
+
+    private static Block createContentBlock(NativeContent.Entry entry) {
+        String path = entry.id();
+        if (entry.group() == Group.CABLE) return new CableCarrierBlock(
+                BlockBehaviour.Properties.of().strength(0.2F).sound(SoundType.WOOL).noOcclusion(),
+                EuCableVariant.fromContentPath(entry.id()),
+                IC2Stacks::create, CableBlockEntity::new);
         Ic2FluidSpec fluid = Ic2FluidSpec.find(path);
         if (fluid != null) return new Ic2FluidBlock(fluid);
-        BlockBehaviour.Properties properties = placeholderProperties(path);
-        int variantCount = SilverOreVariant.variantCount(path, MANIFEST.stackVariants(path).size());
-        if ("te".equals(path)) {
-            return new LegacyTeBlock(
+        BlockBehaviour.Properties properties = placeholderProperties(entry);
+                if (entry.group() == Group.MACHINE) {
+            return new MachineCarrierBlock(
                     properties,
-                    variantCount,
-                    IC2VariantStacks::placementVariantIndex,
+                    path,
                     GeneratorBlockEntity::new,
                     ReactorBlockEntity::new,
-                    (pos, state) -> new ForgeReactorPart(blockEntityType(ReactorStructure.path(ReactorStructure.variant(state))).get(), pos, state),
+                    (pos, state) -> new ForgeReactorPart(blockEntityType(ReactorStructure.kind(state).path()).get(), pos, state),
                     EuStorageBlockEntity::new,
                     IC2ContentRegistries::createMachineBlockEntity,
-                    IC2ContentRegistries::createFurnaceBlockEntity,
-                    IC2VariantStacks::create);
+                    IC2ContentRegistries::createFurnaceBlockEntity);
         }
-        if ("scaffold".equals(path)) {
+        if (entry.group() == Group.SCAFFOLD) {
             return new com.shipovskijkorp.ic2modernadapter.content.block.PlatformScaffoldBlock(
-                    properties, IC2VariantStacks::placementVariantIndex);
+                    properties);
         }
-        if ("foam".equals(path)) {
+        if (entry.group() == Group.FOAM) {
             return new com.shipovskijkorp.ic2modernadapter.content.block.PlatformFoamBlock(
-                    properties.strength(0.01F, 10.0F).sound(SoundType.WOOL).noOcclusion().noCollission().randomTicks(),
-                    IC2VariantStacks::placementVariantIndex);
-        }
-        if (variantCount > 1) {
-            return new PickableLegacyVariantBlock(properties, path, variantCount, IC2VariantStacks::placementVariantIndex);
+                    properties.strength(0.01F, 10.0F).sound(SoundType.WOOL).noOcclusion().noCollission().randomTicks());
         }
         return switch (path) {
             case "rubber_wood" -> new RubberWoodBlock(properties.strength(1.0F).sound(SoundType.WOOD).randomTicks());
-            case "leaves" -> new RubberLeavesBlock(properties.strength(0.2F).sound(SoundType.GRASS).randomTicks().isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false));
-            case "sapling" -> new RubberSaplingBlock(properties.instabreak().noCollission().randomTicks().sound(SoundType.GRASS));
-            case "glass" -> new ReinforcedGlassBlock(properties);
-            case "fence" -> new FenceBlock(properties);
+            case "rubber_leaves" -> new RubberLeavesBlock(properties.strength(0.2F).sound(SoundType.GRASS).randomTicks().isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false));
+            case "rubber_sapling" -> new RubberSaplingBlock(properties.instabreak().noCollission().randomTicks().sound(SoundType.GRASS));
+            case "reinforced_glass" -> new ReinforcedGlassBlock(properties);
+            case "iron_fence" -> new FenceBlock(properties);
             case "reinforced_door" -> new PlaceholderDoorBlock(properties);
             case "dynamite" -> new PlaceholderDynamiteBlock(properties);
             default -> new Block(properties);
         };
     }
 
-    private static BlockBehaviour.Properties placeholderProperties(String path) {
-        BlockBehaviour.Properties properties = "resource".equals(path)
+    private static BlockBehaviour.Properties placeholderProperties(NativeContent.Entry entry) {
+        BlockBehaviour.Properties properties = entry.group() == Group.RESOURCE_BLOCK
                 ? BlockBehaviour.Properties.of().strength(3.0F).requiresCorrectToolForDrops()
                 : BlockBehaviour.Properties.of().strength(1.0F);
-        if ("te".equals(path)
-                || "leaves".equals(path)
-                || "sapling".equals(path)
-                || "scaffold".equals(path)
-                || "fence".equals(path)
-                || "sheet".equals(path)
-                || "glass".equals(path)
-                || "mining_pipe".equals(path)
-                || "reinforced_door".equals(path)
-                || "dynamite".equals(path)
-                || MANIFEST.registries().fluidPaths().contains(path)) {
-            properties.noOcclusion();
+        switch (entry.group()) {
+            case MACHINE, RUBBER_LEAVES, RUBBER_SAPLING, SCAFFOLD, IRON_FENCE, SHEET,
+                    REINFORCED_GLASS, MINING_PIPE, REINFORCED_DOOR, DYNAMITE, FLUID -> properties.noOcclusion();
+            default -> { }
         }
         return properties;
     }
@@ -373,97 +369,94 @@ public final class IC2ContentRegistries {
             default -> path;
         };
         if (path.startsWith("quantum_")) return new com.shipovskijkorp.ic2modernadapter.content.item.armor.QuantumArmorItem(path,
-                LegacyArmorMaterials.electric(texture), type, new Item.Properties().stacksTo(1), IC2VariantStacks::variantKey);
+                LegacyArmorMaterials.electric(texture), type, new Item.Properties().stacksTo(1));
         return new com.shipovskijkorp.ic2modernadapter.content.item.armor.EuElectricArmorItem(path,
-                LegacyArmorMaterials.electric(texture), type, new Item.Properties().stacksTo(1), IC2VariantStacks::variantKey);
+                LegacyArmorMaterials.electric(texture), type, new Item.Properties().stacksTo(1));
     }
 
     private static Item createChargingArmor(String path) {
         boolean solar = path.equals("solar_helmet");
         return new com.shipovskijkorp.ic2modernadapter.content.item.armor.EuChargingArmorItem(path,
                 LegacyArmorMaterials.electric(solar ? "solar" : "rubber"), solar ? ArmorItem.Type.HELMET : ArmorItem.Type.BOOTS,
-                new Item.Properties().stacksTo(1), IC2VariantStacks::variantKey);
+                new Item.Properties().stacksTo(1));
     }
 
     private static Item createStandaloneItem(String path) {
         if (ReactorComponent.find(path) != null) return new ReactorComponentItem(path, new Item.Properties());
-        if ("upgrade".equals(path)) return new ReactorUpgradeItem(new Item.Properties());
         if ("debug_item".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.EuDebugItem(
-                path, new Item.Properties().stacksTo(1), IC2VariantStacks::variantKey);
+                path, new Item.Properties().stacksTo(1));
         if ("wrench".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.tool.ClassicWrenchItem(
-                path, new Item.Properties(), IC2VariantStacks::variantKey);
+                path, new Item.Properties());
         if ("painter".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.tool.PainterItem(
-                path, new Item.Properties(), IC2VariantStacks::variantKey);
+                path, new Item.Properties());
         EuElectricItemSpec electric = EuElectricItemSpec.fromItemPath(path);
         if ("electric_wrench".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.tool.ElectricWrenchItem(
-                path, new Item.Properties(), IC2VariantStacks::variantKey);
+                path, new Item.Properties());
         if (Set.of("drill", "diamond_drill", "iridium_drill", "chainsaw", "electric_hoe", "nano_saber").contains(path))
             return new com.shipovskijkorp.ic2modernadapter.content.item.tool.ElectricMiningToolItem(
-                    path, electric, new Item.Properties(), IC2VariantStacks::variantKey);
+                    path, electric, new Item.Properties());
         if (electric != null && !"electric_treetap".equals(path)) {
             if (electric.isArmor()) {
                 return createElectricArmor(path);
             }
-            return new EuElectricItem(path, electric, new Item.Properties().stacksTo(electric.stackLimit()), IC2VariantStacks::variantKey);
+            return new EuElectricItem(path, electric, new Item.Properties().stacksTo(electric.stackLimit()));
         }
         if ("solar_helmet".equals(path) || "static_boots".equals(path)) return createChargingArmor(path);
         return switch (path) {
             case "bronze_sword" -> new TranslatedSwordItem(
-                    path, BronzeToolMaterial.INSTANCE, 5, -2.4F, new Item.Properties(), IC2VariantStacks::variantKey);
+                    path, BronzeToolMaterial.INSTANCE, 5, -2.4F, new Item.Properties());
             case "bronze_pickaxe" -> new TranslatedPickaxeItem(
-                    path, BronzeToolMaterial.INSTANCE, 1, -2.8F, new Item.Properties(), IC2VariantStacks::variantKey);
+                    path, BronzeToolMaterial.INSTANCE, 1, -2.8F, new Item.Properties());
             case "bronze_shovel" -> new TranslatedShovelItem(
-                    path, BronzeToolMaterial.INSTANCE, 1.5F, -3.0F, new Item.Properties(), IC2VariantStacks::variantKey);
+                    path, BronzeToolMaterial.INSTANCE, 1.5F, -3.0F, new Item.Properties());
             case "bronze_axe" -> new TranslatedAxeItem(
-                    path, BronzeToolMaterial.INSTANCE, 8.0F, -3.1F, new Item.Properties(), IC2VariantStacks::variantKey);
+                    path, BronzeToolMaterial.INSTANCE, 8.0F, -3.1F, new Item.Properties());
             case "bronze_hoe" -> new TranslatedHoeItem(
-                    path, BronzeToolMaterial.INSTANCE, 0, -3.0F, new Item.Properties(), IC2VariantStacks::variantKey);
+                    path, BronzeToolMaterial.INSTANCE, 0, -3.0F, new Item.Properties());
             case "bronze_helmet" -> new TranslatedArmorItem(
-                    path, LegacyArmorMaterials.BRONZE, ArmorItem.Type.HELMET, new Item.Properties(), IC2VariantStacks::variantKey);
+                    path, LegacyArmorMaterials.BRONZE, ArmorItem.Type.HELMET, new Item.Properties());
             case "bronze_chestplate" -> new TranslatedArmorItem(
-                    path, LegacyArmorMaterials.BRONZE, ArmorItem.Type.CHESTPLATE, new Item.Properties(), IC2VariantStacks::variantKey);
+                    path, LegacyArmorMaterials.BRONZE, ArmorItem.Type.CHESTPLATE, new Item.Properties());
             case "bronze_leggings" -> new TranslatedArmorItem(
-                    path, LegacyArmorMaterials.BRONZE, ArmorItem.Type.LEGGINGS, new Item.Properties(), IC2VariantStacks::variantKey);
+                    path, LegacyArmorMaterials.BRONZE, ArmorItem.Type.LEGGINGS, new Item.Properties());
             case "bronze_boots" -> new TranslatedArmorItem(
-                    path, LegacyArmorMaterials.BRONZE, ArmorItem.Type.BOOTS, new Item.Properties(), IC2VariantStacks::variantKey);
+                    path, LegacyArmorMaterials.BRONZE, ArmorItem.Type.BOOTS, new Item.Properties());
             case "alloy_chestplate" -> new TranslatedArmorItem(
-                    path, LegacyArmorMaterials.ALLOY, ArmorItem.Type.CHESTPLATE, new Item.Properties(), IC2VariantStacks::variantKey);
+                    path, LegacyArmorMaterials.ALLOY, ArmorItem.Type.CHESTPLATE, new Item.Properties());
             case "hazmat_helmet" -> new HazmatArmorItem(
-                    path, LegacyArmorMaterials.HAZMAT, ArmorItem.Type.HELMET, new Item.Properties(), IC2VariantStacks::variantKey);
+                    path, LegacyArmorMaterials.HAZMAT, ArmorItem.Type.HELMET, new Item.Properties());
             case "hazmat_chestplate" -> new HazmatArmorItem(
-                    path, LegacyArmorMaterials.HAZMAT, ArmorItem.Type.CHESTPLATE, new Item.Properties(), IC2VariantStacks::variantKey);
+                    path, LegacyArmorMaterials.HAZMAT, ArmorItem.Type.CHESTPLATE, new Item.Properties());
             case "hazmat_leggings" -> new HazmatArmorItem(
-                    path, LegacyArmorMaterials.HAZMAT, ArmorItem.Type.LEGGINGS, new Item.Properties(), IC2VariantStacks::variantKey);
+                    path, LegacyArmorMaterials.HAZMAT, ArmorItem.Type.LEGGINGS, new Item.Properties());
             case "rubber_boots" -> new HazmatArmorItem(
-                    path, LegacyArmorMaterials.RUBBER_BOOTS, ArmorItem.Type.BOOTS, new Item.Properties(), IC2VariantStacks::variantKey);
+                    path, LegacyArmorMaterials.RUBBER_BOOTS, ArmorItem.Type.BOOTS, new Item.Properties());
             case "filled_tin_can" -> new com.shipovskijkorp.ic2modernadapter.content.item.FilledTinCanItem(new Item.Properties());
             case "iodine_tablet" -> new IodineTabletItem(
-                    path, new Item.Properties(), IC2VariantStacks::variantKey);
-            case "nuclear" -> new RadioactiveItem(
-                    path, new Item.Properties(), IC2VariantStacks::variantKey);
+                    path, new Item.Properties());
             case "foam_sprayer" -> new com.shipovskijkorp.ic2modernadapter.content.item.FoamSprayerItem(
-                    path, new Item.Properties().stacksTo(1), IC2VariantStacks::variantKey);
+                    path, new Item.Properties().stacksTo(1));
             case "treetap" -> new TreetapItem(
-                    path, new Item.Properties().durability(TreetapItem.MAX_USES), IC2VariantStacks::variantKey);
+                    path, new Item.Properties().durability(TreetapItem.MAX_USES));
             case "electric_treetap" -> new ElectricTreetapItem(
-                    path, new Item.Properties().stacksTo(1), IC2VariantStacks::variantKey);
+                    path, new Item.Properties().stacksTo(1));
             case "cutter" -> new WireCutterItem(
-                    path, new Item.Properties().durability(WireCutterItem.MAX_USES), IC2VariantStacks::variantKey);
+                    path, new Item.Properties().durability(WireCutterItem.MAX_USES));
             case "containment_box" -> new com.shipovskijkorp.ic2modernadapter.containment.ContainmentBoxItem(
-                    path, new Item.Properties().stacksTo(1), IC2VariantStacks::variantKey);
+                    path, new Item.Properties().stacksTo(1));
             case "tool_box" -> new ToolBoxItem(
-                    path, new Item.Properties().stacksTo(1), IC2VariantStacks::variantKey);
+                    path, new Item.Properties().stacksTo(1));
             case "forge_hammer" -> new LegacyCraftingToolItem(
-                    path, new Item.Properties().durability(80), IC2VariantStacks::variantKey);
+                    path, new Item.Properties().durability(80));
             case "cf_pack", "jetpack" -> new LegacyTranslatedItem(
-                    path, new Item.Properties().durability(27), IC2VariantStacks::variantKey);
+                    path, new Item.Properties().durability(27));
             case "rsh_condensator" -> new LegacyTranslatedItem(
-                    path, new Item.Properties().durability(20_000), IC2VariantStacks::variantKey);
+                    path, new Item.Properties().durability(20_000));
             case "lzh_condensator" -> new LegacyTranslatedItem(
-                    path, new Item.Properties().durability(100_000), IC2VariantStacks::variantKey);
+                    path, new Item.Properties().durability(100_000));
             default -> RadioactivitySpec.radioactiveFuelRods().contains(path)
-                    ? new RadioactiveItem(path, new Item.Properties(), IC2VariantStacks::variantKey)
-                    : new LegacyTranslatedItem(path, new Item.Properties(), IC2VariantStacks::variantKey);
+                    ? new RadioactiveItem(path, new Item.Properties())
+                    : new LegacyTranslatedItem(path, new Item.Properties());
         };
     }
 
@@ -471,9 +464,9 @@ public final class IC2ContentRegistries {
         Item.Properties properties = new Item.Properties();
         if ("reinforced_door".equals(path)) {
             return new LegacyTranslatedDoubleHighBlockItem(
-                    path, block, properties, IC2VariantStacks::variantKey);
+                    path, block, properties);
         }
-        return new LegacyTranslatedBlockItem(path, block, properties, IC2VariantStacks::variantKey);
+        return new LegacyTranslatedBlockItem(path, block, properties);
     }
 
     private static Supplier<? extends Block> requireBlock(String path) {
@@ -489,14 +482,14 @@ public final class IC2ContentRegistries {
     }
 
     private static void validateCoverage() {
-        requireSameKeys("blocks", MANIFEST.registries().blocks(), BLOCKS_BY_PATH.keySet());
-        requireSameKeys("items", MANIFEST.registries().runtimeItems(), ITEMS_BY_PATH.keySet());
-        requireSameKeys("fluids", MANIFEST.registries().fluidPaths(), FLUIDS_BY_PATH.keySet());
-        requireSameKeys("flowing fluids", MANIFEST.registries().fluidPaths(), FLOWING_FLUIDS.keySet());
-        requireSameKeys("fluid buckets", MANIFEST.registries().fluidPaths(), FLUID_BUCKETS.keySet());
-        requireSameKeys("mob effects", MANIFEST.registries().mobEffects(), EFFECTS_BY_PATH.keySet());
-        requireSameKeys("entities", MANIFEST.registries().entities(), ENTITIES_BY_PATH.keySet());
-        requireSameKeys("block entities", MANIFEST.registries().blockEntities(), BLOCK_ENTITIES_BY_PATH.keySet());
+        requireSameKeys("blocks", NativeContent.blocks().stream().map(NativeContent.Entry::id).toList(), BLOCKS_BY_PATH.keySet());
+        requireSameKeys("items", NativeContent.items().stream().map(NativeContent.Entry::id).toList(), ITEMS_BY_PATH.keySet());
+        requireSameKeys("fluids", NativeContent.FLUIDS, FLUIDS_BY_PATH.keySet());
+        requireSameKeys("flowing fluids", NativeContent.FLUIDS, FLOWING_FLUIDS.keySet());
+        requireSameKeys("fluid buckets", NativeContent.FLUIDS, FLUID_BUCKETS.keySet());
+        requireSameKeys("mob effects", NativeContent.EFFECTS, EFFECTS_BY_PATH.keySet());
+        requireSameKeys("entities", NativeContent.ENTITIES, ENTITIES_BY_PATH.keySet());
+        requireSameKeys("block entities", NativeContent.BLOCK_ENTITIES, BLOCK_ENTITIES_BY_PATH.keySet());
     }
 
     private static void requireSameKeys(String kind, Iterable<String> expected, Set<String> actual) {

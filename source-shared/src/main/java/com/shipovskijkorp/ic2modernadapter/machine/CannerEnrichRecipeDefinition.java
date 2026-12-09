@@ -1,7 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.machine;
 
 import com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeRuntime;
-import com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeStacks;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -31,16 +30,16 @@ public record CannerEnrichRecipeDefinition(
                 && amountMb >= inputAmountMb
                 && additiveStack != null
                 && additiveStack.getCount() >= additiveCount
-                && LegacyRecipeRuntime.matchesIngredient(additive, additiveStack, LegacyRecipeStacks.INSTANCE);
+                && LegacyRecipeRuntime.matchesIngredient(additive, additiveStack);
     }
 
     public boolean matchesAdditive(ItemStack stack) {
         return stack != null && stack.getCount() >= additiveCount
-                && LegacyRecipeRuntime.matchesIngredient(additive, stack, LegacyRecipeStacks.INSTANCE);
+                && LegacyRecipeRuntime.matchesIngredient(additive, stack);
     }
 
     public List<ItemStack> displayAdditiveStacks() {
-        Ingredient ingredient = LegacyRecipeRuntime.representativeIngredient(additive, LegacyRecipeStacks.INSTANCE);
+        Ingredient ingredient = LegacyRecipeRuntime.representativeIngredient(additive);
         List<ItemStack> result = new ArrayList<>();
         for (ItemStack stack : Arrays.asList(ingredient.getItems())) {
             if (stack.isEmpty()) {

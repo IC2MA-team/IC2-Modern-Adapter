@@ -1,6 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.machine;
 
-import com.shipovskijkorp.ic2modernadapter.content.block.LegacyVariantFacingBlock;
+import com.shipovskijkorp.ic2modernadapter.content.block.MachineFacingBlock;
 import com.shipovskijkorp.ic2modernadapter.energy.api.IEuEnergyStorage;
 import com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageBounds;
 import com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageItemHooks;
@@ -118,7 +118,7 @@ public abstract class AbstractElectricMachineBlockEntity extends BlockEntity
         if (stateSpec != null && stateSpec != spec) {
             throw new IllegalArgumentException(
                     "Machine block entity type " + spec.blockEntityPath()
-                            + " does not match block state variant " + stateSpec.variantKey());
+                            + " does not match block state variant " + stateSpec.contentPath());
         }
     }
 
@@ -208,11 +208,6 @@ public abstract class AbstractElectricMachineBlockEntity extends BlockEntity
 
     protected final boolean canStacksMerge(ItemStack left, ItemStack right) {
         if (left.isEmpty() || right.isEmpty() || left.getItem() != right.getItem()) {
-            return false;
-        }
-        String leftVariant = com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeStacks.INSTANCE.variantKey(left);
-        String rightVariant = com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeStacks.INSTANCE.variantKey(right);
-        if (leftVariant == null ? rightVariant != null : !leftVariant.equals(rightVariant)) {
             return false;
         }
         return left.getDamageValue() == right.getDamageValue();
@@ -307,7 +302,7 @@ public abstract class AbstractElectricMachineBlockEntity extends BlockEntity
 
     public static boolean isUpgradeStack(ItemStack stack) {
         net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
-        return id != null && "ic2".equals(id.getNamespace()) && "upgrade".equals(id.getPath());
+        return id != null && "ic2ma".equals(id.getNamespace()) && stack.getItem() instanceof com.shipovskijkorp.ic2modernadapter.reactor.ReactorUpgradeItem;
     }
 
     @Override
@@ -392,11 +387,11 @@ public abstract class AbstractElectricMachineBlockEntity extends BlockEntity
             return;
         }
         BlockState state = getBlockState();
-        if (!state.hasProperty(LegacyVariantFacingBlock.ACTIVE)
-                || state.getValue(LegacyVariantFacingBlock.ACTIVE) == active) {
+        if (!state.hasProperty(MachineFacingBlock.ACTIVE)
+                || state.getValue(MachineFacingBlock.ACTIVE) == active) {
             return;
         }
-        level.setBlock(worldPosition, state.setValue(LegacyVariantFacingBlock.ACTIVE, active), 3);
+        level.setBlock(worldPosition, state.setValue(MachineFacingBlock.ACTIVE, active), 3);
     }
 
     protected final void saveMachineState(CompoundTag tag) {

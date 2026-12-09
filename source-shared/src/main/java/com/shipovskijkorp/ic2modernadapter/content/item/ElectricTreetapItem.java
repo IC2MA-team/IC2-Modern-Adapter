@@ -2,7 +2,6 @@ package com.shipovskijkorp.ic2modernadapter.content.item;
 
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuElectricItemSpec;
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuItemManager;
-import java.util.function.Function;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -12,8 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class ElectricTreetapItem extends EuElectricItem {
     public static final long OPERATION_COST = 50L;
 
-    public ElectricTreetapItem(String path, Properties properties, Function<ItemStack, String> variantResolver) {
-        super(path, EuElectricItemSpec.ELECTRIC_TREETAP, properties, variantResolver);
+    public ElectricTreetapItem(String path, Properties properties) {
+        super(path, EuElectricItemSpec.ELECTRIC_TREETAP, properties);
     }
 
     @Override public boolean canProvideEu(ItemStack stack) { return false; }

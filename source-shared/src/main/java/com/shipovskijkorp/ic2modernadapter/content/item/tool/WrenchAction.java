@@ -1,11 +1,10 @@
 package com.shipovskijkorp.ic2modernadapter.content.item.tool;
 
-import com.shipovskijkorp.ic2modernadapter.content.block.LegacyTeBlock;
-import com.shipovskijkorp.ic2modernadapter.content.block.LegacyVariantFacingBlock;
+import com.shipovskijkorp.ic2modernadapter.content.block.MachineCarrierBlock;
+import com.shipovskijkorp.ic2modernadapter.content.block.MachineFacingBlock;
 import com.shipovskijkorp.ic2modernadapter.energy.storage.AbstractEuStorageBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageSpec;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
-import com.shipovskijkorp.ic2modernadapter.worldgen.SilverOreVariant;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
@@ -22,7 +21,7 @@ public final class WrenchAction {
     public enum Result { NOTHING, ROTATED, REMOVED }
     private WrenchAction() {}
     public static boolean target(BlockState state) {
-        return state.getBlock() instanceof LegacyTeBlock
+        return state.getBlock() instanceof MachineCarrierBlock
                 || simpleVanilla(state);
     }
     private static boolean simpleVanilla(BlockState state) {
@@ -36,27 +35,26 @@ public final class WrenchAction {
         BlockState state = level.getBlockState(pos);
         if (level.isClientSide()) return target(state) ? Result.ROTATED : Result.NOTHING;
         Direction facing = player.isShiftKeyDown() ? ctx.getClickedFace().getOpposite() : ctx.getClickedFace();
-        if (state.getBlock() instanceof LegacyTeBlock && state.hasProperty(LegacyVariantFacingBlock.FACING)) {
+        if (state.getBlock() instanceof MachineCarrierBlock && state.hasProperty(MachineFacingBlock.FACING)) {
             if (level.getBlockEntity(pos) instanceof com.shipovskijkorp.ic2modernadapter.luminator.AbstractLuminatorBlockEntity lamp) {
                 lamp.toggleRedstone();
                 return Result.ROTATED;
             }
-            Direction old = state.getValue(LegacyVariantFacingBlock.FACING);
+            Direction old = state.getValue(MachineFacingBlock.FACING);
             EuStorageSpec storage = EuStorageSpec.fromBlockState(state);
-            boolean horizontal = LegacyTeBlock.isGenerator(state) || LegacyTeBlock.isImplementedFurnace(state)
+            boolean horizontal = MachineCarrierBlock.isGenerator(state) || MachineCarrierBlock.isImplementedFurnace(state)
                     || com.shipovskijkorp.ic2modernadapter.machine.MachineSpec.fromBlockState(state) != null;
             boolean supported = (!horizontal || facing.getAxis().isHorizontal()) && (storage == null || !storage.isChargepad() || facing != Direction.UP);
-            if (old != facing && supported && level.setBlock(pos, state.setValue(LegacyVariantFacingBlock.FACING, facing), Block.UPDATE_ALL)) {
+            if (old != facing && supported && level.setBlock(pos, state.setValue(MachineFacingBlock.FACING, facing), Block.UPDATE_ALL)) {
                 return Result.ROTATED;
             }
             if (!remove) return Result.NOTHING;
-            String key = SilverOreVariant.keyAt("te", state.getValue(LegacyVariantFacingBlock.VARIANT));
-            if (key == null || !(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)
+            if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)
                     || !ToolInteractionPlatform.mayDismantle(serverPlayer, pos, state)) return Result.NOTHING;
-            ItemStack drop = IC2VariantStacks.create(key);
+            ItemStack drop = new ItemStack(state.getBlock());
             if (level.getBlockEntity(pos) instanceof AbstractEuStorageBlockEntity energy) {
-                // Same stored-EU item channel already used by LegacyTeBlock placement.
-                IC2VariantStacks.setBlockEntityEnergy(drop, energy.getEuStored() * 4L / 5L);
+                // Same stored-EU item channel already used by MachineCarrierBlock placement.
+                IC2Stacks.setBlockEntityEnergy(drop, energy.getEuStored() * 4L / 5L);
             }
             // setBlock triggers the existing onRemove inventory spill, exactly once.
             if (!level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS)) return Result.NOTHING;

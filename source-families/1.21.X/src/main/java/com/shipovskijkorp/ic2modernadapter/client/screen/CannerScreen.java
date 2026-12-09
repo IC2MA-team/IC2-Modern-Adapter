@@ -14,9 +14,9 @@ import net.minecraft.world.entity.player.Inventory;
 /** Original IC2 Fluid/Solid Canning Machine GUI. */
 public final class CannerScreen extends AbstractContainerScreen<CannerMenu> {
     private static final ResourceLocation GUI = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/guicanner.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/guicanner.png"));
     private static final ResourceLocation COMMON = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/common.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/common.png"));
     private static final int GUI_WIDTH = 176;
     private static final int GUI_HEIGHT = 184;
     private static final int ENERGY_X = 12;
@@ -98,7 +98,7 @@ public final class CannerScreen extends AbstractContainerScreen<CannerMenu> {
         if (isHovering(ENERGY_X - 4, ENERGY_Y - 1, 16, 16, mouseX, mouseY)) {
             graphics.renderTooltip(this.font,
                     Component.literal(OriginalEnergyFormat.gauge(menu.getEuStored(), menu.getEuCapacity()))
-                            .append(Component.translatable("ic2.generic.text.EU")),
+                            .append(Component.translatable("ic2ma.generic.text.EU")),
                     mouseX, mouseY);
         } else if (isHovering(INPUT_TANK_X, TANK_Y, TANK_WIDTH, TANK_HEIGHT, mouseX, mouseY)) {
             graphics.renderTooltip(this.font,
@@ -109,7 +109,7 @@ public final class CannerScreen extends AbstractContainerScreen<CannerMenu> {
         } else if (isHovering(MODE_BUTTON_X, MODE_BUTTON_Y, MODE_BUTTON_W, MODE_BUTTON_H, mouseX, mouseY)) {
             graphics.renderTooltip(this.font, Component.translatable(menu.getMode().tooltipKey()), mouseX, mouseY);
         } else if (isHovering(SWAP_BUTTON_X, SWAP_BUTTON_Y, SWAP_BUTTON_W, SWAP_BUTTON_H, mouseX, mouseY)) {
-            graphics.renderTooltip(this.font, Component.translatable("ic2.Canner.gui.switchTanks"), mouseX, mouseY);
+            graphics.renderTooltip(this.font, Component.translatable("ic2ma.Canner.gui.switchTanks"), mouseX, mouseY);
         }
     }
 

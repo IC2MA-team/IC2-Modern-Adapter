@@ -1,8 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.energy.cable;
 
 import com.shipovskijkorp.ic2modernadapter.content.item.LegacyTranslatedBlockItem;
-import java.util.function.Function;
-import net.minecraft.world.item.ItemStack;
 
 /**
  * Original standalone {@code ic2:cable} item backed by IC2MA's internal cable carrier block.
@@ -14,8 +12,7 @@ import net.minecraft.world.item.ItemStack;
 public final class CableItem extends LegacyTranslatedBlockItem {
     public CableItem(
             Properties properties,
-            CableBlock block,
-            Function<ItemStack, String> variantResolver) {
-        super("cable", block, properties, variantResolver);
+            CableBlock block) {
+        super("cable", block, properties);
     }
 }

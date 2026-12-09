@@ -5,7 +5,7 @@ import com.shipovskijkorp.ic2modernadapter.worldgen.OreContent;
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuElectricItemSpec;
 import com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageSpec;
 import com.shipovskijkorp.ic2modernadapter.registry.IC2ContentRegistries;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -28,7 +28,7 @@ public final class IC2CreativeTab {
                         .get()
                         .getDefaultInstance())
                 .displayItems((parameters, output) -> {
-                    OriginalCreativeTabLayout.entries().forEach(entry -> acceptEntry(output, entry));
+                    com.shipovskijkorp.ic2modernadapter.content.NativeContent.CREATIVE_ITEMS.forEach(entry -> acceptEntry(output, entry));
                     output.accept(IC2ContentRegistries.item("tritium_fuel_rod").get());
                     OreContent.creativeItems().forEach(output::accept);
                     for (var spec : com.shipovskijkorp.ic2modernadapter.fluid.Ic2FluidSpec.values()) output.accept(IC2ContentRegistries.fluidBucket(spec.path()).get());
@@ -38,43 +38,30 @@ public final class IC2CreativeTab {
         registered = true;
     }
 
-    private static void acceptEntry(CreativeModeTab.Output output, OriginalCreativeTabLayout.Entry entry) {
-        output.accept(createStack(entry));
+    private static void acceptEntry(CreativeModeTab.Output output, String entry) {
+        output.accept(IC2Stacks.create(entry));
         ItemStack chargedOrFilled = createChargedOrFilledStack(entry);
         if (!chargedOrFilled.isEmpty()) {
             output.accept(chargedOrFilled);
         }
     }
 
-    private static ItemStack createChargedOrFilledStack(OriginalCreativeTabLayout.Entry entry) {
-        if (entry.hasVariant()) {
-            EuStorageSpec storage = EuStorageSpec.fromVariantKey(entry.variantKey());
-            if (storage == null) {
-                return ItemStack.EMPTY;
-            }
-            ItemStack filled = IC2VariantStacks.create(entry.variantKey());
-            IC2VariantStacks.setBlockEntityEnergy(filled, storage.capacityEu());
+    private static ItemStack createChargedOrFilledStack(String path) {
+        EuStorageSpec storage = EuStorageSpec.fromBlockEntityPath(path);
+        if (storage != null) {
+            ItemStack filled = IC2Stacks.create(path);
+            IC2Stacks.setBlockEntityEnergy(filled, storage.capacityEu());
             return filled;
         }
-
-        EuElectricItemSpec electric = EuElectricItemSpec.fromItemPath(entry.itemPath());
-        if (electric == null) {
-            return ItemStack.EMPTY;
-        }
-        ItemStack charged = new ItemStack(IC2ContentRegistries.item(entry.itemPath()).get());
-        IC2VariantStacks.setEuStored(charged, electric.capacityEu());
+        EuElectricItemSpec electric = EuElectricItemSpec.fromItemPath(path);
+        if (electric == null) return ItemStack.EMPTY;
+        ItemStack charged = IC2Stacks.create(path);
+        IC2Stacks.setEuStored(charged, electric.capacityEu());
         return charged;
     }
 
-    private static ItemStack createStack(OriginalCreativeTabLayout.Entry entry) {
-        if (entry.hasVariant()) {
-            return IC2VariantStacks.create(entry.variantKey());
-        }
-        return new ItemStack(IC2ContentRegistries.item(entry.itemPath()).get());
-    }
-
     private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath("ic2", path);
+        return ResourceLocation.fromNamespaceAndPath("ic2ma", path);
     }
 
     private IC2CreativeTab() {

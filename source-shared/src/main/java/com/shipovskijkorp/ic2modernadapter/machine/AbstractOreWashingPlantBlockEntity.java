@@ -1,7 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.machine;
 
 import com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeRuntime;
-import com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeStacks;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -12,7 +11,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -89,7 +87,7 @@ public abstract class AbstractOreWashingPlantBlockEntity extends AbstractElectri
         if (input.isEmpty() || !isWaterContainer(input)) {
             return false;
         }
-        ItemStack remainder = LegacyRecipeRuntime.craftingRemainder(input, LegacyRecipeStacks.INSTANCE);
+        ItemStack remainder = LegacyRecipeRuntime.craftingRemainder(input);
         if (!remainder.isEmpty() && !canInsertStackIntoSlot(SLOT_CELL, remainder, getItem(SLOT_CELL).copy())) {
             return false;
         }
@@ -256,13 +254,13 @@ public abstract class AbstractOreWashingPlantBlockEntity extends AbstractElectri
     private static List<ItemStack> createOutputs(LegacyMachineRecipeDefinition recipe) {
         List<ItemStack> outputs = new ArrayList<>(recipe.outputs().size());
         for (LegacyMachineRecipeDefinition.Output output : recipe.outputs()) {
-            outputs.add(LegacyRecipeRuntime.createResult(output.item(), output.count(), LegacyRecipeStacks.INSTANCE));
+            outputs.add(LegacyRecipeRuntime.createResult(output.item(), output.count()));
         }
         return outputs;
     }
 
     private static boolean isWaterContainer(ItemStack stack) {
-        return LegacyRecipeRuntime.matchesIngredient("fluid:water", stack, LegacyRecipeStacks.INSTANCE);
+        return LegacyRecipeRuntime.matchesIngredient("fluid:water", stack);
     }
 
     private static int clampWater(int value) {

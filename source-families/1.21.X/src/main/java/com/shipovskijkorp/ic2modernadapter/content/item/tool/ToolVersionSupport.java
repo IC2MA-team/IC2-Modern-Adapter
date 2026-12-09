@@ -1,7 +1,5 @@
 package com.shipovskijkorp.ic2modernadapter.content.item.tool;
-import com.shipovskijkorp.ic2modernadapter.content.LegacyVariantNbt;
-import com.shipovskijkorp.ic2modernadapter.content.OriginalContentManifest;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuItemManager;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -13,9 +11,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -47,12 +43,14 @@ public final class ToolVersionSupport {
     public static boolean harvestAllowed(BlockState state, int level) { return level >= 4 || !state.is(level >= 3 ? BlockTags.INCORRECT_FOR_DIAMOND_TOOL : BlockTags.INCORRECT_FOR_IRON_TOOL); }
     public static CompoundTag saveBlockEntity(BlockEntity entity, Level level) { return entity.saveWithFullMetadata(level.registryAccess()); }
     public static void loadBlockEntity(BlockEntity entity, Level level, CompoundTag tag) { entity.loadWithComponents(tag, level.registryAccess()); }
-    public static void clearPainter(ItemStack stack) {
-        var tag = IC2VariantStacks.electricData(stack);
-        tag.putString(LegacyVariantNbt.VARIANT_KEY, "painter/blank");
-        tag.putInt(LegacyVariantNbt.LEGACY_META_KEY, 0); tag.remove("paintUsed");
-        IC2VariantStacks.setElectricData(stack, tag);
-        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(OriginalContentManifest.get().customModelData("painter/blank")));
+    public static ItemStack clearPainter(ItemStack stack) {
+        ItemStack replacement = IC2Stacks.create("painter");
+        var tag = IC2Stacks.electricData(stack);
+        tag.remove("paintUsed");
+        IC2Stacks.setElectricData(replacement, tag);
+        replacement.applyComponents(stack.getComponentsPatch());
+        IC2Stacks.setElectricData(replacement, tag);
+        return replacement;
     }
     public static void ensureIridiumEnchantments(ItemStack stack, Level level, boolean silk) {
         var registry = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);

@@ -1,7 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.content.item;
 
 import com.shipovskijkorp.ic2modernadapter.radiation.RadiationPlatform;
-import java.util.function.Function;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -12,8 +11,8 @@ import net.minecraft.world.level.Level;
 
 /** IC2 iodine tablet: spends one tablet per remaining second of radiation removed. */
 public final class IodineTabletItem extends LegacyTranslatedItem {
-    public IodineTabletItem(String itemPath, Properties properties, Function<ItemStack, String> variantResolver) {
-        super(itemPath, properties, variantResolver);
+    public IodineTabletItem(String itemPath, Properties properties) {
+        super(itemPath, properties);
     }
 
     @Override

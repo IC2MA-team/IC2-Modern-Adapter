@@ -1,6 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.content.block;
 
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,14 +36,14 @@ public final class ReinforcedGlassBlock extends Block {
 
     @Override
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        return List.of(IC2VariantStacks.create("glass/reinforced"));
+        return List.of(IC2Stacks.create("reinforced_glass"));
     }
 
     // The vanilla pick method changed BlockGetter to LevelReader in the modern family.
     public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
-        return IC2VariantStacks.create("glass/reinforced");
+        return IC2Stacks.create("reinforced_glass");
     }
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
-        return IC2VariantStacks.create("glass/reinforced");
+        return IC2Stacks.create("reinforced_glass");
     }
 }

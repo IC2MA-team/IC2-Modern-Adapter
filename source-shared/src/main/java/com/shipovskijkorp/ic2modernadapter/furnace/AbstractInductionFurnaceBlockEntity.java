@@ -1,6 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.furnace;
 
-import com.shipovskijkorp.ic2modernadapter.content.block.LegacyVariantFacingBlock;
+import com.shipovskijkorp.ic2modernadapter.content.block.MachineFacingBlock;
 import com.shipovskijkorp.ic2modernadapter.energy.api.IEuEnergyStorage;
 import com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageBounds;
 import com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageItemHooks;
@@ -91,7 +91,7 @@ public abstract class AbstractInductionFurnaceBlockEntity extends BlockEntity
         super(type, pos, state);
         FurnaceSpec stateSpec = FurnaceSpec.fromBlockState(state);
         if (stateSpec != null && stateSpec != FurnaceSpec.INDUCTION) {
-            throw new IllegalArgumentException("Induction furnace block entity does not match block state " + stateSpec.variantKey());
+            throw new IllegalArgumentException("Induction furnace block entity does not match block state " + stateSpec.contentPath());
         }
     }
 
@@ -106,8 +106,8 @@ public abstract class AbstractInductionFurnaceBlockEntity extends BlockEntity
         }
 
         boolean changed = chargeFromDischargeSlot();
-        boolean newActive = getBlockState().hasProperty(LegacyVariantFacingBlock.ACTIVE)
-                && getBlockState().getValue(LegacyVariantFacingBlock.ACTIVE);
+        boolean newActive = getBlockState().hasProperty(MachineFacingBlock.ACTIVE)
+                && getBlockState().getValue(MachineFacingBlock.ACTIVE);
         if (heat == 0) {
             newActive = false;
         }
@@ -414,11 +414,11 @@ public abstract class AbstractInductionFurnaceBlockEntity extends BlockEntity
             return false;
         }
         BlockState state = getBlockState();
-        if (!state.hasProperty(LegacyVariantFacingBlock.ACTIVE)
-                || state.getValue(LegacyVariantFacingBlock.ACTIVE) == active) {
+        if (!state.hasProperty(MachineFacingBlock.ACTIVE)
+                || state.getValue(MachineFacingBlock.ACTIVE) == active) {
             return false;
         }
-        level.setBlock(worldPosition, state.setValue(LegacyVariantFacingBlock.ACTIVE, active), 3);
+        level.setBlock(worldPosition, state.setValue(MachineFacingBlock.ACTIVE, active), 3);
         return true;
     }
 

@@ -3,7 +3,7 @@ package com.shipovskijkorp.ic2modernadapter.content.item.armor;
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuElectricItemSpec;
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuItemManager;
 import com.shipovskijkorp.ic2modernadapter.energy.item.SpecElectricItem;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,9 +15,9 @@ import net.minecraft.world.item.ItemStack;
 /** Server-authoritative night vision state, shared by the NanoSuit helmet and goggles. */
 public final class NightVisionModule {
     private NightVisionModule() {}
-    private static final String PREFIX = "message.ic2_modern_adapter.nightvision.";
-    public static final String KEY = "key.ic2_modern_adapter.nightvision_toggle";
-    public static final String CATEGORY = "key.categories.ic2_modern_adapter";
+    private static final String PREFIX = "message.ic2ma.nightvision.";
+    public static final String KEY = "key.ic2ma.nightvision_toggle";
+    public static final String CATEGORY = "key.categories.ic2ma";
 
     private static EuElectricItemSpec spec(ItemStack stack) {
         if (EuItemManager.single(stack) && stack.getItem() instanceof SpecElectricItem electric) {
@@ -36,15 +36,15 @@ public final class NightVisionModule {
 
     public static boolean active(ItemStack stack) {
         var spec = spec(stack);
-        return spec != null && IC2VariantStacks.electricData(stack).getBoolean(stateKey(spec));
+        return spec != null && IC2Stacks.electricData(stack).getBoolean(stateKey(spec));
     }
 
     public static void setActive(ItemStack stack, boolean active) {
         var spec = spec(stack);
         if (spec == null) return;
-        var data = IC2VariantStacks.electricData(stack);
+        var data = IC2Stacks.electricData(stack);
         if (active) data.putBoolean(stateKey(spec), true); else data.remove(stateKey(spec));
-        IC2VariantStacks.setElectricData(stack, data);
+        IC2Stacks.setElectricData(stack, data);
     }
 
     public static Component stateTooltip(ItemStack stack) {

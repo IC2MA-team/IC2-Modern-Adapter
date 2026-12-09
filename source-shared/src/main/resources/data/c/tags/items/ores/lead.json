@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "ic2_modern_adapter:deepslate_lead_ore"
+    "ic2ma:deepslate_lead_ore",
+    "ic2ma:lead_ore"
   ]
 }

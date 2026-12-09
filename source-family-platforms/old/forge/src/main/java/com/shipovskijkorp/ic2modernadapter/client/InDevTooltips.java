@@ -2,7 +2,6 @@ package com.shipovskijkorp.ic2modernadapter.client;
 
 import com.shipovskijkorp.ic2modernadapter.content.LegacyItemTooltips;
 import com.shipovskijkorp.ic2modernadapter.development.InDevContent;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import com.shipovskijkorp.ic2modernadapter.client.screen.ToolBoxScreen;
@@ -18,15 +17,14 @@ public final class InDevTooltips {
 
     public static void onItemTooltip(ItemTooltipEvent event) {
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(event.getItemStack().getItem());
-        String variantKey = IC2VariantStacks.variantKey(event.getItemStack());
         if (id != null) {
             LegacyItemTooltips.append(
-                    event.getItemStack(), id.getNamespace(), id.getPath(), variantKey,
+                    event.getItemStack(), id.getNamespace(), id.getPath(),
                     event.getToolTip(), Screen.hasShiftDown(), Minecraft.getInstance().screen instanceof ToolBoxScreen,
                         Minecraft.getInstance().options.keyAttack.getTranslatedKeyMessage(),
                         Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage());
         }
-        if (id != null && InDevContent.isItem(id.getNamespace(), id.getPath(), variantKey)) {
+        if (id != null && InDevContent.isItem(id.getNamespace(), id.getPath())) {
             event.getToolTip().add(Math.min(1, event.getToolTip().size()), IN_DEV);
         }
     }

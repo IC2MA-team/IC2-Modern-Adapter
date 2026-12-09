@@ -102,7 +102,7 @@ public final class ReactorCycle {
                 if (thermal) {
                     int damage = c.damage + s.a() + heat / 3000;
                     grid[target] = damage >= s.capacity()
-                            ? new Cell(s.a() == 0 ? "tritium_fuel_rod" : "nuclear/re_enriched_uranium", 0, 1)
+                            ? new Cell(s.a() == 0 ? "tritium_fuel_rod" : "re_enriched_uranium_fuel_rod", 0, 1)
                             : c.withDamage(damage);
                 }
                 return true;
@@ -126,7 +126,7 @@ public final class ReactorCycle {
             case EXCHANGER -> exchange(i, c, s);
             case PLATING -> { maxHeat += s.a(); effect *= s.modifier(); }
             case BREEDER -> {
-                if (c.damage >= s.capacity()) grid[i] = new Cell(s.a() == 0 ? "tritium_fuel_rod" : "nuclear/re_enriched_uranium", 0, 1);
+                if (c.damage >= s.capacity()) grid[i] = new Cell(s.a() == 0 ? "tritium_fuel_rod" : "re_enriched_uranium_fuel_rod", 0, 1);
             }
             case HEATPACK -> {
                 int targetHeat = s.a() * c.count;

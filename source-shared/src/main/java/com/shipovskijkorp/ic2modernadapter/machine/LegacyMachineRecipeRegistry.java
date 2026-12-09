@@ -1,7 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.machine;
 
 import com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeRuntime;
-import com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeStacks;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +35,7 @@ public final class LegacyMachineRecipeRegistry {
                 continue;
             }
             if (input.getCount() >= recipe.inputCount()
-                    && LegacyRecipeRuntime.matchesIngredient(recipe.input(), input, LegacyRecipeStacks.INSTANCE)) {
+                    && LegacyRecipeRuntime.matchesIngredient(recipe.input(), input)) {
                 return recipe;
             }
         }

@@ -13,13 +13,13 @@ import net.minecraft.world.item.Items;
 /** IC2 Experimental electric-storage GUI backed entirely by runtime assets from the original JAR. */
 public final class EuStorageScreen extends AbstractContainerScreen<EuStorageMenu> {
     private static final ResourceLocation BACKGROUND =
-            ResourceLocation.fromNamespaceAndPath("ic2", "textures/gui/guielectricblock.png");
+            ResourceLocation.fromNamespaceAndPath("ic2ma", "textures/gui/guielectricblock.png");
     private static final ResourceLocation COMMON =
-            ResourceLocation.fromNamespaceAndPath("ic2", "textures/gui/common.png");
+            ResourceLocation.fromNamespaceAndPath("ic2ma", "textures/gui/common.png");
     private static final ResourceLocation BUTTON =
-            ResourceLocation.fromNamespaceAndPath("ic2_modern_adapter", "textures/gui/button.png");
+            ResourceLocation.fromNamespaceAndPath("ic2ma", "textures/gui/button.png");
     private static final ResourceLocation BUTTON_HOVER =
-            ResourceLocation.fromNamespaceAndPath("ic2_modern_adapter", "textures/gui/button_enabled.png");
+            ResourceLocation.fromNamespaceAndPath("ic2ma", "textures/gui/button_enabled.png");
     private static final int GUI_WIDTH = 176;
     private static final int GUI_HEIGHT = 196;
     private static final int ENERGY_X = 79;
@@ -53,14 +53,14 @@ public final class EuStorageScreen extends AbstractContainerScreen<EuStorageMenu
             graphics.renderTooltip(
                     font,
                     Component.literal(OriginalEnergyFormat.gauge(menu.getEuStored(), menu.getEuCapacity()))
-                            .append(Component.translatable("ic2.generic.text.EU")),
+                            .append(Component.translatable("ic2ma.generic.text.EU")),
                     mouseX,
                     mouseY);
         }
         if (isHovering(REDSTONE_X, REDSTONE_Y, REDSTONE_SIZE, REDSTONE_SIZE, mouseX, mouseY)) {
             graphics.renderTooltip(
                     font,
-                    Component.translatable((menu.isChargepad() ? "ic2.blockChargepad.gui.mod.redstone" : "ic2.EUStorage.gui.mod.redstone") + menu.getRedstoneMode()),
+                    Component.translatable((menu.isChargepad() ? "ic2ma.blockChargepad.gui.mod.redstone" : "ic2ma.EUStorage.gui.mod.redstone") + menu.getRedstoneMode()),
                     mouseX,
                     mouseY);
         }
@@ -76,13 +76,13 @@ public final class EuStorageScreen extends AbstractContainerScreen<EuStorageMenu
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, titleLabelX, titleLabelY, 0x404040, false);
-        graphics.drawString(font, Component.translatable("ic2.EUStorage.gui.info.level"), 79, 25, 0x404040, false);
+        graphics.drawString(font, Component.translatable("ic2ma.EUStorage.gui.info.level"), 79, 25, 0x404040, false);
         graphics.drawString(font, Component.literal(" " + Math.min(menu.getEuStored(), menu.getEuCapacity())), 110, 35, 0x404040, false);
         graphics.drawString(font, Component.literal("/" + menu.getEuCapacity()), 110, 45, 0x404040, false);
         if (!menu.isChargepad()) {
             graphics.drawString(
                     font,
-                    Component.translatable("ic2.EUStorage.gui.info.output", menu.getOutputEuPerTick()),
+                    Component.translatable("ic2ma.EUStorage.gui.info.output", menu.getOutputEuPerTick()),
                     85,
                     60,
                     0x404040,

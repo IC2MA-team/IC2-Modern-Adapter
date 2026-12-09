@@ -1,6 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.content.item.armor;
 
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.sounds.SoundEvent;
@@ -20,7 +20,7 @@ public final class LegacyArmorMaterials {
             9,
             SoundEvents.ARMOR_EQUIP_IRON,
             0.0F,
-            () -> Ingredient.of(IC2VariantStacks.create("ingot/bronze")));
+            () -> Ingredient.of(IC2Stacks.create("bronze_ingot")));
 
     public static final ArmorMaterial ALLOY = material(
             "alloy",
@@ -31,7 +31,7 @@ public final class LegacyArmorMaterials {
             12,
             SoundEvents.ARMOR_EQUIP_IRON,
             2.0F,
-            () -> Ingredient.of(IC2VariantStacks.create("crafting/alloy")));
+            () -> Ingredient.of(IC2Stacks.create("mixed_metal_ingot")));
 
     public static final ArmorMaterial HAZMAT = utility("hazmat", 64, SoundEvents.ARMOR_EQUIP_LEATHER);
     public static final ArmorMaterial RUBBER_BOOTS = utility("rubber", 64, SoundEvents.ARMOR_EQUIP_LEATHER);
@@ -98,7 +98,7 @@ public final class LegacyArmorMaterials {
 
             @Override
             public String getName() {
-                return "ic2:" + name;
+                return "ic2ma:" + name;
             }
 
             @Override

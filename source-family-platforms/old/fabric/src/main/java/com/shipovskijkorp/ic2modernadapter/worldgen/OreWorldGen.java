@@ -13,7 +13,7 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 /** IL-style ore frequency/height distribution with Fabric biome injection. */
 public final class OreWorldGen {
-    private static final String MOD_ID = "ic2_modern_adapter";
+    private static final String MOD_ID = "ic2ma";
 
     public static void register() {
         Registry.register(BuiltInRegistries.FEATURE, new ResourceLocation(MOD_ID, "rubber_tree_cluster"), new RubberTreeFeature());

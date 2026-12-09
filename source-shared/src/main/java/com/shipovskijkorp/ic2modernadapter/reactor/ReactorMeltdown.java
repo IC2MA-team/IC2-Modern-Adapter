@@ -1,8 +1,5 @@
 package com.shipovskijkorp.ic2modernadapter.reactor;
 
-import com.shipovskijkorp.ic2modernadapter.registry.IC2ContentRegistries;
-import com.shipovskijkorp.ic2modernadapter.content.block.LegacyVariantBlock;
-import com.shipovskijkorp.ic2modernadapter.worldgen.SilverOreVariant;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -26,19 +23,14 @@ import java.util.Set;
 /** Applies the shared ray result through the game's explosion callbacks, not a second TNT blast. */
 public final class ReactorMeltdown {
     private ReactorMeltdown() {}
-    public static String resourceKey(BlockState state) {
-        if (state.hasProperty(LegacyVariantBlock.VARIANT)
-                && state.is(IC2ContentRegistries.block("resource").get()))
-            return SilverOreVariant.keyAt("resource",state.getValue(LegacyVariantBlock.VARIANT));
-        return null;
-    }
+
     private static float resistance(ServerLevel level,BlockPos pos,BlockState state,Explosion event) {
-        String key=resourceKey(state);
-        if ("resource/reinforced_stone".equals(key)) return 180;
-        if ("resource/reactor_vessel".equals(key)) return 90;
-        int variant=ReactorStructure.variant(state);
-        if (variant==ReactorStructure.HATCH||variant==ReactorStructure.FLUID_PORT||variant==ReactorStructure.REDSTONE_PORT) return 90;
-        if (variant==ReactorStructure.CORE||variant==ReactorStructure.CHAMBER) return 10;
+        String key=com.shipovskijkorp.ic2modernadapter.content.ContentIdentity.blockPath(state);
+        if ("reinforced_stone".equals(key)) return 180;
+        if ("reactor_vessel".equals(key)) return 90;
+        ReactorStructure.Kind variant=ReactorStructure.kind(state);
+        if (variant==ReactorStructure.Kind.HATCH||variant==ReactorStructure.Kind.FLUID_PORT||variant==ReactorStructure.Kind.REDSTONE_PORT) return 90;
+        if (variant==ReactorStructure.Kind.CORE||variant==ReactorStructure.Kind.CHAMBER) return 10;
         return ReactorBlastPlatform.resistance(level,pos,state,event);
     }
     public static void detonate(ServerLevel level, ReactorBlockEntityBase reactor, List<BlockPos> chambers, float power) {

@@ -11,7 +11,7 @@ public final class ChestLootPlatform {
         LootTableEvents.MODIFY.register((resourceManager, lootManager, id, builder, source) -> {
             if (source.isBuiltin() && OriginalChestLoot.applies(id)) {
                 builder.withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1)).add(LootTableReference.lootTableReference(
-                        new ResourceLocation("ic2_modern_adapter", id.getPath()))));
+                        new ResourceLocation("ic2ma", id.getPath()))));
             }
         });
     }

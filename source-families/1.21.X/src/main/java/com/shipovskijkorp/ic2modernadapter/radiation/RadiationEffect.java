@@ -27,6 +27,6 @@ public final class RadiationEffect extends MobEffect {
 
     @Override
     public String getDescriptionId() {
-        return "ic2.potion.radiation";
+        return "ic2ma.potion.radiation";
     }
 }

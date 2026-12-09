@@ -3,7 +3,7 @@ package com.shipovskijkorp.ic2modernadapter.content.item.armor;
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuElectricItemSpec;
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuItemManager;
 import com.shipovskijkorp.ic2modernadapter.mixin.QuantumFlightConnectionAccessor;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import java.util.WeakHashMap;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,12 +29,12 @@ public final class QuantumMotion {
 
     public static boolean hover(ItemStack chest) {
         return SuitArmor.quantum(chest, EuElectricItemSpec.QUANTUM_CHESTPLATE)
-                && IC2VariantStacks.electricData(chest).getBoolean("hoverMode");
+                && IC2Stacks.electricData(chest).getBoolean("hoverMode");
     }
 
     public static int hudMode(ItemStack helmet) {
         return SuitArmor.quantum(helmet, EuElectricItemSpec.QUANTUM_HELMET)
-                ? Math.floorMod(IC2VariantStacks.electricData(helmet).getInt("HudMode"), 4) : 0;
+                ? Math.floorMod(IC2Stacks.electricData(helmet).getInt("HudMode"), 4) : 0;
     }
 
     /** Payload contains only key flags, never a stack, player id, velocity or charge. */
@@ -54,10 +54,10 @@ public final class QuantumMotion {
             ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
             if (SuitArmor.quantum(head, EuElectricItemSpec.QUANTUM_HELMET)) {
                 int next = (hudMode(head) + 1) % 4;
-                var tag = IC2VariantStacks.electricData(head);
-                tag.putInt("HudMode", next); IC2VariantStacks.setElectricData(head, tag);
+                var tag = IC2Stacks.electricData(head);
+                tag.putInt("HudMode", next); IC2Stacks.setElectricData(head, tag);
                 player.getInventory().setChanged();
-                player.displayClientMessage(Component.translatable("ic2.hud." + switch (next) {
+                player.displayClientMessage(Component.translatable("ic2ma.hud." + switch (next) {
                     case 1 -> "basic"; case 2 -> "extended"; case 3 -> "advanced"; default -> "disabled";
                 }), true);
             }
@@ -65,10 +65,10 @@ public final class QuantumMotion {
     }
 
     private static void setHover(ServerPlayer player, ItemStack chest, boolean active) {
-        var tag = IC2VariantStacks.electricData(chest);
-        tag.putBoolean("hoverMode", active); IC2VariantStacks.setElectricData(chest, tag);
+        var tag = IC2Stacks.electricData(chest);
+        tag.putBoolean("hoverMode", active); IC2Stacks.setElectricData(chest, tag);
         player.getInventory().setChanged();
-        player.displayClientMessage(Component.translatable("message.ic2_modern_adapter.quantum.hover_" + (active ? "on" : "off")), true);
+        player.displayClientMessage(Component.translatable("message.ic2ma.quantum.hover_" + (active ? "on" : "off")), true);
     }
 
     public static void serverTick(ServerPlayer player) {
@@ -100,7 +100,7 @@ public final class QuantumMotion {
         if (SuitArmor.quantum(legs, EuElectricItemSpec.QUANTUM_LEGGINGS)) {
             if (EuItemManager.canUse(legs, 1000) && (p.onGround() || p.isInWater()) && forward && p.isSprinting()) {
                 if (server) {
-                    var tag = IC2VariantStacks.electricData(legs);
+                    var tag = IC2Stacks.electricData(legs);
                     int ticks = Math.floorMod(tag.getInt("speedTicker"), 10) + 1;
                     if (ticks >= 10) {
                         if (!EuItemManager.use(legs, 1000, null)) return;
@@ -108,8 +108,8 @@ public final class QuantumMotion {
                         p.getInventory().setChanged();
                     }
                     // Read fresh data after the EU debit; never restore a stale charge tag.
-                    tag = IC2VariantStacks.electricData(legs);
-                    tag.putInt("speedTicker", ticks); IC2VariantStacks.setElectricData(legs, tag);
+                    tag = IC2Stacks.electricData(legs);
+                    tag.putInt("speedTicker", ticks); IC2Stacks.setElectricData(legs, tag);
                 }
                 if (p.isInWater() && jump) p.setDeltaMovement(p.getDeltaMovement().add(0, .1, 0));
                 p.moveRelative(p.isInWater() ? .1F : .22F, new Vec3(0, 0, 1));

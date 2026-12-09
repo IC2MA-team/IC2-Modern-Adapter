@@ -6,7 +6,7 @@ import net.minecraft.world.item.ItemStack;
 /** The client sends a mode-key intent, never an item, mode, charge or arbitrary target. */
 public final class ToolModeModule {
     public static final String KEY = "key.ic2ma.tool_mode";
-    public static final String CATEGORY = "key.categories.ic2_modern_adapter";
+    public static final String CATEGORY = "key.categories.ic2ma";
     private ToolModeModule() {}
     public static void toggle(ServerPlayer player) {
         if (player.isSpectator()) return;

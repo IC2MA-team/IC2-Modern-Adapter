@@ -1,6 +1,5 @@
 package com.shipovskijkorp.ic2modernadapter.content.item;
 
-import java.util.function.Function;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -8,9 +7,8 @@ import net.minecraft.world.item.ItemStack;
 public class LegacyCraftingToolItem extends LegacyTranslatedItem {
     public LegacyCraftingToolItem(
             String itemPath,
-            Properties properties,
-            Function<ItemStack, String> variantResolver) {
-        super(itemPath, properties, variantResolver);
+            Properties properties) {
+        super(itemPath, properties);
     }
 
     /** Applies tool-use damage without loader hooks; creative players keep an undamaged tool. */

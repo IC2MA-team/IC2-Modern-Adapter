@@ -1,6 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.content.block;
 
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import com.shipovskijkorp.ic2modernadapter.worldgen.RubberTreeRules;
 import java.util.ArrayList;
 import java.util.List;
@@ -61,7 +61,7 @@ public final class RubberWoodBlock extends RotatedPillarBlock {
             return base;
         }
         List<ItemStack> drops = new ArrayList<>(base);
-        drops.add(IC2VariantStacks.create("misc_resource/resin"));
+        drops.add(IC2Stacks.create("resin"));
         return drops;
     }
 

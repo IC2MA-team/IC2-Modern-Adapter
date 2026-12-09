@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 import com.shipovskijkorp.ic2modernadapter.energy.util.EuUtil;
 import org.junit.jupiter.api.Test;
+import com.shipovskijkorp.ic2modernadapter.content.ContentIds;
+import com.shipovskijkorp.ic2modernadapter.content.OriginalContentManifest;
 
 class EuStorageSpecTest {
     @Test
@@ -40,9 +42,9 @@ class EuStorageSpecTest {
             long output,
             long capacity) {
         assertEquals(path, spec.blockEntityPath());
-        assertEquals(variantKey, spec.variantKey());
-        assertEquals(variantIndex, spec.variantIndex());
-        assertEquals(legacyMeta, spec.legacyMeta());
+        assertEquals(variantKey, ContentIds.get(spec.contentPath()).originalKey());
+        assertEquals(variantIndex, ContentIds.get(spec.contentPath()).originalIndex());
+        assertEquals(legacyMeta, OriginalContentManifest.get().stackVariant(variantKey).legacyMeta());
         assertEquals(tier, spec.tier());
         assertEquals(output, spec.outputEuPerTick());
         assertEquals(capacity, spec.capacityEu());

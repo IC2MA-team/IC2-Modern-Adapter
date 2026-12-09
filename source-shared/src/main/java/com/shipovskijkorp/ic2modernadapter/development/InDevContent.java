@@ -2,7 +2,7 @@ package com.shipovskijkorp.ic2modernadapter.development;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.shipovskijkorp.ic2modernadapter.content.OriginalContentManifest;
+import com.shipovskijkorp.ic2modernadapter.content.NativeContent;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -37,8 +37,7 @@ public final class InDevContent {
      * A completed subtype may leave development while unfinished siblings keep the root marker.
      */
     public static boolean isItem(String namespace, String path, String variantKey) {
-        return isItem(namespace, path)
-                && (variantKey == null || !COMPLETED_VARIANTS.contains(variantKey));
+        return isItem(namespace, path);
     }
 
     public static boolean isItem(String registryId) {
@@ -92,39 +91,12 @@ public final class InDevContent {
             }
         }
 
-        OriginalContentManifest content = OriginalContentManifest.get();
         Set<String> registered = new LinkedHashSet<>();
-        for (String path : content.registries().runtimeItems()) {
-            registered.add(content.namespace() + ":" + path);
-        }
+        NativeContent.items().forEach(entry -> registered.add("ic2ma:" + entry.id()));
         Set<String> unknown = new LinkedHashSet<>(unique);
         unknown.removeAll(registered);
-        if (!unknown.isEmpty()) {
-            throw new IllegalStateException("In-dev list references unregistered IC2 items: " + unknown);
-        }
+        if (!unknown.isEmpty()) throw new IllegalStateException("Unknown development IDs: " + unknown);
 
-        Set<String> variantKeys = new LinkedHashSet<>();
-        for (OriginalContentManifest.StackVariant variant : content.stackVariants()) {
-            variantKeys.add(variant.key());
-        }
-        Set<String> completed = new LinkedHashSet<>();
-        for (String variantKey : manifest.completedVariants) {
-            if (variantKey == null || variantKey.isBlank()) {
-                throw new IllegalStateException("Blank completed variant in " + RESOURCE);
-            }
-            if (!completed.add(variantKey)) {
-                throw new IllegalStateException("Duplicate completed variant: " + variantKey);
-            }
-            if (!variantKeys.contains(variantKey)) {
-                throw new IllegalStateException("Completed variant is not registered by IC2MA: " + variantKey);
-            }
-            OriginalContentManifest.StackVariant variant = content.stackVariant(variantKey);
-            String rootId = content.namespace() + ":" + variant.item();
-            if (!unique.contains(rootId)) {
-                throw new IllegalStateException(
-                        "Completed variant " + variantKey + " belongs to non-development root item " + rootId);
-            }
-        }
     }
 
     private static final class InDevManifest {

@@ -74,7 +74,9 @@ public enum Ic2FluidKind {
             return EMPTY;
         }
         String normalized = key;
-        if (normalized.startsWith("ic2:")) {
+        if (normalized.startsWith("ic2ma:")) {
+            normalized = normalized.substring(6);
+        } else if (normalized.startsWith("ic2:")) {
             normalized = normalized.substring(4);
         } else if (normalized.startsWith("minecraft:")) {
             normalized = normalized.substring(10);

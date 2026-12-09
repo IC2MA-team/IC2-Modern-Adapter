@@ -5,8 +5,7 @@ import com.shipovskijkorp.ic2modernadapter.machine.LegacyMachineRecipeRegistry;
 import com.shipovskijkorp.ic2modernadapter.machine.MachineSpec;
 import com.shipovskijkorp.ic2modernadapter.machine.MetalFormerMode;
 import com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeRuntime;
-import com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeStacks;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -28,28 +27,28 @@ import net.minecraft.world.item.crafting.Ingredient;
 /** JEI categories for original IC2 machine recipes compiled from the original .ini files. */
 public final class MachineJeiCategory implements IRecipeCategory<LegacyMachineRecipeDefinition> {
     public static final RecipeType<LegacyMachineRecipeDefinition> MACERATOR = RecipeType.create(
-            "ic2_modern_adapter", "macerator", LegacyMachineRecipeDefinition.class);
+            "ic2ma", "macerator", LegacyMachineRecipeDefinition.class);
     public static final RecipeType<LegacyMachineRecipeDefinition> COMPRESSOR = RecipeType.create(
-            "ic2_modern_adapter", "compressor", LegacyMachineRecipeDefinition.class);
+            "ic2ma", "compressor", LegacyMachineRecipeDefinition.class);
     public static final RecipeType<LegacyMachineRecipeDefinition> EXTRACTOR = RecipeType.create(
-            "ic2_modern_adapter", "extractor", LegacyMachineRecipeDefinition.class);
+            "ic2ma", "extractor", LegacyMachineRecipeDefinition.class);
     public static final RecipeType<LegacyMachineRecipeDefinition> METAL_FORMER_EXTRUDING = RecipeType.create(
-            "ic2_modern_adapter", "metal_former_extruding", LegacyMachineRecipeDefinition.class);
+            "ic2ma", "metal_former_extruding", LegacyMachineRecipeDefinition.class);
     public static final RecipeType<LegacyMachineRecipeDefinition> METAL_FORMER_ROLLING = RecipeType.create(
-            "ic2_modern_adapter", "metal_former_rolling", LegacyMachineRecipeDefinition.class);
+            "ic2ma", "metal_former_rolling", LegacyMachineRecipeDefinition.class);
     public static final RecipeType<LegacyMachineRecipeDefinition> METAL_FORMER_CUTTING = RecipeType.create(
-            "ic2_modern_adapter", "metal_former_cutting", LegacyMachineRecipeDefinition.class);
+            "ic2ma", "metal_former_cutting", LegacyMachineRecipeDefinition.class);
     public static final RecipeType<LegacyMachineRecipeDefinition> ORE_WASHING_PLANT = RecipeType.create(
-            "ic2_modern_adapter", "ore_washing_plant", LegacyMachineRecipeDefinition.class);
+            "ic2ma", "ore_washing_plant", LegacyMachineRecipeDefinition.class);
     public static final RecipeType<LegacyMachineRecipeDefinition> THERMAL_CENTRIFUGE = RecipeType.create(
-            "ic2_modern_adapter", "thermal_centrifuge", LegacyMachineRecipeDefinition.class);
+            "ic2ma", "thermal_centrifuge", LegacyMachineRecipeDefinition.class);
 
     private static final ResourceLocation COMMON = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/common.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/common.png"));
     private static final ResourceLocation ORE_WASHING_GUI = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/guiorewashingplant.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/guiorewashingplant.png"));
     private static final ResourceLocation THERMAL_CENTRIFUGE_GUI = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/guitermalcentrifuge.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/guitermalcentrifuge.png"));
 
     private static final int WIDTH = 160;
     private static final int HEIGHT = 60;
@@ -79,7 +78,7 @@ public final class MachineJeiCategory implements IRecipeCategory<LegacyMachineRe
         this.metalFormerMode = null;
         this.type = typeFor(spec);
         this.background = guiHelper.createBlankDrawable(WIDTH, HEIGHT);
-        this.icon = guiHelper.createDrawableItemStack(IC2VariantStacks.create(spec.variantKey()));
+        this.icon = guiHelper.createDrawableItemStack(IC2Stacks.create(spec.contentPath()));
     }
 
     public MachineJeiCategory(MetalFormerMode mode, IGuiHelper guiHelper) {
@@ -218,7 +217,7 @@ public final class MachineJeiCategory implements IRecipeCategory<LegacyMachineRe
     }
 
     private static List<ItemStack> displayInputs(LegacyMachineRecipeDefinition recipe) {
-        Ingredient ingredient = LegacyRecipeRuntime.representativeIngredient(recipe.input(), LegacyRecipeStacks.INSTANCE);
+        Ingredient ingredient = LegacyRecipeRuntime.representativeIngredient(recipe.input());
         List<ItemStack> result = new ArrayList<>();
         for (ItemStack stack : Arrays.asList(ingredient.getItems())) {
             if (stack.isEmpty()) {
@@ -234,7 +233,7 @@ public final class MachineJeiCategory implements IRecipeCategory<LegacyMachineRe
     private static List<ItemStack> displayOutputs(LegacyMachineRecipeDefinition recipe) {
         List<ItemStack> result = new ArrayList<>();
         for (LegacyMachineRecipeDefinition.Output output : recipe.outputs()) {
-            ItemStack stack = LegacyRecipeRuntime.createResult(output.item(), output.count(), LegacyRecipeStacks.INSTANCE);
+            ItemStack stack = LegacyRecipeRuntime.createResult(output.item(), output.count());
             if (!stack.isEmpty()) {
                 result.add(stack);
             }

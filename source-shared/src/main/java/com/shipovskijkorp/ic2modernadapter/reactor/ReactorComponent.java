@@ -49,5 +49,5 @@ public record ReactorComponent(Kind kind, int capacity, int a, int b, boolean mo
     /** Legacy fuel metadata is binary: fresh or used, not elapsed reactor cycles. */
     public int recipeMetadata(int wear) { return kind == Kind.FUEL ? (wear > 0 ? 1 : 0) : wear; }
     public int stackLimit() { return 64; }
-    public String depletedKey() { return "nuclear/depleted_" + (a == 2 ? "dual_" : a == 4 ? "quad_" : "") + (mox ? "mox" : "uranium"); }
+    public String depletedKey() { return "depleted_" + (a == 2 ? "dual_" : a == 4 ? "quad_" : "") + (mox ? "mox" : "uranium") + "_fuel_rod"; }
 }

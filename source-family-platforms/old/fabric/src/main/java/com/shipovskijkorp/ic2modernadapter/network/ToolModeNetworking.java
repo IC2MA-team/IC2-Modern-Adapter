@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.resources.ResourceLocation;
 
 public final class ToolModeNetworking {
-    public static final ResourceLocation ID = new ResourceLocation("ic2_modern_adapter", "toggle_tool_mode");
+    public static final ResourceLocation ID = new ResourceLocation("ic2ma", "toggle_tool_mode");
     private ToolModeNetworking() {}
     public static void register() {
         ServerPlayNetworking.registerGlobalReceiver(ID, (server, player, handler, buf, responseSender) -> {

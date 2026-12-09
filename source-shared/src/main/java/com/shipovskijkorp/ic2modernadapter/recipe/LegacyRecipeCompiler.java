@@ -76,7 +76,7 @@ public final class LegacyRecipeCompiler {
                 }
             };
             JsonObject json = new JsonObject();
-            json.addProperty("type", "ic2_modern_adapter:" + kind);
+            json.addProperty("type", "ic2ma:" + kind);
             json.addProperty("payload", recipe.payload());
             byte[] bytes = GSON.toJson(json).getBytes(StandardCharsets.UTF_8);
             String file = String.format("ic2ma_original/%03d_%s.json", index, kind);

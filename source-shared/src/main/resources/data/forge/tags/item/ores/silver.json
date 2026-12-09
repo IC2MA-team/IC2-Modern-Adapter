@@ -1,7 +1,6 @@
 {
   "replace": false,
   "values": [
-    "ic2_modern_adapter:silver_ore",
-    "ic2_modern_adapter:deepslate_silver_ore"
+    "ic2ma:silver_ore"
   ]
 }

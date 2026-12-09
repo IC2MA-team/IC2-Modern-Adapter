@@ -1,7 +1,5 @@
 package com.shipovskijkorp.ic2modernadapter.content.item.tool;
-import com.shipovskijkorp.ic2modernadapter.content.LegacyVariantNbt;
-import com.shipovskijkorp.ic2modernadapter.content.OriginalContentManifest;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuItemManager;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -28,12 +26,12 @@ public final class ToolVersionSupport {
     public static boolean harvestAllowed(BlockState state, int level) { return level >= 3 || !state.is(BlockTags.NEEDS_DIAMOND_TOOL); }
     public static CompoundTag saveBlockEntity(BlockEntity entity, Level level) { return entity.saveWithFullMetadata(); }
     public static void loadBlockEntity(BlockEntity entity, Level level, CompoundTag tag) { entity.load(tag); }
-    public static void clearPainter(ItemStack stack) {
-        var tag = IC2VariantStacks.electricData(stack);
-        tag.putString(LegacyVariantNbt.VARIANT_KEY, "painter/blank");
-        tag.putInt(LegacyVariantNbt.LEGACY_META_KEY, 0); tag.remove("paintUsed");
-        tag.putInt("CustomModelData", OriginalContentManifest.get().customModelData("painter/blank"));
-        IC2VariantStacks.setElectricData(stack, tag);
+    public static ItemStack clearPainter(ItemStack stack) {
+        ItemStack replacement = IC2Stacks.create("painter");
+        var tag = IC2Stacks.electricData(stack);
+        tag.remove("paintUsed");
+        IC2Stacks.setElectricData(replacement, tag);
+        return replacement;
     }
     public static void ensureIridiumEnchantments(ItemStack stack, Level level, boolean silk) {
         if (EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, stack) == 3

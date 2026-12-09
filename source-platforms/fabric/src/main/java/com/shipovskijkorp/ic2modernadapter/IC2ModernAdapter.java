@@ -17,7 +17,7 @@ import net.fabricmc.api.ModInitializer;
 
 /** Fabric common entrypoint. */
 public final class IC2ModernAdapter implements ModInitializer {
-    public static final String MOD_ID = "ic2_modern_adapter";
+    public static final String MOD_ID = "ic2ma";
 
     @Override
     public void onInitialize() {

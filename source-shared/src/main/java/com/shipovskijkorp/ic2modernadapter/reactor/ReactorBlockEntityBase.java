@@ -1,13 +1,13 @@
 package com.shipovskijkorp.ic2modernadapter.reactor;
 
-import com.shipovskijkorp.ic2modernadapter.content.block.LegacyVariantFacingBlock;
+import com.shipovskijkorp.ic2modernadapter.content.block.MachineFacingBlock;
 import com.shipovskijkorp.ic2modernadapter.energy.api.IEuEnergyStorage;
 import com.shipovskijkorp.ic2modernadapter.energy.net.EuNetwork;
 import com.shipovskijkorp.ic2modernadapter.energy.util.EuUtil;
 import com.shipovskijkorp.ic2modernadapter.machine.CannerFluidContainers;
 import com.shipovskijkorp.ic2modernadapter.machine.Ic2FluidKind;
 import com.shipovskijkorp.ic2modernadapter.menu.ReactorMenu;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.Direction;
@@ -86,7 +86,7 @@ public abstract class ReactorBlockEntityBase extends BlockEntity implements Worl
                 for (int x=-2;x<=2;x++) for (int y=-2;y<=2;y++) for (int z=-2;z<=2;z++) {
                     if (Math.max(Math.max(Math.abs(x),Math.abs(y)),Math.abs(z)) != 2) continue;
                     BlockPos p = worldPosition.offset(x,y,z);
-                    if (ReactorStructure.variant(level.getBlockState(p)) == ReactorStructure.REDSTONE_PORT) running |= level.hasNeighborSignal(p);
+                    if (ReactorStructure.kind(level.getBlockState(p)) == ReactorStructure.Kind.REDSTONE_PORT) running |= level.hasNeighborSignal(p);
                 }
             }
             running &= !meltdownBlocked;
@@ -110,7 +110,7 @@ public abstract class ReactorBlockEntityBase extends BlockEntity implements Worl
             ReactorThermalEffects.apply(server, worldPosition, heat, maxHeat, result.effectModifier());
             BlockState state = getBlockState();
             boolean active = heat >= 1000 || result.generating();
-            if (state.getValue(LegacyVariantFacingBlock.ACTIVE) != active) level.setBlock(worldPosition, state.setValue(LegacyVariantFacingBlock.ACTIVE, active), 3);
+            if (state.getValue(MachineFacingBlock.ACTIVE) != active) level.setBlock(worldPosition, state.setValue(MachineFacingBlock.ACTIVE, active), 3);
             setChanged();
         }
         ReactorThermalEffects.particles(server, worldPosition, chambers, heat);
@@ -176,7 +176,7 @@ public abstract class ReactorBlockEntityBase extends BlockEntity implements Worl
     public boolean fluidMode() { return fluidMode; }
     public static boolean canFillHotContainer(ItemStack stack) {
         return "minecraft:bucket".equals(CannerFluidContainers.itemId(stack))
-                || "fluid_cell/empty".equals(IC2VariantStacks.variantKey(stack));
+                || "empty_fluid_cell".equals(IC2Stacks.path(stack));
     }
     public static int slotLimit(int slot) { return slot < ReactorCycle.SLOTS ? 1 : 64; }
     private boolean canOutputContainer(int slot, ItemStack result) {
@@ -184,8 +184,8 @@ public abstract class ReactorBlockEntityBase extends BlockEntity implements Worl
         ItemStack existing = items.get(slot);
         if (existing.isEmpty()) return result.getCount() <= Math.min(slotLimit(slot), result.getMaxStackSize());
         return existing.getItem() == result.getItem()
-                && java.util.Objects.equals(IC2VariantStacks.variantKey(existing), IC2VariantStacks.variantKey(result))
-                && IC2VariantStacks.electricData(existing).equals(IC2VariantStacks.electricData(result))
+                && java.util.Objects.equals(IC2Stacks.path(existing), IC2Stacks.path(result))
+                && IC2Stacks.electricData(existing).equals(IC2Stacks.electricData(result))
                 && existing.getDamageValue() == result.getDamageValue()
                 && existing.getCount() + result.getCount() <= Math.min(slotLimit(slot), existing.getMaxStackSize());
     }
@@ -232,7 +232,7 @@ public abstract class ReactorBlockEntityBase extends BlockEntity implements Worl
     @Override public boolean canInsert(Direction side) { return false; }
     @Override public boolean canExtract(Direction side) { return !fluidMode; }
     @Override public double getOfferedEnergy() { return fluidMode ? 0 : output; }
-    @Override public Component getDisplayName() { return Component.translatable("ic2.te.nuclear_reactor"); }
+    @Override public Component getDisplayName() { return Component.translatable("ic2ma.te.nuclear_reactor"); }
     @Override public AbstractContainerMenu createMenu(int id, Inventory inv, Player player) { return new ReactorMenu(reactorMenuType(), id, inv, this, data); }
     @Override public int getContainerSize() { return SIZE; }
     @Override public boolean isEmpty() { return items.stream().allMatch(ItemStack::isEmpty); }

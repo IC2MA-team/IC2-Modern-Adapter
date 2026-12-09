@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public final class QuantumHud {
-    private static final ResourceLocation BACKGROUND = ResourceLocation.tryParse("ic2:textures/gui/guioverlay.png");
+    private static final ResourceLocation BACKGROUND = ResourceLocation.tryParse("ic2ma:textures/gui/guioverlay.png");
     private static final EquipmentSlot[] SLOTS = { EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET };
     private QuantumHud() {}
     public static void render(GuiGraphics graphics) {

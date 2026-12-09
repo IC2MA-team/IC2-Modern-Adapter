@@ -18,7 +18,7 @@ class LegacyMachineRecipeParserTest {
         assertEquals(MachineSpec.MACERATOR, recipe.machine());
         assertEquals("ore:oreTin", recipe.input());
         assertEquals(1, recipe.inputCount());
-        assertEquals(List.of(new LegacyMachineRecipeDefinition.Output("variant:crushed/tin", 2)), recipe.outputs());
+        assertEquals(List.of(new LegacyMachineRecipeDefinition.Output("item:ic2ma:crushed_tin_ore", 2)), recipe.outputs());
     }
 
     @Test
@@ -29,8 +29,8 @@ class LegacyMachineRecipeParserTest {
                 bytes("ic2:fluid_cell @exact = ic2:fluid_cell#ic2air\n")).get(0);
 
         assertEquals(MachineSpec.COMPRESSOR, recipe.machine());
-        assertEquals("variant:fluid_cell/empty", recipe.input());
-        assertEquals(List.of(new LegacyMachineRecipeDefinition.Output("fluid_cell:air", 1)), recipe.outputs());
+        assertEquals("item:ic2ma:empty_fluid_cell", recipe.input());
+        assertEquals(List.of(new LegacyMachineRecipeDefinition.Output("item:ic2ma:air_fluid_cell", 1)), recipe.outputs());
     }
 
     @Test
@@ -71,8 +71,8 @@ class LegacyMachineRecipeParserTest {
         assertEquals(MachineSpec.THERMAL_CENTRIFUGE, recipe.machine());
         assertEquals(5000, recipe.heat());
         assertEquals(List.of(
-                new LegacyMachineRecipeDefinition.Output("variant:nuclear/small_plutonium", 4),
-                new LegacyMachineRecipeDefinition.Output("variant:nuclear/plutonium", 12)), recipe.outputs());
+                new LegacyMachineRecipeDefinition.Output("item:ic2ma:small_plutonium", 4),
+                new LegacyMachineRecipeDefinition.Output("item:ic2ma:plutonium", 12)), recipe.outputs());
     }
 
     private static byte[] bytes(String value) {

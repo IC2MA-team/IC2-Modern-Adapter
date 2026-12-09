@@ -12,11 +12,11 @@ import net.minecraft.world.entity.player.Inventory;
 /** IC2 Induction Furnace GUI using the original IC2 layout. */
 public final class InductionFurnaceScreen extends AbstractContainerScreen<InductionFurnaceMenu> {
     private static final ResourceLocation COMMON = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/common.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/common.png"));
     private static final ResourceLocation INPUT_OVERLAY = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/overlay/induction_furnace_input.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/overlay/induction_furnace_input.png"));
     private static final ResourceLocation OUTPUT_OVERLAY = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/overlay/induction_furnace_output.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/overlay/induction_furnace_output.png"));
     private static final int GUI_WIDTH = 176;
     private static final int GUI_HEIGHT = 166;
     private static final int ENERGY_X = 55;
@@ -47,7 +47,7 @@ public final class InductionFurnaceScreen extends AbstractContainerScreen<Induct
             graphics.renderTooltip(
                     this.font,
                     Component.literal(OriginalEnergyFormat.gauge(menu.getEuStored(), menu.getEuCapacity()))
-                            .append(Component.translatable("ic2.generic.text.EU")),
+                            .append(Component.translatable("ic2ma.generic.text.EU")),
                     mouseX,
                     mouseY);
         }
@@ -67,7 +67,7 @@ public final class InductionFurnaceScreen extends AbstractContainerScreen<Induct
         drawEnergyBolt(graphics, leftPos + ENERGY_X, topPos + ENERGY_Y, ratio(menu.getEuStored(), menu.getEuCapacity()));
         drawProgressArrow(graphics, leftPos + 81, topPos + 35, ratio(menu.getProgress(), menu.getMaxProgress()));
 
-        graphics.drawString(this.font, Component.translatable("ic2.generic.text.heat"), leftPos + 10, topPos + 36, 0x404040, false);
+        graphics.drawString(this.font, Component.translatable("ic2ma.generic.text.heat"), leftPos + 10, topPos + 36, 0x404040, false);
         graphics.drawString(this.font, Component.literal(menu.getHeatPercent() + "%"), leftPos + 10, topPos + 46, 0x404040, false);
 
         int inventoryX = leftPos + 7;

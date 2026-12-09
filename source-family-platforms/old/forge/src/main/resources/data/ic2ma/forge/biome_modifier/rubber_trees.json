@@ -1,0 +1,8 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "ic2ma:rubber_tree_cluster"
+  ],
+  "step": "vegetal_decoration"
+}

@@ -43,9 +43,9 @@ public enum Ic2FluidSpec {
         };
     }
     public int tickDelay() { return Math.max(1, viscosity / 200); }
-    public String stillTexture() { return "ic2:block/fluid/" + path + "_still"; }
-    public String flowTexture() { return separateFlowTexture ? "ic2:block/fluid/" + path + "_flow" : stillTexture(); }
-    public String translationKey() { return "ic2." + path; }
+    public String stillTexture() { return "ic2ma:block/fluid/" + path + "_still"; }
+    public String flowTexture() { return separateFlowTexture ? "ic2ma:block/fluid/" + path + "_flow" : stillTexture(); }
+    public String translationKey() { return "ic2ma." + path; }
     public String bucketPath() { return path + "_bucket"; }
     public boolean dispersesWhenBlockPlaced() { return this == AIR || this == BIOGAS; }
     public static Ic2FluidSpec find(String path) {

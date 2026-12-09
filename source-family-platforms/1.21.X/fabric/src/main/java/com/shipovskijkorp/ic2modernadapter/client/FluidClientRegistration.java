@@ -2,10 +2,7 @@ package com.shipovskijkorp.ic2modernadapter.client;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.shipovskijkorp.ic2modernadapter.fluid.Ic2FluidSpec;
-import com.shipovskijkorp.ic2modernadapter.fluid.Ic2WorldFluid;
 import com.shipovskijkorp.ic2modernadapter.registry.IC2ContentRegistries;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;

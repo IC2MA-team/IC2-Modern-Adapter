@@ -9,9 +9,9 @@ import org.lwjgl.glfw.GLFW;
 
 /** The same configurable bindings are registered by all four client entry points. */
 public final class QuantumClientControls {
-    public static final KeyMapping BOOST = new KeyMapping("key.ic2_modern_adapter.quantum_boost", GLFW.GLFW_KEY_R, NightVisionModule.CATEGORY);
-    public static final KeyMapping HOVER = new KeyMapping("key.ic2_modern_adapter.quantum_hover", GLFW.GLFW_KEY_H, NightVisionModule.CATEGORY);
-    public static final KeyMapping HUD = new KeyMapping("key.ic2_modern_adapter.quantum_hud", GLFW.GLFW_KEY_J, NightVisionModule.CATEGORY);
+    public static final KeyMapping BOOST = new KeyMapping("key.ic2ma.quantum_boost", GLFW.GLFW_KEY_R, NightVisionModule.CATEGORY);
+    public static final KeyMapping HOVER = new KeyMapping("key.ic2ma.quantum_hover", GLFW.GLFW_KEY_H, NightVisionModule.CATEGORY);
+    public static final KeyMapping HUD = new KeyMapping("key.ic2ma.quantum_hud", GLFW.GLFW_KEY_J, NightVisionModule.CATEGORY);
     private static boolean sending;
     private QuantumClientControls() {}
     public static void tick(Minecraft client, IntConsumer send) {

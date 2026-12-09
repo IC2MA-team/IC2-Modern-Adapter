@@ -98,3 +98,20 @@ No new runtime dependencies, automation actors, tests, validation scripts or
 original IC2 assets are required. The remaining platform-specific factories,
 network payloads, rendering details and specialized worldgen/creative-tab
 registration are deliberately still owned by their current layers.
+
+
+## Native content identities
+
+The mod ID is `ic2ma`. Each finite item or block has a separate registry path
+listed in `ContentIds` (for example `ic2ma:macerator`, `ic2ma:tin_ore`,
+`ic2ma:copper_dust`). Original IC2 assets and recipe INI files are read only at
+runtime. Recipe import resolves old root IDs, metadata and named variants to
+native IDs, and the resource compiler splits the old multiplexed models and
+blockstates into native model entries. Vanilla copper and basalt remain vanilla.
+
+Legacy descriptors still exist in some shared behavior classes as a transitional
+mapping from native IDs; they are not stored as item identity NBT or blockstate
+properties. This is a breaking registry migration: existing worlds, inventories,
+external datapacks and mod dependencies targeting the previous mod ID are not
+converted automatically. Do not use the updated build on an existing save without
+an independent backup and a dedicated migration.

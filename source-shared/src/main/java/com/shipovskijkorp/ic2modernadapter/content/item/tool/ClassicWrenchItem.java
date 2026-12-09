@@ -1,8 +1,7 @@
 package com.shipovskijkorp.ic2modernadapter.content.item.tool;
 
 import com.shipovskijkorp.ic2modernadapter.content.item.LegacyCraftingToolItem;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
-import java.util.function.Function;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -12,8 +11,8 @@ import net.minecraft.world.item.context.UseOnContext;
 
 public final class ClassicWrenchItem extends LegacyCraftingToolItem {
     public static final int MAX_USES = 120;
-    public ClassicWrenchItem(String path, Properties properties, Function<ItemStack, String> variants) { super(path, properties.durability(MAX_USES), variants); }
-    @Override public boolean isValidRepairItem(ItemStack stack, ItemStack repair) { return "ingot/bronze".equals(IC2VariantStacks.variantKey(repair)); }
+    public ClassicWrenchItem(String path, Properties properties) { super(path, properties.durability(MAX_USES)); }
+    @Override public boolean isValidRepairItem(ItemStack stack, ItemStack repair) { return "bronze_ingot".equals(IC2Stacks.path(repair)); }
     @Override public InteractionResult useOn(UseOnContext ctx) {
         Player player = ctx.getPlayer();
         if (player == null || !WrenchAction.target(ctx.getLevel().getBlockState(ctx.getClickedPos()))) return InteractionResult.PASS;

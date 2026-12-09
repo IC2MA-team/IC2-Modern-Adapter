@@ -10,7 +10,11 @@ import org.junit.jupiter.api.Test;
 class EuCableVariantTest {
     @Test
     void matchesAllFourteenOriginalFiniteCableVariants() {
-        EuCableVariant.validateManifestNbt();
+        for (EuCableVariant cable : EuCableVariant.values()) {
+            var entry = com.shipovskijkorp.ic2modernadapter.content.NativeContent.get(cable.contentPath());
+            assertEquals(com.shipovskijkorp.ic2modernadapter.content.NativeContent.Group.CABLE, entry.group());
+            assertSame(cable, EuCableVariant.fromContentPath(entry.id()));
+        }
         assertEquals(14, EuCableVariant.values().length);
         assertEquals(128, EuCableVariant.COPPER_1.capacity());
         assertEquals(32, EuCableVariant.TIN_1.capacity());
@@ -35,9 +39,9 @@ class EuCableVariantTest {
 
     @Test
     void resolvesOriginalVariantKeysAndVisualGeometry() {
-        assertSame(EuCableVariant.COPPER_0, EuCableVariant.fromVariantKey("cable/copper_0"));
-        assertSame(EuCableVariant.SPLITTER_0, EuCableVariant.fromVariantKey("cable/splitter_0"));
-        assertNull(EuCableVariant.fromVariantKey("te/generator"));
+        assertSame(EuCableVariant.COPPER_0, EuCableVariant.fromContentPath("copper_cable"));
+        assertSame(EuCableVariant.SPLITTER_0, EuCableVariant.fromContentPath("splitter_cable"));
+        assertNull(EuCableVariant.fromContentPath("generator"));
 
         assertEquals(0.25F, EuCableVariant.COPPER_0.visualWidth());
         assertEquals(0.375F, EuCableVariant.COPPER_1.visualWidth());

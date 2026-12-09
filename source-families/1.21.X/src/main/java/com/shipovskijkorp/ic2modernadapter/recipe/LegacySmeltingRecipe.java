@@ -21,8 +21,8 @@ public final class LegacySmeltingRecipe extends AbstractCookingRecipe {
                 RecipeType.SMELTING,
                 "ic2_original",
                 CookingBookCategory.MISC,
-                LegacyRecipeRuntime.representativeIngredient(definition.ingredients().get(0), LegacyRecipeStacks.INSTANCE),
-                LegacyRecipeRuntime.createResult(definition.output(), definition.outputCount(), LegacyRecipeStacks.INSTANCE),
+                LegacyRecipeRuntime.representativeIngredient(definition.ingredients().get(0)),
+                LegacyRecipeRuntime.createResult(definition.output(), definition.outputCount()),
                 definition.experience(),
                 definition.cookingTime());
         this.definition = definition;
@@ -31,7 +31,7 @@ public final class LegacySmeltingRecipe extends AbstractCookingRecipe {
 
     @Override
     public boolean matches(SingleRecipeInput input, Level level) {
-        return LegacyRecipeRuntime.matchesSmelting(definition, input.getItem(0), LegacyRecipeStacks.INSTANCE);
+        return LegacyRecipeRuntime.matchesSmelting(definition, input.getItem(0));
     }
 
     @Override

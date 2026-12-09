@@ -1,11 +1,19 @@
 {
   "replace": false,
   "values": [
-    "ic2:resource",
-    "ic2_modern_adapter:silver_ore",
-    "ic2_modern_adapter:deepslate_silver_ore",
-    "ic2_modern_adapter:deepslate_tin_ore",
-    "ic2_modern_adapter:deepslate_lead_ore",
-    "ic2_modern_adapter:deepslate_uranium_ore"
+    "ic2ma:lead_ore",
+    "ic2ma:tin_ore",
+    "ic2ma:uranium_ore",
+    "ic2ma:bronze_block",
+    "ic2ma:lead_block",
+    "ic2ma:steel_block",
+    "ic2ma:tin_block",
+    "ic2ma:uranium_block",
+    "ic2ma:reinforced_stone",
+    "ic2ma:machine_casing",
+    "ic2ma:advanced_machine_casing",
+    "ic2ma:reactor_vessel",
+    "ic2ma:silver_block",
+    "ic2ma:silver_ore"
   ]
 }

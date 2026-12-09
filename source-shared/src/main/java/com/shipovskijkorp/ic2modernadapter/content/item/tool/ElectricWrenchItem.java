@@ -3,7 +3,6 @@ package com.shipovskijkorp.ic2modernadapter.content.item.tool;
 import com.shipovskijkorp.ic2modernadapter.content.item.EuElectricItem;
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuElectricItemSpec;
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuItemManager;
-import java.util.function.Function;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -12,8 +11,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 
 public final class ElectricWrenchItem extends EuElectricItem {
-    public ElectricWrenchItem(String path, Properties properties, Function<ItemStack, String> variants) {
-        super(path, EuElectricItemSpec.ELECTRIC_WRENCH, properties.stacksTo(1), variants);
+    public ElectricWrenchItem(String path, Properties properties) {
+        super(path, EuElectricItemSpec.ELECTRIC_WRENCH, properties.stacksTo(1));
     }
     @Override public InteractionResult useOn(UseOnContext ctx) {
         Player player = ctx.getPlayer(); ItemStack stack = ctx.getItemInHand();

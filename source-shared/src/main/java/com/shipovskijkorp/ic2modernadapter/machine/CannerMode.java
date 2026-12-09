@@ -2,10 +2,10 @@ package com.shipovskijkorp.ic2modernadapter.machine;
 
 /** IC2 Experimental Fluid/Solid Canning Machine operating modes, in original ordinal order. */
 public enum CannerMode {
-    BOTTLE_SOLID("BottleSolid", "ic2.Canner.gui.switch.BottleSolid"),
-    EMPTY_LIQUID("EmptyLiquid", "ic2.Canner.gui.switch.EmptyLiquid"),
-    BOTTLE_LIQUID("BottleLiquid", "ic2.Canner.gui.switch.BottleLiquid"),
-    ENRICH_LIQUID("EnrichLiquid", "ic2.Canner.gui.switch.EnrichLiquid");
+    BOTTLE_SOLID("BottleSolid", "ic2ma.Canner.gui.switch.BottleSolid"),
+    EMPTY_LIQUID("EmptyLiquid", "ic2ma.Canner.gui.switch.EmptyLiquid"),
+    BOTTLE_LIQUID("BottleLiquid", "ic2ma.Canner.gui.switch.BottleLiquid"),
+    ENRICH_LIQUID("EnrichLiquid", "ic2ma.Canner.gui.switch.EnrichLiquid");
 
     private static final CannerMode[] VALUES = values();
     private final String originalName;

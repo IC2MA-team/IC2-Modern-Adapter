@@ -1,8 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.content.block;
 
-import com.shipovskijkorp.ic2modernadapter.content.OriginalContentManifest;
 import com.shipovskijkorp.ic2modernadapter.registry.IC2ContentRegistries;
-import java.util.function.ToIntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -16,23 +14,21 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Construction foam cures into a wall or reinforced stone, retaining IC2's light-dependent timing. */
-public class ConstructionFoamBlock extends LegacyVariantBlock {
-    public ConstructionFoamBlock(Properties properties, ToIntFunction<ItemStack> resolver) {
-        super(properties, 2, resolver);
+public class ConstructionFoamBlock extends Block {
+    public ConstructionFoamBlock(Properties properties) {
+        super(properties);
     }
 
     public static BlockState stateFor(String key) {
-        String path = key.substring(0, key.indexOf('/'));
-        return IC2ContentRegistries.block(path).get().defaultBlockState().setValue(VARIANT,
-                OriginalContentManifest.get().stackVariantIndex(key));
+        return IC2ContentRegistries.block(key).get().defaultBlockState();
     }
 
     private static boolean reinforced(BlockState state) {
-        return state.getValue(VARIANT) == OriginalContentManifest.get().stackVariantIndex("foam/reinforced");
+        return "reinforced_foam".equals(com.shipovskijkorp.ic2modernadapter.content.ContentIdentity.blockPath(state));
     }
 
     private static boolean harden(Level level, BlockPos pos, BlockState state) {
-        return level.setBlock(pos, stateFor(reinforced(state) ? "resource/reinforced_stone" : "wall/light_gray"), Block.UPDATE_ALL);
+        return level.setBlock(pos, stateFor(reinforced(state) ? "reinforced_stone" : "light_gray_construction_foam_wall"), Block.UPDATE_ALL);
     }
 
     @Override

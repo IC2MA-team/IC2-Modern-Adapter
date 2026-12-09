@@ -9,9 +9,7 @@ import org.junit.jupiter.api.Test;
 class GeneratorConstantsTest {
     @Test
     void matchesIc2ExperimentalBasicGenerator() {
-        assertEquals("te/generator", GeneratorConstants.VARIANT_KEY);
-        assertEquals(2, GeneratorConstants.VARIANT_INDEX);
-        assertEquals(3, GeneratorConstants.LEGACY_META);
+        assertEquals("generator", GeneratorConstants.PATH);
         assertEquals(1, GeneratorConstants.TIER);
         assertEquals(32L, EuUtil.powerFromTier(GeneratorConstants.TIER));
         assertEquals(4_000L, GeneratorConstants.CAPACITY_EU);
@@ -22,10 +20,10 @@ class GeneratorConstantsTest {
     @Test
     void generatorVariantKeepsOriginalTeIdentity() {
         OriginalContentManifest.StackVariant generator =
-                OriginalContentManifest.get().stackVariant(GeneratorConstants.VARIANT_KEY);
+                OriginalContentManifest.get().stackVariant("te/generator");
         assertEquals("te", generator.item());
-        assertEquals(GeneratorConstants.VARIANT_INDEX,
-                OriginalContentManifest.get().stackVariantIndex(GeneratorConstants.VARIANT_KEY));
-        assertEquals(GeneratorConstants.LEGACY_META, generator.legacyMeta());
+        assertEquals(2,
+                OriginalContentManifest.get().stackVariantIndex("te/generator"));
+        assertEquals(3, generator.legacyMeta());
     }
 }

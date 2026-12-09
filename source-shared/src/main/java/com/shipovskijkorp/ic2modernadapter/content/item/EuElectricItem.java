@@ -1,9 +1,8 @@
 package com.shipovskijkorp.ic2modernadapter.content.item;
 
 import com.shipovskijkorp.ic2modernadapter.energy.item.*;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import java.util.Objects;
-import java.util.function.Function;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -15,8 +14,8 @@ import net.minecraft.world.level.Level;
 /** Electric item with the original manual/automatic hotbar charging behavior for batteries. */
 public class EuElectricItem extends LegacyTranslatedItem implements SpecElectricItem {
     private final EuElectricItemSpec spec;
-    public EuElectricItem(String itemPath, EuElectricItemSpec spec, Properties properties, Function<ItemStack, String> variantResolver) {
-        super(itemPath, properties, variantResolver);
+    public EuElectricItem(String itemPath, EuElectricItemSpec spec, Properties properties) {
+        super(itemPath, properties);
         this.spec = Objects.requireNonNull(spec, "spec");
     }
     @Override public EuElectricItemSpec spec() { return spec; }
@@ -24,10 +23,10 @@ public class EuElectricItem extends LegacyTranslatedItem implements SpecElectric
     @Override public int getBarWidth(ItemStack stack) { return EuItemManager.barWidth(stack); }
     @Override public int getBarColor(ItemStack stack) { return EuItemManager.barColor(stack); }
     public static String modeKey(ItemStack stack) {
-        return switch (IC2VariantStacks.chargeMode(stack)) {
-            case 1 -> "ic2.tooltip.mode.disabled";
-            case 2 -> "ic2.tooltip.mode.not_in_hand";
-            default -> "ic2.tooltip.mode.enabled";
+        return switch (IC2Stacks.chargeMode(stack)) {
+            case 1 -> "ic2ma.tooltip.mode.disabled";
+            case 2 -> "ic2ma.tooltip.mode.not_in_hand";
+            default -> "ic2ma.tooltip.mode.enabled";
         };
     }
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
@@ -35,8 +34,8 @@ public class EuElectricItem extends LegacyTranslatedItem implements SpecElectric
         if (!spec.isBattery() || (!spec.chargesHotbar() && !EuItemManager.single(stack))) return super.use(level, player, hand);
         if (level.isClientSide()) return InteractionResultHolder.success(stack);
         if (spec.chargesHotbar()) {
-            IC2VariantStacks.setChargeMode(stack, (IC2VariantStacks.chargeMode(stack) + 1) % 3);
-            player.displayClientMessage(Component.translatable("ic2.tooltip.mode", Component.translatable(modeKey(stack))), true);
+            IC2Stacks.setChargeMode(stack, (IC2Stacks.chargeMode(stack) + 1) % 3);
+            player.displayClientMessage(Component.translatable("ic2ma.tooltip.mode", Component.translatable(modeKey(stack))), true);
         } else {
             for (int i = 0; i < 9; i++) {
                 ItemStack target = player.getInventory().getItem(i);
@@ -51,7 +50,7 @@ public class EuElectricItem extends LegacyTranslatedItem implements SpecElectric
         super.inventoryTick(stack, level, entity, slot, selected);
         if (!spec.chargesHotbar() || level.isClientSide() || !(entity instanceof Player player)
                 || !EuItemManager.single(stack) || level.getGameTime() % 10L >= spec.tier()) return;
-        int mode = IC2VariantStacks.chargeMode(stack);
+        int mode = IC2Stacks.chargeMode(stack);
         if (mode == 1) return;
         long limit = spec.transferLimitEu();
         for (int i = 0; i < 9 && limit > 0; i++) {

@@ -26,7 +26,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -46,7 +45,6 @@ import org.jetbrains.annotations.Nullable;
  * block-entity registration/persistence bridge.</p>
  */
 public class CableBlock extends Block implements EntityBlock {
-    public static final IntegerProperty VARIANT = IntegerProperty.create("variant", 0, EuCableVariant.values().length - 1);
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
     public static final BooleanProperty DOWN = BooleanProperty.create("down");
@@ -73,22 +71,21 @@ public class CableBlock extends Block implements EntityBlock {
         BlockEntity create(EuCableVariant variant, BlockPos pos, BlockState state);
     }
 
-    private final Function<ItemStack, String> itemVariantResolver;
+    private final EuCableVariant cableType;
     private final Function<String, ItemStack> variantStackFactory;
     private final CableEntityFactory cableEntityFactory;
 
     public CableBlock(
             Properties properties,
-            Function<ItemStack, String> itemVariantResolver,
+            EuCableVariant cableType,
             Function<String, ItemStack> variantStackFactory,
             CableEntityFactory cableEntityFactory) {
         super(properties);
-        this.itemVariantResolver = itemVariantResolver;
+        this.cableType = cableType;
         this.variantStackFactory = variantStackFactory;
         this.cableEntityFactory = cableEntityFactory;
 
         BlockState state = stateDefinition.any()
-                .setValue(VARIANT, 0)
                 .setValue(ACTIVE, false);
         for (BooleanProperty property : CONNECTION_PROPERTY.values()) {
             state = state.setValue(property, false);
@@ -101,21 +98,13 @@ public class CableBlock extends Block implements EntityBlock {
     }
 
     public static EuCableVariant variant(BlockState state) {
-        if (state == null || !state.hasProperty(VARIANT)) {
-            return null;
-        }
-        return EuCableVariant.fromStateVariant(state.getValue(VARIANT));
+        return state != null && state.getBlock() instanceof CableBlock cable ? cable.cableType : null;
     }
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        EuCableVariant cable = EuCableVariant.fromVariantKey(itemVariantResolver.apply(context.getItemInHand()));
-        if (cable == null) {
-            cable = EuCableVariant.COPPER_0;
-        }
-
+        EuCableVariant cable = cableType;
         BlockState state = defaultBlockState()
-                .setValue(VARIANT, cable.stateVariantIndex())
                 .setValue(ACTIVE, initialActive(context.getLevel(), context.getClickedPos(), cable));
         return updateConnections(state, context.getLevel(), context.getClickedPos());
     }
@@ -278,7 +267,7 @@ public class CableBlock extends Block implements EntityBlock {
         }
         if (tryRemoveInsulation(level, pos)) {
             LegacyCraftingToolItem.damageHeldTool(cutter, 3, player);
-            Block.popResource(level, pos, variantStackFactory.apply("crafting/rubber"));
+            Block.popResource(level, pos, variantStackFactory.apply("rubber"));
         }
     }
 
@@ -319,7 +308,7 @@ public class CableBlock extends Block implements EntityBlock {
 
     private static boolean replaceVariant(
             Level level, BlockPos pos, BlockState state, EuCableVariant replacement) {
-        BlockState updated = state.setValue(VARIANT, replacement.stateVariantIndex());
+        BlockState updated = com.shipovskijkorp.ic2modernadapter.registry.IC2ContentRegistries.block(replacement.contentPath()).get().defaultBlockState().setValue(ACTIVE, state.getValue(ACTIVE));
         updated = updateConnections(updated, level, pos);
         boolean changed = level.setBlock(pos, updated, Block.UPDATE_ALL);
         if (changed) {
@@ -384,7 +373,7 @@ public class CableBlock extends Block implements EntityBlock {
             return Shapes.block();
         }
         int mask = connectionMask(state);
-        int key = cable.stateVariantIndex() << 6 | mask;
+        int key = cable.ordinal() << 6 | mask;
         return SHAPE_CACHE.computeIfAbsent(key, ignored -> buildShape(cable.visualWidth(), mask));
     }
 
@@ -425,7 +414,7 @@ public class CableBlock extends Block implements EntityBlock {
         if (cable == null) {
             return ItemStack.EMPTY;
         }
-        ItemStack stack = variantStackFactory.apply(cable.variantKey());
+        ItemStack stack = variantStackFactory.apply(cable.contentPath());
         return stack == null || stack.isEmpty() ? ItemStack.EMPTY : stack.copy();
     }
 
@@ -481,6 +470,6 @@ public class CableBlock extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(VARIANT, ACTIVE, DOWN, UP, NORTH, SOUTH, WEST, EAST);
+        builder.add(ACTIVE, DOWN, UP, NORTH, SOUTH, WEST, EAST);
     }
 }

@@ -6,9 +6,9 @@ import net.minecraft.world.item.ItemStack;
 
 /** Original IC2 2.8.222 cannerBottle and cannerEnrich recipes. */
 public final class CannerRecipeRegistry {
-    private static final String TIN_CAN = "variant:crafting/tin_can";
-    private static final String FILLED_TIN_CAN = "item:ic2:filled_tin_can";
-    private static final String FUEL_ROD = "variant:crafting/fuel_rod";
+    private static final String TIN_CAN = "item:ic2ma:tin_can";
+    private static final String FILLED_TIN_CAN = "item:ic2ma:filled_tin_can";
+    private static final String FUEL_ROD = "item:ic2ma:empty_fuel_rod";
 
     private static final List<CannerBottleRecipeDefinition> BOTTLE_RECIPES = createBottleRecipes();
     private static final List<CannerEnrichRecipeDefinition> ENRICH_RECIPES = createEnrichRecipes();
@@ -84,8 +84,8 @@ public final class CannerRecipeRegistry {
 
     private static List<CannerBottleRecipeDefinition> createBottleRecipes() {
         List<CannerBottleRecipeDefinition> recipes = new ArrayList<>();
-        addBottle(recipes, "uranium_fuel_rod", FUEL_ROD, 1, "variant:nuclear/uranium", 1, "item:ic2:uranium_fuel_rod", 1);
-        addBottle(recipes, "mox_fuel_rod", FUEL_ROD, 1, "variant:nuclear/mox", 1, "item:ic2:mox_fuel_rod", 1);
+        addBottle(recipes, "uranium_fuel_rod", FUEL_ROD, 1, "item:ic2ma:enriched_uranium", 1, "item:ic2ma:uranium_fuel_rod", 1);
+        addBottle(recipes, "mox_fuel_rod", FUEL_ROD, 1, "item:ic2ma:mox_fuel", 1, "item:ic2ma:mox_fuel_rod", 1);
         addFood(recipes, "potato", 1, "item:minecraft:potato", 1);
         addFood(recipes, "cookie", 2, "item:minecraft:cookie", 1);
         addFood(recipes, "melon", 2, "item:minecraft:melon_slice", 1);
@@ -128,15 +128,15 @@ public final class CannerRecipeRegistry {
     private static List<CannerEnrichRecipeDefinition> createEnrichRecipes() {
         List<CannerEnrichRecipeDefinition> recipes = new ArrayList<>();
         recipes.add(new CannerEnrichRecipeDefinition("milk", Ic2FluidKind.WATER, 1000,
-                "variant:dust/milk", 1, Ic2FluidKind.MILK, 1000));
+                "item:ic2ma:milk_dust", 1, Ic2FluidKind.MILK, 1000));
         recipes.add(new CannerEnrichRecipeDefinition("construction_foam", Ic2FluidKind.WATER, 1000,
-                "variant:crafting/cf_powder", 1, Ic2FluidKind.CONSTRUCTION_FOAM, 1000));
+                "item:ic2ma:cf_powder", 1, Ic2FluidKind.CONSTRUCTION_FOAM, 1000));
         recipes.add(new CannerEnrichRecipeDefinition("coolant_lapis_water", Ic2FluidKind.WATER, 1000,
                 "ore:dustLapis", 8, Ic2FluidKind.COOLANT, 1000));
         recipes.add(new CannerEnrichRecipeDefinition("coolant_lapis_distilled", Ic2FluidKind.DISTILLED_WATER, 1000,
                 "ore:dustLapis", 1, Ic2FluidKind.COOLANT, 1000));
         recipes.add(new CannerEnrichRecipeDefinition("biomass", Ic2FluidKind.WATER, 1000,
-                "variant:crafting/bio_chaff", 1, Ic2FluidKind.BIOMASS, 1000));
+                "item:ic2ma:bio_chaff", 1, Ic2FluidKind.BIOMASS, 1000));
         recipes.add(new CannerEnrichRecipeDefinition("hot_water", Ic2FluidKind.WATER, 6000,
                 "item:minecraft:stick", 1, Ic2FluidKind.HOT_WATER, 1000));
         return List.copyOf(recipes);

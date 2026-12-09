@@ -2,7 +2,7 @@ package com.shipovskijkorp.ic2modernadapter.content.item;
 
 import com.shipovskijkorp.ic2modernadapter.content.block.RubberWoodBlock;
 import com.shipovskijkorp.ic2modernadapter.content.block.RubberWoodBlock.Resin;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import com.shipovskijkorp.ic2modernadapter.worldgen.RubberTreeRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,7 +37,7 @@ final class ResinExtraction {
             amount = 1;
         }
         for (int i = 0; i < amount; i++) {
-            ItemStack resinStack = IC2VariantStacks.create("misc_resource/resin");
+            ItemStack resinStack = IC2Stacks.create("resin");
             ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5 + face.getStepX() * 0.3,
                     pos.getY() + 0.5, pos.getZ() + 0.5 + face.getStepZ() * 0.3, resinStack);
             entity.setDefaultPickUpDelay();

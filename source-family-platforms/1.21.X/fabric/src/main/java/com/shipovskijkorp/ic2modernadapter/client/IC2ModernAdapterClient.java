@@ -1,6 +1,7 @@
 package com.shipovskijkorp.ic2modernadapter.client;
 
-import com.shipovskijkorp.ic2modernadapter.content.OriginalContentManifest;
+import com.shipovskijkorp.ic2modernadapter.content.NativeContent;
+import com.shipovskijkorp.ic2modernadapter.content.NativeContent.Group;
 import com.shipovskijkorp.ic2modernadapter.platform.client.MenuScreenCatalog;
 import com.shipovskijkorp.ic2modernadapter.registry.IC2ContentRegistries;
 import com.shipovskijkorp.ic2modernadapter.resource.IC2RuntimeResources;
@@ -28,14 +29,14 @@ public final class IC2ModernAdapterClient implements ClientModInitializer {
     }
 
     private static void registerRenderLayers() {
-        BlockRenderLayerMap.INSTANCE.putBlock(IC2ContentRegistries.block("leaves").get(), RenderType.cutoutMipped());
-        for (String path : new String[] {
-                "te", "sapling", "scaffold", "fence", "sheet", "glass",
-                "mining_pipe", "reinforced_door", "dynamite"
+        BlockRenderLayerMap.INSTANCE.putBlock(IC2ContentRegistries.block("rubber_leaves").get(), RenderType.cutoutMipped());
+        for (Group path : new Group[] {
+                Group.MACHINE, Group.RUBBER_SAPLING, Group.SCAFFOLD, Group.IRON_FENCE, Group.SHEET, Group.REINFORCED_GLASS,
+                Group.MINING_PIPE, Group.REINFORCED_DOOR, Group.DYNAMITE
         }) {
-            BlockRenderLayerMap.INSTANCE.putBlock(IC2ContentRegistries.block(path).get(), RenderType.cutout());
+            for (var block : IC2ContentRegistries.blockGroup(path)) BlockRenderLayerMap.INSTANCE.putBlock(block, RenderType.cutout());
         }
-        for (String path : OriginalContentManifest.get().registries().fluidPaths()) {
+        for (String path : NativeContent.FLUIDS) {
             BlockRenderLayerMap.INSTANCE.putBlock(IC2ContentRegistries.block(path).get(), RenderType.translucent());
         }
     }

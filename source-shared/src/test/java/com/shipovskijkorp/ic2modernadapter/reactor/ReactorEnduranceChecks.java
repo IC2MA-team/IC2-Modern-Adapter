@@ -60,7 +60,7 @@ public final class ReactorEnduranceChecks {
             if(x.heat()!=0 || g[9].damage()!=0 || g[10].damage()!=0) throw new AssertionError("pair not stable");
         }
         eq("adjacent pair lifetime EU",energy,7_999_900); eq("adjacent pair lifetime heat",heat,480_000);
-        check("both rods depleted",g[0].path().equals("nuclear/depleted_uranium")&&g[1].path().equals("nuclear/depleted_uranium"));
+        check("both rods depleted",g[0].path().equals("depleted_uranium_fuel_rod")&&g[1].path().equals("depleted_uranium_fuel_rod"));
         // Quad fuel with four advanced vents and eight component vents in a full grid.
         g=grid(); put(g,4,2,"quad_uranium_fuel_rod");
         for(int[] p:new int[][]{{3,2},{5,2},{4,1},{4,3}}) put(g,p[0],p[1],"advanced_heat_vent");
@@ -73,7 +73,7 @@ public final class ReactorEnduranceChecks {
             for(int j:new int[]{21,23,13,31}) if(g[j]==null||g[j].damage()>48) throw new AssertionError("quad vent failed");
         }
         eq("quad full cycle EU",energy,24_000_000);
-        check("quad depleted",g[22].path().equals("nuclear/depleted_quad_uranium"));
+        check("quad depleted",g[22].path().equals("depleted_quad_uranium_fuel_rod"));
         for(int i=0;i<20;i++) heat+=cycle(g,9,0,false,false).emittedHeat();
         eq("quad total dissipated heat",heat,1_920_000);
         // Shutdown does not consume any fuel and retains its internal wear.

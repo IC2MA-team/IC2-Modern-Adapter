@@ -1,6 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.generator;
 
-import com.shipovskijkorp.ic2modernadapter.content.block.LegacyVariantFacingBlock;
+import com.shipovskijkorp.ic2modernadapter.content.block.MachineFacingBlock;
 import com.shipovskijkorp.ic2modernadapter.energy.api.IEuEnergyStorage;
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuItemManager;
 import com.shipovskijkorp.ic2modernadapter.energy.net.EuNetwork;
@@ -186,17 +186,17 @@ public abstract class GeneratorBlockEntityBase extends BlockEntity implements Wo
             return;
         }
         BlockState state = getBlockState();
-        if (!state.hasProperty(LegacyVariantFacingBlock.ACTIVE)
-                || state.getValue(LegacyVariantFacingBlock.ACTIVE) == active) {
+        if (!state.hasProperty(MachineFacingBlock.ACTIVE)
+                || state.getValue(MachineFacingBlock.ACTIVE) == active) {
             return;
         }
-        level.setBlock(worldPosition, state.setValue(LegacyVariantFacingBlock.ACTIVE, active), 3);
+        level.setBlock(worldPosition, state.setValue(MachineFacingBlock.ACTIVE, active), 3);
     }
 
     public final boolean isActive() {
         BlockState state = getBlockState();
-        return state.hasProperty(LegacyVariantFacingBlock.ACTIVE)
-                && state.getValue(LegacyVariantFacingBlock.ACTIVE);
+        return state.hasProperty(MachineFacingBlock.ACTIVE)
+                && state.getValue(MachineFacingBlock.ACTIVE);
     }
 
     public final long getProductionEuPerTick() {
@@ -225,7 +225,7 @@ public abstract class GeneratorBlockEntityBase extends BlockEntity implements Wo
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("ic2.te.generator");
+        return Component.translatable("ic2ma.te.generator");
     }
 
     @Override

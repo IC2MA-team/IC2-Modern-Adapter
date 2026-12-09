@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** Original IC2 Tool Box GUI. */
 public final class ToolBoxScreen extends AbstractContainerScreen<ToolBoxMenu> {
     private static final ResourceLocation GUI = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/guitoolbox.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/guitoolbox.png"));
     private static final int GUI_WIDTH = 176;
     private static final int GUI_HEIGHT = 166;
 

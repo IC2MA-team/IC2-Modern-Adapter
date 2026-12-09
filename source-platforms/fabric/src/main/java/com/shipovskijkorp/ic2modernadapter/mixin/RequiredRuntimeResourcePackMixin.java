@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Pack.class)
 abstract class RequiredRuntimeResourcePackMixin {
     private static final String IC2MA_RUNTIME_PACK_ID =
-            "ic2_modern_adapter:original_ic2_runtime";
+            "ic2ma:original_ic2_runtime";
 
     @Inject(method = "isRequired", at = @At("HEAD"), cancellable = true)
     private void ic2ma$forceRuntimePackRequired(CallbackInfoReturnable<Boolean> cir) {

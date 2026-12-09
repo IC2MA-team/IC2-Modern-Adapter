@@ -4,8 +4,6 @@
  */
 package com.shipovskijkorp.ic2modernadapter.content.item.tool;
 
-import com.shipovskijkorp.ic2modernadapter.content.block.LegacyVariantBlock;
-import com.shipovskijkorp.ic2modernadapter.content.OriginalContentManifest;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,10 +32,6 @@ public final class PaintBlockSupport {
     }
     public static BlockState recolored(BlockState source, DyeColor color) {
         ResourceLocation key = BuiltInRegistries.BLOCK.getKey(source.getBlock());
-        if ("ic2".equals(key.getNamespace()) && "wall".equals(key.getPath()) && source.hasProperty(LegacyVariantBlock.VARIANT)) {
-            int index = OriginalContentManifest.get().stackVariantIndex("wall/" + color.getName());
-            return source.getValue(LegacyVariantBlock.VARIANT) == index ? null : source.setValue(LegacyVariantBlock.VARIANT, index);
-        }
         String path = key.getPath(), suffix = null;
         // BCCE recognizes existing color families (longest names first, so light_blue is not blue).
         for (DyeColor existing : DyeColor.values()) {

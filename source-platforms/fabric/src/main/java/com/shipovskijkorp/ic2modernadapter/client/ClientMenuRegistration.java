@@ -1,5 +1,4 @@
 package com.shipovskijkorp.ic2modernadapter.client;
-import com.shipovskijkorp.ic2modernadapter.platform.client.MenuScreenCatalog;
 import com.shipovskijkorp.ic2modernadapter.platform.client.ScreenRegistrar;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;

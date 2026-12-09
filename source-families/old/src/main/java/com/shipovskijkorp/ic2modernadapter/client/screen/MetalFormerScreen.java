@@ -13,9 +13,9 @@ import net.minecraft.world.entity.player.Inventory;
 /** Original IC2 Metal Former GUI with mode switching and JEI recipe button coordinates. */
 public final class MetalFormerScreen extends AbstractContainerScreen<MetalFormerMenu> {
     private static final ResourceLocation GUI = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/guimetalformer.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/guimetalformer.png"));
     private static final ResourceLocation COMMON = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/common.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/common.png"));
     private static final int GUI_WIDTH = 176;
     private static final int GUI_HEIGHT = 166;
     private static final int MODE_BUTTON_ID = 0;
@@ -57,7 +57,7 @@ public final class MetalFormerScreen extends AbstractContainerScreen<MetalFormer
         if (isHovering(ENERGY_X - 4, ENERGY_Y - 1, 16, 16, mouseX, mouseY)) {
             graphics.renderTooltip(this.font,
                     Component.literal(OriginalEnergyFormat.gauge(menu.getEuStored(), menu.getEuCapacity()))
-                            .append(Component.translatable("ic2.generic.text.EU")),
+                            .append(Component.translatable("ic2ma.generic.text.EU")),
                     mouseX, mouseY);
         }
     }

@@ -14,7 +14,7 @@ import net.minecraft.world.item.Items;
 /** IC2 Iron Furnace GUI using the original IC2 layout. */
 public final class IronFurnaceScreen extends AbstractContainerScreen<IronFurnaceMenu> {
     private static final ResourceLocation COMMON = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/common.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/common.png"));
     private static final int GUI_WIDTH = 176;
     private static final int GUI_HEIGHT = 166;
     private static final int XP_BUTTON_ID = 0;
@@ -49,7 +49,7 @@ public final class IronFurnaceScreen extends AbstractContainerScreen<IronFurnace
         renderXpIcon(graphics);
         renderTooltip(graphics, mouseX, mouseY);
         if (isHovering(XP_BUTTON_X, XP_BUTTON_Y, XP_BUTTON_SIZE, XP_BUTTON_SIZE, mouseX, mouseY)) {
-            graphics.renderTooltip(this.font, Component.translatable("ic2.IronFurnace.gui.xp"), mouseX, mouseY);
+            graphics.renderTooltip(this.font, Component.translatable("ic2ma.IronFurnace.gui.xp"), mouseX, mouseY);
         }
     }
 

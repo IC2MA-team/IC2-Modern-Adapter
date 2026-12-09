@@ -1,8 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.toolbox;
 
 import com.shipovskijkorp.ic2modernadapter.content.item.LegacyTranslatedItem;
-import java.util.Objects;
-import java.util.function.Function;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -14,8 +12,8 @@ import net.minecraft.world.level.Level;
 
 /** Original IC2 Tool Box item. Stores small tool stacks in an internal 9-slot inventory. */
 public final class ToolBoxItem extends LegacyTranslatedItem {
-    public ToolBoxItem(String itemPath, Properties properties, Function<ItemStack, String> variantResolver) {
-        super(itemPath, properties.stacksTo(1), variantResolver);
+    public ToolBoxItem(String itemPath, Properties properties) {
+        super(itemPath, properties.stacksTo(1));
     }
 
     @Override
@@ -35,7 +33,7 @@ public final class ToolBoxItem extends LegacyTranslatedItem {
         }
         if (stack.getItem() instanceof com.shipovskijkorp.ic2modernadapter.content.item.EuElectricItem electric
                 && electric.spec().chargesHotbar()) {
-            return com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks.chargeMode(stack) == 1;
+            return com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks.chargeMode(stack) == 1;
         }
         if (stack.getItem() instanceof com.shipovskijkorp.ic2modernadapter.content.item.tool.ElectricMiningToolItem
                 || stack.getItem() instanceof com.shipovskijkorp.ic2modernadapter.content.item.tool.PainterItem
@@ -44,7 +42,7 @@ public final class ToolBoxItem extends LegacyTranslatedItem {
             return true;
         }
         String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-        return id.startsWith("ic2:") && (id.contains("tool")
+        return id.startsWith("ic2ma:") && (id.contains("tool")
                 || id.contains("hammer")
                 || id.contains("cutter")
                 || id.contains("wrench")
@@ -56,7 +54,7 @@ public final class ToolBoxItem extends LegacyTranslatedItem {
                 || id.contains("battery")
                 || id.contains("crystal")
                 || id.contains("dynamite")
-                || id.equals("ic2:cable")
-                || id.equals("ic2:pipe"));
+                || id.endsWith("_cable")
+                || id.endsWith("_pipe"));
     }
 }

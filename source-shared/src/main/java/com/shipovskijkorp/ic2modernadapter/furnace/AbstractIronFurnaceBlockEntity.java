@@ -1,6 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.furnace;
 
-import com.shipovskijkorp.ic2modernadapter.content.block.LegacyVariantFacingBlock;
+import com.shipovskijkorp.ic2modernadapter.content.block.MachineFacingBlock;
 import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -81,7 +81,7 @@ public abstract class AbstractIronFurnaceBlockEntity extends BlockEntity impleme
         super(type, pos, state);
         FurnaceSpec stateSpec = FurnaceSpec.fromBlockState(state);
         if (stateSpec != null && stateSpec != FurnaceSpec.IRON) {
-            throw new IllegalArgumentException("Iron furnace block entity does not match block state " + stateSpec.variantKey());
+            throw new IllegalArgumentException("Iron furnace block entity does not match block state " + stateSpec.contentPath());
         }
     }
 
@@ -314,10 +314,10 @@ public abstract class AbstractIronFurnaceBlockEntity extends BlockEntity impleme
             return;
         }
         BlockState state = getBlockState();
-        if (!state.hasProperty(LegacyVariantFacingBlock.ACTIVE)
-                || state.getValue(LegacyVariantFacingBlock.ACTIVE) == active) {
+        if (!state.hasProperty(MachineFacingBlock.ACTIVE)
+                || state.getValue(MachineFacingBlock.ACTIVE) == active) {
             return;
         }
-        level.setBlock(worldPosition, state.setValue(LegacyVariantFacingBlock.ACTIVE, active), 3);
+        level.setBlock(worldPosition, state.setValue(MachineFacingBlock.ACTIVE, active), 3);
     }
 }

@@ -211,10 +211,10 @@ class IC2RuntimeResourceCompilerTest {
 
     @Test
     void tintsOnlyTheWaterSheetLayer() {
-        assertEquals(0xFF3F76E4, OriginalVisualColors.miscResource("misc_resource/water_sheet", 0));
-        assertEquals(OriginalVisualColors.WHITE, OriginalVisualColors.miscResource("misc_resource/water_sheet", 1));
-        assertEquals(OriginalVisualColors.WHITE, OriginalVisualColors.miscResource("misc_resource/lava_sheet", 0));
-        assertEquals(OriginalVisualColors.WHITE, OriginalVisualColors.miscResource("misc_resource/iridium_ore", 0));
+        assertEquals(0xFF3F76E4, OriginalVisualColors.miscResource("water_sheet", 0));
+        assertEquals(OriginalVisualColors.WHITE, OriginalVisualColors.miscResource("water_sheet", 1));
+        assertEquals(OriginalVisualColors.WHITE, OriginalVisualColors.miscResource("lava_sheet", 0));
+        assertEquals(OriginalVisualColors.WHITE, OriginalVisualColors.miscResource("iridium_ore", 0));
         assertEquals(OriginalVisualColors.WHITE, OriginalVisualColors.miscResource(null, 0));
     }
 

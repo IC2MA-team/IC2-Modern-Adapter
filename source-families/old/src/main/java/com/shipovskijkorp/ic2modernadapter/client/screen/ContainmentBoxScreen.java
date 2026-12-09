@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** Original IC2 Containment Box GUI. */
 public final class ContainmentBoxScreen extends AbstractContainerScreen<ContainmentBoxMenu> {
     private static final ResourceLocation GUI = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/guicontainmentbox.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/guicontainmentbox.png"));
     private static final int GUI_WIDTH = 176;
     private static final int GUI_HEIGHT = 166;
 

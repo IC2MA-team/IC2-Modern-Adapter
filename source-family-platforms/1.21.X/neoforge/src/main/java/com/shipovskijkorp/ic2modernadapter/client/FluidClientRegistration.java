@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 
-@net.neoforged.fml.common.EventBusSubscriber(modid="ic2_modern_adapter", value=net.neoforged.api.distmarker.Dist.CLIENT)
+@net.neoforged.fml.common.EventBusSubscriber(modid="ic2ma", value=net.neoforged.api.distmarker.Dist.CLIENT)
 public final class FluidClientRegistration {
     @net.neoforged.bus.api.SubscribeEvent
     public static void setup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {

@@ -6,8 +6,8 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.resources.ResourceLocation;
 
 public final class NightVisionNetworking {
-    public static final ResourceLocation ID = new ResourceLocation("ic2_modern_adapter", "toggle_nightvision");
-    public static final ResourceLocation QUANTUM_ID = new ResourceLocation("ic2_modern_adapter", "quantum_input");
+    public static final ResourceLocation ID = new ResourceLocation("ic2ma", "toggle_nightvision");
+    public static final ResourceLocation QUANTUM_ID = new ResourceLocation("ic2ma", "quantum_input");
     private NightVisionNetworking() {}
     public static void register() {
         ServerPlayNetworking.registerGlobalReceiver(QUANTUM_ID, (server, player, handler, buf, responseSender) -> {

@@ -12,11 +12,10 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 
-@net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid="ic2_modern_adapter", bus=net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus.MOD, value=net.minecraftforge.api.distmarker.Dist.CLIENT)
+@net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid="ic2ma", bus=net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus.MOD, value=net.minecraftforge.api.distmarker.Dist.CLIENT)
 public final class FluidClientRegistration {
     @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void setup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {

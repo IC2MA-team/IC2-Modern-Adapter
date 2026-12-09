@@ -17,7 +17,7 @@ public final class RubberTreeGrowth {
 
     public static boolean grow(LevelAccessor level, BlockPos pos, RandomSource random, boolean natural) {
         if (level.isOutsideBuildHeight(pos) || level.isOutsideBuildHeight(pos.below())) return false;
-        BlockState sapling = IC2ContentRegistries.block("sapling").get().defaultBlockState();
+        BlockState sapling = IC2ContentRegistries.block("rubber_sapling").get().defaultBlockState();
         BlockState base = level.getBlockState(pos);
         if ((!base.isAir() && !base.is(sapling.getBlock())) || !sapling.canSurvive(level, pos)) return false;
         int clearance = 1;
@@ -29,7 +29,7 @@ public final class RubberTreeGrowth {
         if (height == 0) return false;
 
         BlockState wood = IC2ContentRegistries.block("rubber_wood").get().defaultBlockState();
-        BlockState leaves = IC2ContentRegistries.block("leaves").get().defaultBlockState()
+        BlockState leaves = IC2ContentRegistries.block("rubber_leaves").get().defaultBlockState()
                 .setValue(LeavesBlock.PERSISTENT, false).setValue(LeavesBlock.WATERLOGGED, false);
         if (natural && level instanceof net.minecraft.world.level.WorldGenLevel generation) {
             if (!generation.ensureCanWrite(pos) || !generation.ensureCanWrite(pos.offset(-2, 0, -2))

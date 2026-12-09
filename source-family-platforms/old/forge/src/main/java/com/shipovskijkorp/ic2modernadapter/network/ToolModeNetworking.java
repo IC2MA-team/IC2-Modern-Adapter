@@ -10,7 +10,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 public final class ToolModeNetworking {
     private static final String VERSION = "1";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation("ic2_modern_adapter", "tool_mode"), () -> VERSION, VERSION::equals, VERSION::equals);
+            new ResourceLocation("ic2ma", "tool_mode"), () -> VERSION, VERSION::equals, VERSION::equals);
     private ToolModeNetworking() {}
     public record Toggle() {}
     public static void register() {

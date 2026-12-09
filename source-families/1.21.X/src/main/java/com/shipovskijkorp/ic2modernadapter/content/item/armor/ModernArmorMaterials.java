@@ -1,6 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.content.item.armor;
 
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -20,7 +20,7 @@ public final class ModernArmorMaterials {
                             ArmorItem.Type.LEGGINGS, 5, ArmorItem.Type.BOOTS, 2),
                     9,
                     SoundEvents.ARMOR_EQUIP_IRON,
-                    () -> Ingredient.of(IC2VariantStacks.create("ingot/bronze")),
+                    () -> Ingredient.of(IC2Stacks.create("bronze_ingot")),
                     0.0F),
             Map.of(ArmorItem.Type.HELMET, 165, ArmorItem.Type.CHESTPLATE, 240,
                     ArmorItem.Type.LEGGINGS, 225, ArmorItem.Type.BOOTS, 195));
@@ -31,7 +31,7 @@ public final class ModernArmorMaterials {
                             ArmorItem.Type.LEGGINGS, 7, ArmorItem.Type.BOOTS, 4),
                     12,
                     SoundEvents.ARMOR_EQUIP_IRON,
-                    () -> Ingredient.of(IC2VariantStacks.create("crafting/alloy")),
+                    () -> Ingredient.of(IC2Stacks.create("mixed_metal_ingot")),
                     2.0F),
             Map.of(ArmorItem.Type.HELMET, 550, ArmorItem.Type.CHESTPLATE, 800,
                     ArmorItem.Type.LEGGINGS, 750, ArmorItem.Type.BOOTS, 650));
@@ -78,9 +78,9 @@ public final class ModernArmorMaterials {
                 equipSound,
                 repairIngredient,
                 name.equals("quantum")
-                        ? List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath("ic2", name), "", true),
-                                  new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath("ic2", name), "_overlay", false))
-                        : List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath("ic2", name))),
+                        ? List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath("ic2ma", name), "", true),
+                                  new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath("ic2ma", name), "_overlay", false))
+                        : List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath("ic2ma", name))),
                 toughness,
                 0.0F));
     }

@@ -2,7 +2,7 @@ package com.shipovskijkorp.ic2modernadapter.content.item.armor;
 
 import com.shipovskijkorp.ic2modernadapter.machine.CannerFluidContainers;
 import com.shipovskijkorp.ic2modernadapter.machine.Ic2FluidKind;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -12,10 +12,10 @@ public final class ArmorConsumables {
 
     public static boolean eatCans(Player player, int slot) {
         ItemStack food = player.getInventory().getItem(slot);
-        if (!"ic2:filled_tin_can".equals(CannerFluidContainers.itemId(food))) return false;
+        if (!"ic2ma:filled_tin_can".equals(CannerFluidContainers.itemId(food))) return false;
         int count = Math.min(food.getCount(), 20 - player.getFoodData().getFoodLevel());
         if (count <= 0) return false;
-        ItemStack empty = IC2VariantStacks.create("crafting/tin_can");
+        ItemStack empty = IC2Stacks.create("tin_can");
         if (empty.isEmpty()) return false;
         empty.setCount(count);
         if (!exchange(player, slot, count, empty)) return false;
@@ -26,7 +26,7 @@ public final class ArmorConsumables {
 
     public static boolean autoFeed(Player player) {
         for (int i = 0; i < player.getInventory().items.size(); i++) {
-            if ("ic2:filled_tin_can".equals(CannerFluidContainers.itemId(player.getInventory().getItem(i))))
+            if ("ic2ma:filled_tin_can".equals(CannerFluidContainers.itemId(player.getInventory().getItem(i))))
                 return eatCans(player, i);
         }
         return false;

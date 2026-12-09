@@ -1,9 +1,8 @@
 package com.shipovskijkorp.ic2modernadapter.client;
 
 import com.shipovskijkorp.ic2modernadapter.content.OriginalVisualColors;
-import com.shipovskijkorp.ic2modernadapter.content.block.LegacyVariantFacingBlock;
 import com.shipovskijkorp.ic2modernadapter.registry.IC2ContentRegistries;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 
 /** Client-only tint providers originally registered by IC2 code. */
@@ -11,29 +10,29 @@ public final class IC2PlaceholderColors {
     public static void register() {
         ColorProviderRegistry.BLOCK.register(
                 (state, level, pos, tintIndex) -> OriginalVisualColors.RUBBER_LEAVES,
-                IC2ContentRegistries.block("leaves").get());
+                IC2ContentRegistries.block("rubber_leaves").get());
         ColorProviderRegistry.BLOCK.register(
                 (state, level, pos, tintIndex) -> OriginalVisualColors.te(
-                        state.getValue(LegacyVariantFacingBlock.VARIANT)),
-                IC2ContentRegistries.block("te").get());
+                        com.shipovskijkorp.ic2modernadapter.content.ContentIdentity.blockPath(state)),
+                IC2ContentRegistries.blockGroup(com.shipovskijkorp.ic2modernadapter.content.NativeContent.Group.MACHINE));
 
         ColorProviderRegistry.ITEM.register(
                 (stack, tintIndex) -> OriginalVisualColors.RUBBER_LEAVES,
-                IC2ContentRegistries.item("leaves").get());
+                IC2ContentRegistries.item("rubber_leaves").get());
         ColorProviderRegistry.ITEM.register(
-                (stack, tintIndex) -> OriginalVisualColors.te(IC2VariantStacks.placementVariantIndex(stack)),
-                IC2ContentRegistries.item("te").get());
+                (stack, tintIndex) -> OriginalVisualColors.te(IC2Stacks.path(stack)),
+                IC2ContentRegistries.itemGroup(com.shipovskijkorp.ic2modernadapter.content.NativeContent.Group.MACHINE));
         ColorProviderRegistry.ITEM.register(
-                (stack, tintIndex) -> OriginalVisualColors.pipe(IC2VariantStacks.placementVariantIndex(stack)),
-                IC2ContentRegistries.item("pipe").get());
+                (stack, tintIndex) -> OriginalVisualColors.pipe(IC2Stacks.path(stack)),
+                IC2ContentRegistries.itemGroup(com.shipovskijkorp.ic2modernadapter.content.NativeContent.Group.TRANSPORT_PIPE));
         ColorProviderRegistry.ITEM.register(
                 (stack, tintIndex) -> OriginalVisualColors.cover(
-                        IC2VariantStacks.placementVariantIndex(stack), tintIndex),
-                IC2ContentRegistries.item("cover").get());
+                        IC2Stacks.path(stack), tintIndex),
+                IC2ContentRegistries.itemGroup(com.shipovskijkorp.ic2modernadapter.content.NativeContent.Group.COVER));
         ColorProviderRegistry.ITEM.register(
                 (stack, tintIndex) -> OriginalVisualColors.miscResource(
-                        IC2VariantStacks.variantKey(stack), tintIndex),
-                IC2ContentRegistries.item("misc_resource").get());
+                        IC2Stacks.path(stack), tintIndex),
+                IC2ContentRegistries.itemGroup(com.shipovskijkorp.ic2modernadapter.content.NativeContent.Group.MATERIAL));
     }
 
     private IC2PlaceholderColors() {

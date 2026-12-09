@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import org.junit.jupiter.api.Test;
+import com.shipovskijkorp.ic2modernadapter.content.ContentIds;
+import com.shipovskijkorp.ic2modernadapter.content.OriginalContentManifest;
 
 class MachineSpecTest {
     @Test
@@ -32,10 +34,9 @@ class MachineSpecTest {
     void resolvesOriginalBlockEntityPaths() {
         for (MachineSpec spec : MachineSpec.values()) {
             assertSame(spec, MachineSpec.fromBlockEntityPath(spec.blockEntityPath()));
-            assertSame(spec, MachineSpec.fromVariantKey(spec.variantKey()));
         }
         assertNull(MachineSpec.fromBlockEntityPath("generator"));
-        assertNull(MachineSpec.fromVariantKey("te/batbox"));
+        assertNull(MachineSpec.fromBlockEntityPath("batbox"));
     }
 
     private static void assertMachine(
@@ -51,9 +52,9 @@ class MachineSpecTest {
             MachineSpec.ProgressStyle progressStyle,
             MachineSpec.Kind kind) {
         assertEquals(path, spec.blockEntityPath());
-        assertEquals(variantKey, spec.variantKey());
-        assertEquals(variantIndex, spec.variantIndex());
-        assertEquals(legacyMeta, spec.legacyMeta());
+        assertEquals(variantKey, ContentIds.get(spec.contentPath()).originalKey());
+        assertEquals(variantIndex, ContentIds.get(spec.contentPath()).originalIndex());
+        assertEquals(legacyMeta, OriginalContentManifest.get().stackVariant(variantKey).legacyMeta());
         assertEquals(tier, spec.tier());
         assertEquals(euPerTick, spec.euPerTick());
         assertEquals(capacityEu, spec.capacityEu());

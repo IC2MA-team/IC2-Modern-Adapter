@@ -1,14 +1,14 @@
 package com.shipovskijkorp.ic2modernadapter.machine;
 
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import java.util.Locale;
 import net.minecraft.world.item.ItemStack;
 
 /** Original IC2 Metal Former operating modes. Order and event cycling match TileEntityMetalFormer. */
 public enum MetalFormerMode {
-    EXTRUDING(0, "metal_former_extruding.ini", "ic2.MetalFormer.gui.switch.Extruding", "cable/copper_0"),
-    ROLLING(1, "metal_former_rolling.ini", "ic2.MetalFormer.gui.switch.Rolling", null),
-    CUTTING(2, "metal_former_cutting.ini", "ic2.MetalFormer.gui.switch.Cutting", null);
+    EXTRUDING(0, "metal_former_extruding.ini", "ic2ma.MetalFormer.gui.switch.Extruding", "copper_cable"),
+    ROLLING(1, "metal_former_rolling.ini", "ic2ma.MetalFormer.gui.switch.Rolling", null),
+    CUTTING(2, "metal_former_cutting.ini", "ic2ma.MetalFormer.gui.switch.Cutting", null);
 
     private final int id;
     private final String sourcePrefix;
@@ -40,9 +40,9 @@ public enum MetalFormerMode {
 
     public ItemStack icon() {
         if (variantIcon != null) {
-            return IC2VariantStacks.create(variantIcon);
+            return IC2Stacks.create(variantIcon);
         }
-        String itemId = this == ROLLING ? "ic2:forge_hammer" : "ic2:cutter";
+        String itemId = this == ROLLING ? "ic2ma:forge_hammer" : "ic2ma:cutter";
         return com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeRuntime.stackForItemId(itemId);
     }
 

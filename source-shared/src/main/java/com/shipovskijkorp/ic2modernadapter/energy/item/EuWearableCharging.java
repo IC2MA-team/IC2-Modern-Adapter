@@ -1,6 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.energy.item;
 
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -18,7 +18,7 @@ public final class EuWearableCharging {
         ItemStack target = player.getItemBySlot(EquipmentSlot.CHEST);
         if (target.isEmpty()) return;
         Level level = player.level();
-        CompoundTag data = IC2VariantStacks.electricData(source);
+        CompoundTag data = IC2Stacks.electricData(source);
         double generated;
         if (solar) {
             if (!level.dimensionType().hasSkyLight()) return;
@@ -32,7 +32,7 @@ public final class EuWearableCharging {
             int x = (int)player.getX(), z = (int)player.getZ();
             if (!data.contains("x") || !data.contains("z") || player.isPassenger() || player.isInWater()) {
                 data.putInt("x", x); data.putInt("z", z);
-                IC2VariantStacks.setElectricData(source, data);
+                IC2Stacks.setElectricData(source, data);
                 return;
             }
             double distance = Math.hypot((double)x - data.getInt("x"), (double)z - data.getInt("z"));
@@ -48,7 +48,7 @@ public final class EuWearableCharging {
         double fraction = total - whole;
         if (fraction > 0) data.putDouble("ic2ma_fractional_generation", fraction);
         else data.remove("ic2ma_fractional_generation");
-        IC2VariantStacks.setElectricData(source, data);
+        IC2Stacks.setElectricData(source, data);
         if (whole > 0 && EuItemManager.charge(target, whole, Integer.MAX_VALUE, true, false) > 0) player.getInventory().setChanged();
     }
 }

@@ -12,9 +12,9 @@ import net.minecraft.world.entity.player.Inventory;
 /** Original IC2 Ore Washing Plant GUI. */
 public final class OreWashingPlantScreen extends AbstractContainerScreen<OreWashingPlantMenu> {
     private static final ResourceLocation GUI = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/guiorewashingplant.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/guiorewashingplant.png"));
     private static final ResourceLocation COMMON = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/common.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/common.png"));
     private static final int GUI_WIDTH = 176;
     private static final int GUI_HEIGHT = 166;
     private static final int ENERGY_X = 12;
@@ -49,7 +49,7 @@ public final class OreWashingPlantScreen extends AbstractContainerScreen<OreWash
         if (isHovering(ENERGY_X - 4, ENERGY_Y - 1, 16, 16, mouseX, mouseY)) {
             graphics.renderTooltip(this.font,
                     Component.literal(OriginalEnergyFormat.gauge(menu.getEuStored(), menu.getEuCapacity()))
-                            .append(Component.translatable("ic2.generic.text.EU")),
+                            .append(Component.translatable("ic2ma.generic.text.EU")),
                     mouseX, mouseY);
         }
         if (isHovering(TANK_X, TANK_Y, TANK_WIDTH, TANK_HEIGHT, mouseX, mouseY)) {

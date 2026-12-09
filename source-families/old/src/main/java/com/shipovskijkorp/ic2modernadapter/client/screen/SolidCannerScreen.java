@@ -12,9 +12,9 @@ import net.minecraft.world.entity.player.Inventory;
 /** Original IC2 Solid Canning Machine GUI. */
 public final class SolidCannerScreen extends AbstractContainerScreen<SolidCannerMenu> {
     private static final ResourceLocation GUI = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/guisolidcanner.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/guisolidcanner.png"));
     private static final ResourceLocation COMMON = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/common.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/common.png"));
     private static final int GUI_WIDTH = 176;
     private static final int GUI_HEIGHT = 166;
     private static final int ENERGY_X = 11;
@@ -44,7 +44,7 @@ public final class SolidCannerScreen extends AbstractContainerScreen<SolidCanner
         if (isHovering(ENERGY_X - 4, ENERGY_Y - 1, 16, 16, mouseX, mouseY)) {
             graphics.renderTooltip(this.font,
                     Component.literal(OriginalEnergyFormat.gauge(menu.getEuStored(), menu.getEuCapacity()))
-                            .append(Component.translatable("ic2.generic.text.EU")),
+                            .append(Component.translatable("ic2ma.generic.text.EU")),
                     mouseX, mouseY);
         }
     }

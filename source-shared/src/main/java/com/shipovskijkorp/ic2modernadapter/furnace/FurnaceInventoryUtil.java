@@ -1,16 +1,10 @@
 package com.shipovskijkorp.ic2modernadapter.furnace;
 
-import com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeStacks;
 import net.minecraft.world.item.ItemStack;
 
 final class FurnaceInventoryUtil {
     static boolean canStacksMerge(ItemStack left, ItemStack right) {
         if (left.isEmpty() || right.isEmpty() || left.getItem() != right.getItem()) {
-            return false;
-        }
-        String leftVariant = LegacyRecipeStacks.INSTANCE.variantKey(left);
-        String rightVariant = LegacyRecipeStacks.INSTANCE.variantKey(right);
-        if (leftVariant == null ? rightVariant != null : !leftVariant.equals(rightVariant)) {
             return false;
         }
         return left.getDamageValue() == right.getDamageValue();

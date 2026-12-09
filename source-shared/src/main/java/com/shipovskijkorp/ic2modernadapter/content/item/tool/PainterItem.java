@@ -1,8 +1,7 @@
 package com.shipovskijkorp.ic2modernadapter.content.item.tool;
 
 import com.shipovskijkorp.ic2modernadapter.content.item.LegacyTranslatedItem;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
-import java.util.function.Function;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -18,18 +17,18 @@ import net.minecraft.world.item.context.UseOnContext;
 
 /** IC2 paint roller; BCCE brush interaction semantics, original 32 paints per refill. */
 public final class PainterItem extends LegacyTranslatedItem {
-    public PainterItem(String path, Properties properties, Function<ItemStack, String> variants) {
-        super(path, properties.stacksTo(1), variants);
+    public PainterItem(String path, Properties properties) {
+        super(path, properties.stacksTo(1));
     }
     public static DyeColor color(ItemStack stack) {
-        String key = IC2VariantStacks.variantKey(stack);
-        if (key == null || !key.startsWith("painter/")) return null;
-        String suffix = key.substring("painter/".length());
+        String key = IC2Stacks.path(stack);
+        if (key == null || !key.endsWith("_painter")) return null;
+        String suffix = key.substring(0, key.length() - "_painter".length());
         for (DyeColor dye : DyeColor.values()) if (dye.getName().equals(suffix)) return dye;
         return null;
     }
     public static int used(ItemStack stack) {
-        return Math.max(0, Math.min(ElectricToolRules.paintUses() - 1, IC2VariantStacks.electricData(stack).getInt("paintUsed")));
+        return Math.max(0, Math.min(ElectricToolRules.paintUses() - 1, IC2Stacks.electricData(stack).getInt("paintUsed")));
     }
     @Override public boolean isBarVisible(ItemStack stack) { return color(stack) != null && used(stack) > 0; }
     @Override public int getBarWidth(ItemStack stack) { return Math.round(13F * (ElectricToolRules.paintUses() - used(stack)) / ElectricToolRules.paintUses()); }
@@ -56,20 +55,20 @@ public final class PainterItem extends LegacyTranslatedItem {
     private static void spend(Player player, InteractionHand hand, DyeColor color) {
         if (player.getAbilities().instabuild) return;
         ItemStack stack = player.getItemInHand(hand);
-        var tag = IC2VariantStacks.electricData(stack);
+        var tag = IC2Stacks.electricData(stack);
         int next = used(stack) + 1;
         if (next >= ElectricToolRules.paintUses()) {
             boolean refill = tag.getBoolean("autoRefill") && consumeDye(player, color);
             if (refill) {
                 tag.remove("paintUsed");
-                IC2VariantStacks.setElectricData(stack, tag);
+                IC2Stacks.setElectricData(stack, tag);
             } else {
                 // Replace the variant identity, but keep custom name and unrelated stack data.
-                ToolVersionSupport.clearPainter(stack);
+                player.setItemInHand(hand, ToolVersionSupport.clearPainter(stack));
             }
         } else {
             tag.putInt("paintUsed", next);
-            IC2VariantStacks.setElectricData(stack, tag);
+            IC2Stacks.setElectricData(stack, tag);
         }
         player.getInventory().setChanged();
         player.inventoryMenu.broadcastChanges();

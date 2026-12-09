@@ -1,10 +1,8 @@
 package com.shipovskijkorp.ic2modernadapter.machine;
 
-import com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeRuntime;
 import com.shipovskijkorp.ic2modernadapter.fluid.Ic2FluidSpec;
 import com.shipovskijkorp.ic2modernadapter.content.item.FoamCharge;
 import com.shipovskijkorp.ic2modernadapter.content.item.FoamSprayerItem;
-import com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeStacks;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +28,7 @@ public final class CannerFluidContainers {
         }
         String id = itemId(stack);
         for (Ic2FluidSpec spec : Ic2FluidSpec.values()) {
-            if (id.equals("ic2:" + spec.bucketPath())) {
+            if (id.equals("ic2ma:" + spec.bucketPath())) {
                 return new DrainResult(Ic2FluidKind.byKey(spec.path()), CELL_AMOUNT_MB, item("minecraft:bucket"));
             }
         }
@@ -43,15 +41,11 @@ public final class CannerFluidContainers {
     }
 
     private static DrainResult drainFluidCell(ItemStack stack) {
-        String variant = LegacyRecipeStacks.INSTANCE.variantKey(stack);
-        if (variant == null || !variant.startsWith("fluid_cell/") || "fluid_cell/empty".equals(variant)) {
-            return null;
-        }
-        Ic2FluidKind fluid = Ic2FluidKind.byKey(variant.substring("fluid_cell/".length()));
+        Ic2FluidKind fluid = fluidOfCell(stack);
         if (fluid.isEmpty()) {
             return null;
         }
-        return new DrainResult(fluid, CELL_AMOUNT_MB, LegacyRecipeStacks.INSTANCE.createVariant("fluid_cell/empty"));
+        return new DrainResult(fluid, CELL_AMOUNT_MB, item("ic2ma:empty_fluid_cell"));
     }
 
     public static FillResult fill(ItemStack stack, Ic2FluidKind fluid, int availableMb) {
@@ -79,11 +73,11 @@ public final class CannerFluidContainers {
             }
             Ic2FluidSpec spec = Ic2FluidSpec.find(fluid.key());
             if (spec == null) return null;
-            ItemStack bucket = item("ic2:" + spec.bucketPath());
+            ItemStack bucket = item("ic2ma:" + spec.bucketPath());
             return bucket.isEmpty() ? null : new FillResult(fluid, CELL_AMOUNT_MB, bucket);
         }
-        String variant = LegacyRecipeStacks.INSTANCE.variantKey(stack);
-        if ("fluid_cell/empty".equals(variant)) {
+        String variant = com.shipovskijkorp.ic2modernadapter.content.ContentIdentity.itemPath(stack);
+        if ("empty_fluid_cell".equals(variant)) {
             return new FillResult(fluid, CELL_AMOUNT_MB, fluidCell(fluid));
         }
         return null;
@@ -95,14 +89,24 @@ public final class CannerFluidContainers {
         }
         if (stack.getItem() instanceof FoamSprayerItem) return FoamCharge.get(stack) < FoamSprayerItem.CAPACITY;
         return "minecraft:bucket".equals(itemId(stack))
-                || "fluid_cell/empty".equals(LegacyRecipeStacks.INSTANCE.variantKey(stack));
+                || "empty_fluid_cell".equals(com.shipovskijkorp.ic2modernadapter.content.ContentIdentity.itemPath(stack));
+    }
+
+    public static Ic2FluidKind fluidOfCell(ItemStack stack) {
+        return fluidForPath(com.shipovskijkorp.ic2modernadapter.content.ContentIdentity.itemPath(stack));
+    }
+
+    public static Ic2FluidKind fluidForPath(String path) {
+        if (!com.shipovskijkorp.ic2modernadapter.content.NativeContent.inGroup(path,
+                com.shipovskijkorp.ic2modernadapter.content.NativeContent.Group.FLUID_CELL)) return Ic2FluidKind.EMPTY;
+        return Ic2FluidKind.byKey(path.substring(0, path.length() - "_fluid_cell".length()));
     }
 
     public static ItemStack fluidCell(Ic2FluidKind fluid) {
         if (fluid == null || fluid.isEmpty()) {
-            return LegacyRecipeStacks.INSTANCE.createVariant("fluid_cell/empty");
+            return item("ic2ma:empty_fluid_cell");
         }
-        return LegacyRecipeRuntime.createResult("fluid_cell:" + fluid.key(), 1, LegacyRecipeStacks.INSTANCE);
+        return item("ic2ma:" + fluid.key() + "_fluid_cell");
     }
 
     public static ItemStack representativeFluidStack(Ic2FluidKind fluid) {

@@ -10,10 +10,10 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class CableCarrierBlock extends CableBlock {
     public CableCarrierBlock(
             Properties properties,
-            Function<ItemStack, String> itemVariantResolver,
+            EuCableVariant cableType,
             Function<String, ItemStack> variantStackFactory,
             CableEntityFactory cableEntityFactory) {
-        super(properties, itemVariantResolver, variantStackFactory, cableEntityFactory);
+        super(properties, cableType, variantStackFactory, cableEntityFactory);
     }
 
     @Override

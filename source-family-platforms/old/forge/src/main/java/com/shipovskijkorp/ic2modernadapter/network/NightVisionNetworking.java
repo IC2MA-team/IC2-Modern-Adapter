@@ -11,7 +11,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 public final class NightVisionNetworking {
     private static final String VERSION = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation("ic2_modern_adapter", "nightvision"), () -> VERSION, VERSION::equals, VERSION::equals);
+            new ResourceLocation("ic2ma", "nightvision"), () -> VERSION, VERSION::equals, VERSION::equals);
     private NightVisionNetworking() {}
     public record Toggle() {}
     public record QuantumInput(int flags) {}

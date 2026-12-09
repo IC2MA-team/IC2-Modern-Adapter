@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 /** IC2 Experimental 2.8.222 Generator GUI recreated from guidef/generator.xml and common.png. */
 public final class GeneratorScreen extends AbstractContainerScreen<GeneratorMenu> {
-    private static final ResourceLocation COMMON = new ResourceLocation("ic2", "textures/gui/common.png");
+    private static final ResourceLocation COMMON = new ResourceLocation("ic2ma", "textures/gui/common.png");
     private static final int GUI_WIDTH = 176;
     private static final int GUI_HEIGHT = 166;
     private static final int ENERGY_X = 100;
@@ -41,7 +41,7 @@ public final class GeneratorScreen extends AbstractContainerScreen<GeneratorMenu
             graphics.renderTooltip(
                     this.font,
                     Component.literal(OriginalEnergyFormat.gauge(menu.getEuStored(), menu.getEuCapacity()))
-                            .append(Component.translatable("ic2.generic.text.EU")),
+                            .append(Component.translatable("ic2ma.generic.text.EU")),
                     mouseX,
                     mouseY);
         }

@@ -83,7 +83,7 @@ public final class IC2RuntimeResources {
     }
 
     private static ResourceLocation id(String path) {
-        return new ResourceLocation("ic2_modern_adapter", path);
+        return new ResourceLocation("ic2ma", path);
     }
 
     private static ResourceLocation ic2(String path) {

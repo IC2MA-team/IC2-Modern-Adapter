@@ -2,7 +2,7 @@ package com.shipovskijkorp.ic2modernadapter.compat.jei;
 
 import com.shipovskijkorp.ic2modernadapter.machine.CannerBottleRecipeDefinition;
 import com.shipovskijkorp.ic2modernadapter.machine.MachineSpec;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import java.util.Objects;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -19,12 +19,12 @@ import net.minecraft.resources.ResourceLocation;
 /** Compact JEI category for Solid Canning Machine recipes. */
 public final class SolidCannerJeiCategory implements IRecipeCategory<CannerBottleRecipeDefinition> {
     public static final RecipeType<CannerBottleRecipeDefinition> SOLID_CANNING = RecipeType.create(
-            "ic2_modern_adapter", "solid_canner", CannerBottleRecipeDefinition.class);
+            "ic2ma", "solid_canner", CannerBottleRecipeDefinition.class);
 
     private static final ResourceLocation COMMON = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/common.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/common.png"));
     private static final ResourceLocation CANNER_ARROW = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/overlay/canner_arrow.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/overlay/canner_arrow.png"));
     private static final int TEX = 256;
     private static final int WIDTH = 160;
     private static final int HEIGHT = 60;
@@ -34,7 +34,7 @@ public final class SolidCannerJeiCategory implements IRecipeCategory<CannerBottl
 
     public SolidCannerJeiCategory(IGuiHelper guiHelper) {
         this.background = guiHelper.createBlankDrawable(WIDTH, HEIGHT);
-        this.icon = guiHelper.createDrawableItemStack(IC2VariantStacks.create(MachineSpec.SOLID_CANNER.variantKey()));
+        this.icon = guiHelper.createDrawableItemStack(IC2Stacks.create(MachineSpec.SOLID_CANNER.contentPath()));
     }
 
     @Override

@@ -10,15 +10,15 @@ import net.minecraft.world.entity.player.Inventory;
 
 /** Original GUI is supplied only by the user's runtime archive. */
 public final class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
-    private static final ResourceLocation ELECTRIC = ResourceLocation.tryParse("ic2:textures/gui/guinuclearreactor.png");
-    private static final ResourceLocation FLUID = ResourceLocation.tryParse("ic2:textures/gui/guinuclearreactorfluid.png");
+    private static final ResourceLocation ELECTRIC = ResourceLocation.tryParse("ic2ma:textures/gui/guinuclearreactor.png");
+    private static final ResourceLocation FLUID = ResourceLocation.tryParse("ic2ma:textures/gui/guinuclearreactorfluid.png");
     public ReactorScreen(ReactorMenu menu, Inventory inv, Component title) {
         super(menu, inv, title); imageWidth=212; imageHeight=243;
     }
     @Override protected void init() { super.init(); titleLabelX=(imageWidth-font.width(title))/2; titleLabelY=6; }
     @Override protected void renderLabels(GuiGraphics graphics,int mouseX,int mouseY) {
         graphics.drawString(font,title,titleLabelX,titleLabelY,0x404040,false);
-        graphics.drawString(font,menu.fluidMode() ? Component.translatable("ic2.NuclearReactor.gui.info.HUoutput",menu.emittedHu()) : Component.translatable("ic2.NuclearReactor.gui.info.EUoutput",menu.output()),107,139,0x57595A,false);
+        graphics.drawString(font,menu.fluidMode() ? Component.translatable("ic2ma.NuclearReactor.gui.info.HUoutput",menu.emittedHu()) : Component.translatable("ic2ma.NuclearReactor.gui.info.EUoutput",menu.output()),107,139,0x57595A,false);
     }
     @Override public void render(GuiGraphics graphics,int mouseX,int mouseY,float partialTick) {
         renderBackground(graphics);

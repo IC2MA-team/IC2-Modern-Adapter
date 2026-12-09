@@ -3,7 +3,6 @@ package com.shipovskijkorp.ic2modernadapter.content.item.tool;
 import com.shipovskijkorp.ic2modernadapter.content.item.EuElectricItem;
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuElectricItemSpec;
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuItemManager;
-import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -32,8 +31,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Powered drill, chainsaw, hoe and Nano Saber. All EU transfers go through the shared manager. */
 public final class ElectricMiningToolItem extends EuElectricItem {
     private final ElectricToolRules rules;
-    public ElectricMiningToolItem(String path, EuElectricItemSpec spec, Properties properties, Function<ItemStack, String> variants) {
-        super(path, spec, ToolVersionSupport.toolProperties(properties.stacksTo(1), ElectricToolRules.valueOf(spec.name())), variants);
+    public ElectricMiningToolItem(String path, EuElectricItemSpec spec, Properties properties) {
+        super(path, spec, ToolVersionSupport.toolProperties(properties.stacksTo(1), ElectricToolRules.valueOf(spec.name())));
         this.rules = ElectricToolRules.valueOf(spec.name());
     }
     public ElectricToolRules rules() { return rules; }
@@ -189,9 +188,9 @@ public final class ElectricMiningToolItem extends EuElectricItem {
         boolean value = !ToolData.flag(stack, key);
         ToolData.flag(stack, key, value);
         if (rules == ElectricToolRules.IRIDIUM_DRILL) ToolVersionSupport.ensureIridiumEnchantments(stack, player.level(), value);
-        player.displayClientMessage(Component.translatable("ic2.tooltip.mode", Component.translatable(value
-                ? rules == ElectricToolRules.CHAINSAW ? "ic2.tooltip.mode.noShear" : "ic2.tooltip.mode.silkTouch"
-                : "ic2.tooltip.mode.normal")), true);
+        player.displayClientMessage(Component.translatable("ic2ma.tooltip.mode", Component.translatable(value
+                ? rules == ElectricToolRules.CHAINSAW ? "ic2ma.tooltip.mode.noShear" : "ic2ma.tooltip.mode.silkTouch"
+                : "ic2ma.tooltip.mode.normal")), true);
         return true;
     }
     public boolean isShearingEnabled(ItemStack stack) { return rules == ElectricToolRules.CHAINSAW && !shearDisabled(stack); }

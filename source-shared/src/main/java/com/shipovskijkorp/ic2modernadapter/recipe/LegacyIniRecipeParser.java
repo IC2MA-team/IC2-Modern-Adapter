@@ -1,6 +1,7 @@
 package com.shipovskijkorp.ic2modernadapter.recipe;
 
 import com.shipovskijkorp.ic2modernadapter.content.OriginalContentManifest;
+import com.shipovskijkorp.ic2modernadapter.content.ContentIds;
 import com.shipovskijkorp.ic2modernadapter.content.VanillaBasalt;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -179,13 +180,29 @@ public final class LegacyIniRecipeParser {
         String[] alternatives = value.split("\\|", -1);
         List<String> normalized = new ArrayList<>(alternatives.length);
         for (String alternative : alternatives) {
-            normalized.add(normalizeSingle(alternative.trim(), false));
+            normalized.add(remapToken(normalizeSingle(alternative.trim(), false)));
         }
         return String.join("|", normalized);
     }
 
     public static String normalizeOutput(String raw) {
-        return normalizeSingle(raw.trim(), true);
+        return remapToken(normalizeSingle(raw.trim(), true));
+    }
+
+    private static String remapToken(String token) {
+        if (token.startsWith("variant:")) return "item:" + ContentIds.itemId(token.substring(8));
+        if (token.startsWith("fluid_cell:")) return "item:" + ContentIds.itemId("fluid_cell/" + token.substring(11));
+        if (token.startsWith("item:ic2:")) {
+            String root = token.substring(9);
+            var group = ContentIds.group(root).stream().filter(ContentIds.Entry::item).toList();
+            if (group.size() > 1) return group.stream().map(entry -> "item:ic2ma:" + entry.id()).collect(java.util.stream.Collectors.joining("|"));
+            return "item:" + ContentIds.itemId(root);
+        }
+        if (token.startsWith("damage:ic2:")) {
+            int split = token.lastIndexOf('/');
+            return "damage:" + ContentIds.itemId(token.substring(11, split)) + token.substring(split);
+        }
+        return token;
     }
 
     private static String normalizeSingle(String raw, boolean output) {
@@ -316,26 +333,25 @@ public final class LegacyIniRecipeParser {
         if ("trapdoor".equals(path)) {
             return "item:minecraft:oak_trapdoor";
         }
-        if ("carpet".equals(path)) {
-            return meta == null || "0".equals(meta)
-                    ? "item:minecraft:white_carpet"
-                    : "legacy:carpet/" + meta;
-        }
-        if ("wool".equals(path)) {
-            return "*".equals(meta) ? "tag:minecraft:wool" : "legacy:wool/" + (meta == null ? "0" : meta);
+        if ("carpet".equals(path) || "wool".equals(path)) {
+            if ("*".equals(meta)) return "tag:minecraft:" + (path.equals("wool") ? "wool" : "wool_carpets");
+            String color = legacyColor(meta == null ? 0 : Integer.parseInt(meta));
+            return "item:minecraft:" + color + "_" + path;
         }
         if ("tallgrass".equals(path)) {
-            return "legacy:tallgrass/" + (meta == null ? "0" : meta);
+            if ("*".equals(meta)) return vanillaAlternatives("short_grass", "grass", "fern", "dead_bush");
+            return switch (meta == null ? "0" : meta) {
+                case "0" -> "item:minecraft:dead_bush";
+                case "1" -> vanillaAlternatives("short_grass", "grass");
+                case "2" -> "item:minecraft:fern";
+                default -> throw new IllegalArgumentException("Unknown tallgrass metadata " + meta);
+            };
         }
         if ("stone".equals(path) && "*".equals(meta)) {
-            return "legacy:stone/*";
+            return vanillaAlternatives("stone", "granite", "polished_granite", "diorite", "polished_diorite", "andesite", "polished_andesite");
         }
-        if ("dirt".equals(path) && "*".equals(meta)) {
-            return "legacy:dirt/*";
-        }
-        if ("sand".equals(path) && "*".equals(meta)) {
-            return "legacy:sand/*";
-        }
+        if ("dirt".equals(path) && "*".equals(meta)) return vanillaAlternatives("dirt", "coarse_dirt", "podzol");
+        if ("sand".equals(path) && "*".equals(meta)) return vanillaAlternatives("sand", "red_sand");
         if ("log".equals(path)) {
             if ("*".equals(meta) || meta == null) {
                 return "tag:minecraft:logs";
@@ -370,6 +386,15 @@ public final class LegacyIniRecipeParser {
             };
         }
         return "item:" + id;
+    }
+
+    private static String vanillaAlternatives(String... paths) {
+        return java.util.Arrays.stream(paths).map(path -> "item:minecraft:" + path).collect(java.util.stream.Collectors.joining("|"));
+    }
+
+    private static String legacyColor(int index) {
+        return List.of("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray",
+                "cyan", "purple", "blue", "brown", "green", "red", "black").get(index);
     }
 
     private static ParsedItem parseItemRef(String raw) {
@@ -408,6 +433,10 @@ public final class LegacyIniRecipeParser {
 
     static String normalizeFluidName(String fluid) {
         return switch (fluid) {
+            case "ic2uu_matter" -> "uu_matter";
+            case "ic2construction_foam" -> "construction_foam";
+            case "ic2creosote" -> "creosote";
+            case "ic2milk" -> "milk";
             case "ic2coolant" -> "coolant";
             case "ic2weed_ex" -> "weed_ex";
             case "ic2hot_coolant" -> "hot_coolant";

@@ -13,8 +13,8 @@ public final class ForgeReactorPart extends ReactorPartBlockEntity {
     private LazyOptional<IFluidHandler> fluids = LazyOptional.of(() -> new ReactorFluidHandler(this));
     public ForgeReactorPart(BlockEntityType<?> type, BlockPos pos, BlockState state) { super(type,pos,state); }
     @Override public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
-        int variant = ReactorStructure.variant(getBlockState());
-        if (cap == ForgeCapabilities.FLUID_HANDLER && (variant == ReactorStructure.CHAMBER || variant == ReactorStructure.FLUID_PORT)) return fluids.cast();
+        ReactorStructure.Kind variant = ReactorStructure.kind(getBlockState());
+        if (cap == ForgeCapabilities.FLUID_HANDLER && (variant == ReactorStructure.Kind.CHAMBER || variant == ReactorStructure.Kind.FLUID_PORT)) return fluids.cast();
         return super.getCapability(cap,side);
     }
     @Override public void invalidateCaps() { super.invalidateCaps(); fluids.invalidate(); }

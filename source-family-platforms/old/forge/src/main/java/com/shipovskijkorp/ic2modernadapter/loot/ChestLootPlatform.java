@@ -16,7 +16,7 @@ public final class ChestLootPlatform {
         ResourceLocation id = event.getName();
         if (OriginalChestLoot.applies(id) && event.getTable().getPool("ic2ma_original_chest") == null) {
             event.getTable().addPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1)).name("ic2ma_original_chest")
-                    .add(LootTableReference.lootTableReference(new ResourceLocation("ic2_modern_adapter", id.getPath())))
+                    .add(LootTableReference.lootTableReference(new ResourceLocation("ic2ma", id.getPath())))
                     .build());
         }
     }

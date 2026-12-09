@@ -17,7 +17,7 @@ import net.minecraft.world.entity.LivingEntity;
 public final class RadiationPlatform {
     private static final ResourceKey<MobEffect> RADIATION = ResourceKey.create(
             Registries.MOB_EFFECT,
-            Objects.requireNonNull(ResourceLocation.tryParse("ic2:radiation")));
+            Objects.requireNonNull(ResourceLocation.tryParse("ic2ma:radiation")));
 
     public static void applyTo(LivingEntity entity, int durationTicks, int amplifier) {
         if (durationTicks <= 0) {

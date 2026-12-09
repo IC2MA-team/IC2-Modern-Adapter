@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "ic2_modern_adapter:deepslate_tin_ore"
+    "ic2ma:deepslate_tin_ore",
+    "ic2ma:tin_ore"
   ]
 }

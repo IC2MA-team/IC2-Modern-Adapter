@@ -33,8 +33,8 @@ repositories {
     }
 }
 mixin {
-    add sourceSets.main, 'ic2_modern_adapter.forge.refmap.json'
-    config 'ic2_modern_adapter.forge.mixins.json'
+    add sourceSets.main, 'ic2ma.forge.refmap.json'
+    config 'ic2ma.forge.mixins.json'
 }
 dependencies {
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
@@ -42,7 +42,7 @@ dependencies {
     compileOnly fg.deobf(cfg.jei)
     runtimeOnly fg.deobf(cfg.jei)
 }
-tasks.named('jar') { manifest.attributes('MixinConfigs': 'ic2_modern_adapter.forge.mixins.json') }
+tasks.named('jar') { manifest.attributes('MixinConfigs': 'ic2ma.forge.mixins.json') }
 // Collect only after ForgeGradle has reobfuscated the production jar.
 tasks.named('jar') { finalizedBy 'reobfJar' }
 tasks.named('assemble') { dependsOn 'reobfJar' }

@@ -1,6 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.content.item.tool;
 
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.Ingredient;
 
@@ -35,6 +35,6 @@ public enum BronzeToolMaterial implements Tier {
 
     @Override
     public Ingredient getRepairIngredient() {
-        return Ingredient.of(IC2VariantStacks.create("ingot/bronze"));
+        return Ingredient.of(IC2Stacks.create("bronze_ingot"));
     }
 }

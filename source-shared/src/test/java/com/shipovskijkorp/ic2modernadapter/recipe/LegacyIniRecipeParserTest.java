@@ -17,8 +17,8 @@ final class LegacyIniRecipeParserTest {
 
         assertEquals(2, recipes.size());
         assertEquals(LegacyRecipeDefinition.Kind.SHAPED, recipes.get(0).kind());
-        assertEquals("item:ic2:cutter", recipes.get(0).output());
-        assertEquals("item:ic2:forge_hammer", recipes.get(1).output());
+        assertEquals("item:ic2ma:cutter", recipes.get(0).output());
+        assertEquals("item:ic2ma:forge_hammer", recipes.get(1).output());
     }
 
     @Test
@@ -49,9 +49,9 @@ final class LegacyIniRecipeParserTest {
             assertEquals("item:minecraft:basalt", LegacyIniRecipeParser.normalizeIngredient(old));
             assertEquals("item:minecraft:basalt", LegacyIniRecipeParser.normalizeOutput(old));
         }
-        assertEquals("variant:resource/lead_ore", LegacyIniRecipeParser.normalizeIngredient("ic2:resource@2"));
-        assertEquals("variant:resource/tin_ore", LegacyIniRecipeParser.normalizeIngredient("ic2:resource#tin_ore"));
-        assertEquals("item:ic2:resource", LegacyIniRecipeParser.normalizeIngredient("ic2:resource@*"));
+        assertEquals("item:ic2ma:lead_ore", LegacyIniRecipeParser.normalizeIngredient("ic2:resource@2"));
+        assertEquals("item:ic2ma:tin_ore", LegacyIniRecipeParser.normalizeIngredient("ic2:resource#tin_ore"));
+        assertEquals("item:ic2ma:lead_ore|item:ic2ma:tin_ore|item:ic2ma:uranium_ore|item:ic2ma:bronze_block|item:ic2ma:lead_block|item:ic2ma:steel_block|item:ic2ma:tin_block|item:ic2ma:uranium_block|item:ic2ma:reinforced_stone|item:ic2ma:machine_casing|item:ic2ma:advanced_machine_casing|item:ic2ma:reactor_vessel|item:ic2ma:silver_block|item:ic2ma:silver_ore", LegacyIniRecipeParser.normalizeIngredient("ic2:resource@*"));
     }
 
     @Test
@@ -60,8 +60,8 @@ final class LegacyIniRecipeParserTest {
                 "\"A\" A:minecraft:stone@* = ic2:jetpack@27\n" +
                 "\"U\" U:ic2:uranium_fuel_rod@0 = ic2:dual_uranium_fuel_rod\n"));
 
-        assertEquals("damage:ic2:jetpack/27", recipes.get(0).output());
-        assertEquals("damage:ic2:uranium_fuel_rod/0", recipes.get(1).ingredients().get(0));
+        assertEquals("damage:ic2ma:jetpack/27", recipes.get(0).output());
+        assertEquals("damage:ic2ma:uranium_fuel_rod/0", recipes.get(1).ingredients().get(0));
     }
 
     @Test
@@ -70,7 +70,7 @@ final class LegacyIniRecipeParserTest {
                 "OreDict:plateCopper OreDict:craftingToolWireCutter = ic2:cable#type:copper,insulation:0*2\n"))
                 .get(0);
         assertEquals(List.of("ore:plateCopper", "ore:craftingToolWireCutter"), recipe.ingredients());
-        assertEquals("variant:cable/copper_0", recipe.output());
+        assertEquals("item:ic2ma:copper_cable", recipe.output());
         assertEquals(2, recipe.outputCount());
     }
 
@@ -80,7 +80,7 @@ final class LegacyIniRecipeParserTest {
                 "minecraft:redstone @filler*10000 = ic2:rsh_condensator\n")).get(0);
         assertEquals(LegacyRecipeDefinition.Kind.FILLER, filler.kind());
         assertEquals(10_000, filler.fillerAmount());
-        assertEquals("item:ic2:rsh_condensator", filler.output());
+        assertEquals("item:ic2ma:rsh_condensator", filler.output());
     }
 
     @Test

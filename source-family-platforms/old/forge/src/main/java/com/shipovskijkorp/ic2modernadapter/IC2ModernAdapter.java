@@ -19,7 +19,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 @Mod(IC2ModernAdapter.MOD_ID)
 public final class IC2ModernAdapter {
-    public static final String MOD_ID = "ic2_modern_adapter";
+    public static final String MOD_ID = "ic2ma";
 
     public IC2ModernAdapter() {
         var modEventBus = FMLJavaModLoadingContext.get().getModEventBus();

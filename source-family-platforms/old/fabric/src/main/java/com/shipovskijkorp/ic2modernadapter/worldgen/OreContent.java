@@ -1,6 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.worldgen;
 
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.Registry;
@@ -15,13 +15,12 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 
 /** Adapter-owned deepslate ores and the old stone-silver ID kept for save compatibility. */
 public final class OreContent {
-    private static final String MOD_ID = "ic2_modern_adapter";
+    private static final String MOD_ID = "ic2ma";
     private static final List<Item> CREATIVE_ITEMS = new ArrayList<>();
     private static boolean registered;
 
     public static synchronized void register() {
         if (registered) return;
-        registerOre("silver_ore", false);
         registerOre("deepslate_silver_ore", true);
         registerOre("deepslate_tin_ore", true);
         registerOre("deepslate_lead_ore", true);
@@ -40,7 +39,7 @@ public final class OreContent {
 
     public static List<ItemStack> creativeItems() {
         List<ItemStack> result = new ArrayList<>();
-        result.add(IC2VariantStacks.create(SilverOreVariant.KEY));
+        result.add(IC2Stacks.create("silver_ore"));
         for (Item item : CREATIVE_ITEMS) {
             if (!"silver_ore".equals(BuiltInRegistries.ITEM.getKey(item).getPath())) {
                 result.add(new ItemStack(item));

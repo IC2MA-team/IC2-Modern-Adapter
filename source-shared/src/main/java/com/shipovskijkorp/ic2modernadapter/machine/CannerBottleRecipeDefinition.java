@@ -1,7 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.machine;
 
 import com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeRuntime;
-import com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeStacks;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -28,22 +27,22 @@ public record CannerBottleRecipeDefinition(
                 && fillStack != null
                 && containerStack.getCount() >= containerCount
                 && fillStack.getCount() >= fillCount
-                && LegacyRecipeRuntime.matchesIngredient(container, containerStack, LegacyRecipeStacks.INSTANCE)
-                && LegacyRecipeRuntime.matchesIngredient(fill, fillStack, LegacyRecipeStacks.INSTANCE);
+                && LegacyRecipeRuntime.matchesIngredient(container, containerStack)
+                && LegacyRecipeRuntime.matchesIngredient(fill, fillStack);
     }
 
     public boolean matchesContainer(ItemStack stack) {
         return stack != null && stack.getCount() >= containerCount
-                && LegacyRecipeRuntime.matchesIngredient(container, stack, LegacyRecipeStacks.INSTANCE);
+                && LegacyRecipeRuntime.matchesIngredient(container, stack);
     }
 
     public boolean matchesFill(ItemStack stack) {
         return stack != null && stack.getCount() >= fillCount
-                && LegacyRecipeRuntime.matchesIngredient(fill, stack, LegacyRecipeStacks.INSTANCE);
+                && LegacyRecipeRuntime.matchesIngredient(fill, stack);
     }
 
     public ItemStack createOutput() {
-        return LegacyRecipeRuntime.createResult(output, outputCount, LegacyRecipeStacks.INSTANCE);
+        return LegacyRecipeRuntime.createResult(output, outputCount);
     }
 
     public List<ItemStack> displayContainerStacks() {
@@ -55,7 +54,7 @@ public record CannerBottleRecipeDefinition(
     }
 
     private static List<ItemStack> displayStacks(String token, int count) {
-        Ingredient ingredient = LegacyRecipeRuntime.representativeIngredient(token, LegacyRecipeStacks.INSTANCE);
+        Ingredient ingredient = LegacyRecipeRuntime.representativeIngredient(token);
         List<ItemStack> result = new ArrayList<>();
         for (ItemStack stack : Arrays.asList(ingredient.getItems())) {
             if (stack.isEmpty()) {

@@ -15,7 +15,7 @@ import net.minecraft.world.item.Items;
 /** IC2 Electric Furnace GUI using the original IC2 layout. */
 public final class ElectricFurnaceScreen extends AbstractContainerScreen<ElectricFurnaceMenu> {
     private static final ResourceLocation COMMON = Objects.requireNonNull(
-            ResourceLocation.tryParse("ic2:textures/gui/common.png"));
+            ResourceLocation.tryParse("ic2ma:textures/gui/common.png"));
     private static final int GUI_WIDTH = 176;
     private static final int GUI_HEIGHT = 166;
     private static final int XP_BUTTON_ID = 0;
@@ -52,14 +52,14 @@ public final class ElectricFurnaceScreen extends AbstractContainerScreen<Electri
         renderXpIcon(graphics);
         renderTooltip(graphics, mouseX, mouseY);
         if (isHovering(XP_BUTTON_X, XP_BUTTON_Y, XP_BUTTON_SIZE, XP_BUTTON_SIZE, mouseX, mouseY)) {
-            graphics.renderTooltip(this.font, Component.translatable("ic2.IronFurnace.gui.xp"), mouseX, mouseY);
+            graphics.renderTooltip(this.font, Component.translatable("ic2ma.IronFurnace.gui.xp"), mouseX, mouseY);
         }
 
         if (isHovering(ENERGY_X - 4, ENERGY_Y - 1, 16, 16, mouseX, mouseY)) {
             graphics.renderTooltip(
                     this.font,
                     Component.literal(OriginalEnergyFormat.gauge(menu.getEuStored(), menu.getEuCapacity()))
-                            .append(Component.translatable("ic2.generic.text.EU")),
+                            .append(Component.translatable("ic2ma.generic.text.EU")),
                     mouseX,
                     mouseY);
         }

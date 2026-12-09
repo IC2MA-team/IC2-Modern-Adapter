@@ -1,7 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.machine;
 
 import com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeRuntime;
-import com.shipovskijkorp.ic2modernadapter.recipe.LegacyRecipeStacks;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -89,7 +88,7 @@ public abstract class AbstractStandardMachineBlockEntity extends AbstractElectri
     private static List<ItemStack> createOutputs(LegacyMachineRecipeDefinition recipe) {
         List<ItemStack> outputs = new ArrayList<>(recipe.outputs().size());
         for (LegacyMachineRecipeDefinition.Output output : recipe.outputs()) {
-            outputs.add(LegacyRecipeRuntime.createResult(output.item(), output.count(), LegacyRecipeStacks.INSTANCE));
+            outputs.add(LegacyRecipeRuntime.createResult(output.item(), output.count()));
         }
         return outputs;
     }

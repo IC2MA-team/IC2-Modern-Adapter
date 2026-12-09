@@ -52,6 +52,6 @@ public final class RubberTreeFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static TagKey<Biome> tag(String path) {
-        return TagKey.create(Registries.BIOME, ResourceLocation.tryParse("ic2_modern_adapter:" + path));
+        return TagKey.create(Registries.BIOME, ResourceLocation.tryParse("ic2ma:" + path));
     }
 }

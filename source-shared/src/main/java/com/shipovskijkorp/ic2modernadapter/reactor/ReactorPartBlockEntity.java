@@ -1,7 +1,7 @@
 package com.shipovskijkorp.ic2modernadapter.reactor;
 
 import com.shipovskijkorp.ic2modernadapter.energy.api.IEuEnergyStorage;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Containers;
@@ -15,7 +15,6 @@ import com.shipovskijkorp.ic2modernadapter.generator.GeneratorPlatform;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -24,21 +23,21 @@ import org.jetbrains.annotations.Nullable;
 
 /** Chambers and vessel ports are views of a reactor, never separate inventories or generators. */
 public class ReactorPartBlockEntity extends BlockEntity implements WorldlyContainer, IEuEnergyStorage, MenuProvider {
-    private final int variant;
+    private final ReactorStructure.Kind variant;
     private final SimpleContainer upgrades = new SimpleContainer(1) {
         @Override public void setChanged() { super.setChanged(); ReactorPartBlockEntity.this.setChanged(); }
         @Override public boolean stillValid(Player player) { return ReactorPartBlockEntity.this.portValid(player); }
         @Override public boolean canPlaceItem(int slot, ItemStack stack) { return slot == 0 && upgradeSpec(stack) != null; }
     };
     public ReactorPartBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
-        super(type,pos,state); variant = ReactorStructure.variant(state);
+        super(type,pos,state); variant = ReactorStructure.kind(state);
     }
     private long lastLookup = Long.MIN_VALUE;
     private ReactorBlockEntityBase cachedCore;
     public ReactorBlockEntityBase reactor() {
         if (level == null) return null;
         long now = level.getGameTime();
-        if (variant == ReactorStructure.CHAMBER) {
+        if (variant == ReactorStructure.Kind.CHAMBER) {
             if (lastLookup != now || cachedCore != null && cachedCore.isRemoved()) {
                 cachedCore = ReactorStructure.adjacentCore(level,worldPosition);
                 lastLookup = now;
@@ -58,27 +57,27 @@ public class ReactorPartBlockEntity extends BlockEntity implements WorldlyContai
         }
         return cachedCore;
     }
-    public boolean isFluidPort() { return variant == ReactorStructure.FLUID_PORT; }
+    public boolean isFluidPort() { return variant == ReactorStructure.Kind.FLUID_PORT; }
     public ReactorBlockEntityBase menuReactor() { return inventoryReactor(); }
     public static ReactorPortUpgrade upgradeSpec(ItemStack stack) {
         if (!"upgrade".equals(ReactorStacks.path(stack))) return null;
-        return ReactorPortUpgrade.of(IC2VariantStacks.variantKey(stack), stack.getCount(), IC2VariantStacks.electricData(stack).getByte("dir"));
+        return ReactorPortUpgrade.of(IC2Stacks.path(stack), stack.getCount(), IC2Stacks.electricData(stack).getByte("dir"));
     }
     public SimpleContainer upgrades() { return upgrades; }
     private boolean portValid(Player player) {
         return isFluidPort() && level != null && level.getBlockEntity(worldPosition) == this
                 && player.distanceToSqr(worldPosition.getX()+.5, worldPosition.getY()+.5, worldPosition.getZ()+.5) <= 64;
     }
-    @Override public Component getDisplayName() { return Component.translatable("ic2.te.reactor_fluid_port"); }
+    @Override public Component getDisplayName() { return Component.translatable("ic2ma.te.reactor_fluid_port"); }
     @Override public AbstractContainerMenu createMenu(int id, Inventory inv, Player player) {
         return isFluidPort() ? new ReactorPortMenu(GeneratorPlatform.reactorPortMenuType(), id, inv, upgrades) : null;
     }
     public ReactorBlockEntityBase inventoryReactor() {
         ReactorBlockEntityBase core = reactor();
-        return variant == ReactorStructure.CHAMBER || variant == ReactorStructure.HATCH && core != null && core.fluidMode() ? core : null;
+        return variant == ReactorStructure.Kind.CHAMBER || variant == ReactorStructure.Kind.HATCH && core != null && core.fluidMode() ? core : null;
     }
     public ReactorBlockEntityBase fluidReactor() {
-        ReactorBlockEntityBase r = variant == ReactorStructure.CHAMBER || variant == ReactorStructure.FLUID_PORT ? reactor() : null;
+        ReactorBlockEntityBase r = variant == ReactorStructure.Kind.CHAMBER || variant == ReactorStructure.Kind.FLUID_PORT ? reactor() : null;
         return r != null && r.fluidMode() ? r : null;
     }
     public void serverTick() {
@@ -94,15 +93,15 @@ public class ReactorPartBlockEntity extends BlockEntity implements WorldlyContai
             }
             return;
         }
-        if (variant != ReactorStructure.CHAMBER || level.getGameTime() % 20 != 0) return;
+        if (variant != ReactorStructure.Kind.CHAMBER || level.getGameTime() % 20 != 0) return;
         if (!level.hasChunksAt(worldPosition.offset(-1,-1,-1),worldPosition.offset(1,1,1))) return;
         if (reactor() == null) {
-            ItemStack drop = IC2VariantStacks.create("te/reactor_chamber");
+            ItemStack drop = IC2Stacks.create("reactor_chamber");
             level.setBlockAndUpdate(worldPosition, Blocks.AIR.defaultBlockState());
             Containers.dropItemStack(level,worldPosition.getX()+.5,worldPosition.getY()+.5,worldPosition.getZ()+.5,drop);
         }
     }
-    @Override public int getContainerSize() { return variant == ReactorStructure.CHAMBER || variant == ReactorStructure.HATCH ? ReactorBlockEntityBase.SIZE : 0; }
+    @Override public int getContainerSize() { return variant == ReactorStructure.Kind.CHAMBER || variant == ReactorStructure.Kind.HATCH ? ReactorBlockEntityBase.SIZE : 0; }
     @Override public boolean isEmpty() { var r = inventoryReactor(); return r == null || r.isEmpty(); }
     @Override public ItemStack getItem(int slot) { var r = inventoryReactor(); return r == null ? ItemStack.EMPTY : r.getItem(slot); }
     @Override public ItemStack removeItem(int slot,int count) { var r = inventoryReactor(); return r == null ? ItemStack.EMPTY : r.removeItem(slot,count); }
@@ -122,5 +121,5 @@ public class ReactorPartBlockEntity extends BlockEntity implements WorldlyContai
     @Override public long insertEu(long amount,Direction side,boolean simulate) { return 0; }
     @Override public long extractEu(long amount,Direction side,boolean simulate) { return 0; }
     @Override public boolean canInsert(Direction side) { return false; }
-    @Override public boolean canExtract(Direction side) { var r = variant == ReactorStructure.CHAMBER ? reactor() : null; return r != null && r.canExtract(side); }
+    @Override public boolean canExtract(Direction side) { var r = variant == ReactorStructure.Kind.CHAMBER ? reactor() : null; return r != null && r.canExtract(side); }
 }

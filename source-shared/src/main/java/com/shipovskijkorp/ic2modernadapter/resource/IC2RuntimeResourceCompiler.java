@@ -7,10 +7,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.shipovskijkorp.ic2modernadapter.content.OriginalContentManifest;
+import com.shipovskijkorp.ic2modernadapter.content.ContentIds;
 import com.shipovskijkorp.ic2modernadapter.content.VanillaBasalt;
 import com.shipovskijkorp.ic2modernadapter.content.OriginalItemModels;
 import com.shipovskijkorp.ic2modernadapter.content.OriginalTranslationKeys;
-import com.shipovskijkorp.ic2modernadapter.content.block.LegacyVariantBlock;
 import com.shipovskijkorp.ic2modernadapter.energy.cable.EuCableVariant;
 import com.shipovskijkorp.ic2modernadapter.machine.LegacyMachineRecipeCompiler;
 import com.shipovskijkorp.ic2modernadapter.machine.LegacyMachineRecipeRegistry;
@@ -43,6 +43,7 @@ import java.util.Set;
  * Nothing is written to disk and no original IC2 class is loaded.</p>
  */
 public final class IC2RuntimeResourceCompiler {
+    private static final int LEGACY_MAX_BLOCK_VARIANT = 105;
     private static final String SILVER_MODEL = "ic2:block/ic2ma_generated/silver_ore";
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().setPrettyPrinting().create();
     private static final OriginalContentManifest MANIFEST = OriginalContentManifest.get();
@@ -96,6 +97,7 @@ public final class IC2RuntimeResourceCompiler {
         compileStandaloneItemModels(resources);
         assignCutoutRenderTypes(resources);
         validateOutput(resources);
+        flattenContentResources(resources);
 
         // Crafting/smelting data is intentionally compiled from the original archive at runtime,
         // just like the visual resources. No recipe tables from the original mod are redistributed.
@@ -238,7 +240,7 @@ public final class IC2RuntimeResourceCompiler {
 
     /** The extension model shares the original ic2:resource registry identity. */
     static void compileSilverOreAssets(Map<String, byte[]> output) throws IOException {
-        String source = "/assets/ic2_modern_adapter/textures/block/silver_ore.png";
+        String source = "/assets/ic2ma/textures/block/silver_ore.png";
         try (InputStream stream = IC2RuntimeResourceCompiler.class.getResourceAsStream(source)) {
             if (stream == null) throw new IOException("Silver ore texture is missing: " + source);
             output.put("textures/block/ic2ma_generated/silver_ore.png", stream.readAllBytes());
@@ -283,8 +285,8 @@ public final class IC2RuntimeResourceCompiler {
                     "ru_ru".equals(locale) ? "\u0422\u043e\u043f\u043b\u0438\u0432\u043d\u044b\u0439 \u0441\u0442\u0435\u0440\u0436\u0435\u043d\u044c (\u0442\u0440\u0438\u0442\u0438\u0439)" : "Fuel Rod (Tritium)");
 
             for (Ic2FluidSpec spec : Ic2FluidSpec.values()) {
-                if (language.has(spec.translationKey())) {
-                    String name = language.get(spec.translationKey()).getAsString();
+                if (language.has("ic2." + spec.path())) {
+                    String name = language.get("ic2." + spec.path()).getAsString();
                     String bucket = "en_us".equals(locale) ? "Bucket of " + name
                             : "ru_ru".equals(locale) ? "\u0412\u0435\u0434\u0440\u043e: " + name : name + " (1000 mB)";
                     language.addProperty("item.ic2." + spec.bucketPath(), bucket);
@@ -374,7 +376,7 @@ public final class IC2RuntimeResourceCompiler {
 
         for (EuCableVariant cable : EuCableVariant.values()) {
             for (boolean active : List.of(false, true)) {
-                String generatedRoot = "ic2ma_generated/cable/" + cable.stateVariantIndex()
+                String generatedRoot = "ic2ma_generated/cable/" + ContentIds.get(cable.contentPath()).originalIndex()
                         + "/" + (active ? "active" : "idle");
                 String textureStem = cable.blockModelStem(active);
                 String textureId = "ic2:block/wiring/cable/" + textureStem;
@@ -385,7 +387,7 @@ public final class IC2RuntimeResourceCompiler {
                         cablePartModel(cable.visualWidth(), null, textureId));
 
                 JsonObject centerWhen = new JsonObject();
-                centerWhen.addProperty("variant", Integer.toString(cable.stateVariantIndex()));
+                centerWhen.addProperty("variant", Integer.toString(ContentIds.get(cable.contentPath()).originalIndex()));
                 centerWhen.addProperty("active", Boolean.toString(active));
                 JsonObject centerApply = new JsonObject();
                 centerApply.addProperty("model", "ic2:block/" + generatedRoot + "/center");
@@ -400,7 +402,7 @@ public final class IC2RuntimeResourceCompiler {
                             cablePartModel(cable.visualWidth(), directionName, textureId));
 
                     JsonObject when = new JsonObject();
-                    when.addProperty("variant", Integer.toString(cable.stateVariantIndex()));
+                    when.addProperty("variant", Integer.toString(ContentIds.get(cable.contentPath()).originalIndex()));
                     when.addProperty("active", Boolean.toString(active));
                     when.addProperty(directionName, "true");
 
@@ -505,7 +507,7 @@ public final class IC2RuntimeResourceCompiler {
             } else {
                 fallback = normalizeModelDescriptor(requireElement(typeMap, suffix(variants.get(0).key())));
             }
-            for (int index = 0; index <= LegacyVariantBlock.MAX_VARIANT_INDEX; index++) {
+            for (int index = 0; index <= LEGACY_MAX_BLOCK_VARIANT; index++) {
                 JsonElement descriptor;
                 if (VanillaBasalt.isLegacyState(blockPath, index)) {
                     descriptor = fallback.deepCopy();
@@ -536,7 +538,7 @@ public final class IC2RuntimeResourceCompiler {
         JsonObject modernVariants = new JsonObject();
         String fallbackName = suffix(variants.get(0).key());
         JsonObject fallback = normalizeModelDescriptor(requireElement(typeMap, fallbackName)).getAsJsonObject();
-        for (int index = 0; index <= LegacyVariantBlock.MAX_VARIANT_INDEX; index++) {
+        for (int index = 0; index <= LEGACY_MAX_BLOCK_VARIANT; index++) {
             String sourceName = index < variants.size() ? suffix(variants.get(index).key()) : fallbackName;
             JsonObject inactive = index < variants.size()
                     ? normalizeModelDescriptor(requireElement(typeMap, sourceName)).getAsJsonObject()
@@ -1216,6 +1218,94 @@ public final class IC2RuntimeResourceCompiler {
         output.put(path, GSON.toJson(json).getBytes(StandardCharsets.UTF_8));
     }
 
+    /** The input models are normalized using their original keys, then published under flat IDs. */
+    private static void flattenContentResources(Map<String, byte[]> output) {
+        Map<String, byte[]> flat = new LinkedHashMap<>();
+        for (ContentIds.Entry entry : ContentIds.entries()) {
+            String root = entry.originalRoot();
+            String id = entry.id();
+            int index = entry.originalIndex();
+            if (entry.block()) {
+                String source = "blockstates/" + root + ".json";
+                JsonObject old = parseJsonObject(output.get(source), source);
+                JsonObject state = old.deepCopy();
+                if (root.equals("cable")) {
+                    JsonArray parts = new JsonArray();
+                    for (JsonElement element : old.getAsJsonArray("multipart")) {
+                        JsonObject part = element.getAsJsonObject().deepCopy();
+                        JsonObject when = part.getAsJsonObject("when");
+                        if (when.get("variant").getAsInt() != index) continue;
+                        when.remove("variant");
+                        parts.add(part);
+                    }
+                    state.add("multipart", parts);
+                } else if (old.has("variants")) {
+                    JsonObject variants = new JsonObject();
+                    for (var pair : old.getAsJsonObject("variants").entrySet()) {
+                        String key = pair.getKey();
+                        if (key.startsWith("variant=")) {
+                            String prefix = "variant=" + index;
+                            if (!key.equals(prefix) && !key.startsWith(prefix + ",")) continue;
+                            key = key.equals(prefix) ? "" : key.substring(prefix.length() + 1);
+                        }
+                        variants.add(key, pair.getValue().deepCopy());
+                    }
+                    if (variants.size() == 0) throw new IllegalStateException("No state model for " + id);
+                    state.add("variants", variants);
+                }
+                putJson(flat, "blockstates/" + id + ".json", state);
+            }
+            if (entry.item()) {
+                String source = "models/item/" + root + ".json";
+                JsonObject old = parseJsonObject(output.get(source), source);
+                JsonObject model = old.deepCopy();
+                if (root.equals("mug")) {
+                    model = aliasItemModel("brewing/mug_" + entry.originalKey().substring("mug/".length()));
+                } else if (entry.originalKey() != null && old.has("overrides")) {
+                    String parent = null;
+                    for (JsonElement element : old.getAsJsonArray("overrides")) {
+                        JsonObject override = element.getAsJsonObject();
+                        JsonObject predicate = override.getAsJsonObject("predicate");
+                        if (predicate.has("custom_model_data") && predicate.get("custom_model_data").getAsInt() == index + 1) {
+                            parent = override.get("model").getAsString();
+                            break;
+                        }
+                    }
+                    if (parent == null && index < 0 && root.equals("fluid_cell")) parent = old.get("parent").getAsString();
+                    if (parent == null) throw new IllegalStateException("No finite item model for " + id);
+                    model = new JsonObject();
+                    model.addProperty("parent", parent);
+                }
+                putJson(flat, "models/item/" + id + ".json", model);
+            }
+        }
+        // Replace the original multiplexed blockstates with flat registry-specific states.
+        for (String root : MANIFEST.registries().blocks()) output.remove("blockstates/" + root + ".json");
+        output.remove("blockstates/cable.json");
+        // Only the canonical state/item names are exposed. Nested original model resources are retained
+        // as private runtime parents; their JSON references are rewritten into our namespace below.
+        flat.forEach(output::put);
+        for (String path : List.copyOf(output.keySet())) {
+            if (path.startsWith("lang/") && path.endsWith(".json")) {
+                JsonObject old = parseJsonObject(output.get(path), path);
+                for (ContentIds.Entry entry : ContentIds.entries()) {
+                    String key = entry.originalRoot().equals("mug") ? "ic2.mug." + entry.originalKey().substring("mug/".length())
+                            : OriginalTranslationKeys.itemDescriptionId(entry.originalRoot(), entry.originalKey());
+                    if (old.has(key)) {
+                        old.add("item.ic2ma." + entry.id(), old.get(key).deepCopy());
+                        if (entry.block()) old.add("block.ic2ma." + entry.id(), old.get(key).deepCopy());
+                    }
+                }
+                putJson(output, path, old);
+            }
+            if (path.endsWith(".json") || path.endsWith(".mcmeta")) {
+                String text = new String(output.get(path), StandardCharsets.UTF_8);
+                output.put(path, text.replace("ic2:", "ic2ma:").replace("\"ic2.", "\"ic2ma.")
+                        .replace(".ic2.", ".ic2ma.").getBytes(StandardCharsets.UTF_8));
+            }
+        }
+    }
+
     private static void validateOutput(Map<String, byte[]> resources) {
         for (String resourcePath : resources.keySet()) {
             if (!CompiledIc2ResourcePack.isValidResourcePath(resourcePath)) {
@@ -1312,7 +1402,7 @@ public final class IC2RuntimeResourceCompiler {
 
     /** Resolves an IC2 model texture id to the path exposed by the compiled modern pack. */
     static String textureResourcePath(String textureId) {
-        String normalized = normalizeLegacyTextureId(textureId);
+        String normalized = normalizeLegacyTextureId(textureId.replace("ic2ma:", "ic2:"));
         if (normalized.startsWith("ic2:block/")) {
             return "textures/block/" + normalized.substring("ic2:block/".length()) + ".png";
         }

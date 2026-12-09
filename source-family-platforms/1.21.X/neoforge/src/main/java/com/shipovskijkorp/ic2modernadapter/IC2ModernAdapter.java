@@ -19,7 +19,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(IC2ModernAdapter.MOD_ID)
 public final class IC2ModernAdapter {
-    public static final String MOD_ID = "ic2_modern_adapter";
+    public static final String MOD_ID = "ic2ma";
 
     public IC2ModernAdapter(IEventBus modEventBus) {
         var registries = new PlatformRegistryBinder(modEventBus);

@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 /** The GUI texture is provided by the runtime resource pack, not bundled. */
 public final class ReactorPortScreen extends AbstractContainerScreen<ReactorPortMenu> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.tryParse("ic2:textures/gui/guireactorfluidport.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.tryParse("ic2ma:textures/gui/guireactorfluidport.png");
     public ReactorPortScreen(ReactorPortMenu menu, Inventory inv, Component title) {
         super(menu,inv,title); imageWidth=176; imageHeight=166;
     }
@@ -21,6 +21,6 @@ public final class ReactorPortScreen extends AbstractContainerScreen<ReactorPort
         renderBackground(graphics,mouseX,mouseY,partialTick);
         super.render(graphics,mouseX,mouseY,partialTick); renderTooltip(graphics,mouseX,mouseY);
         if (menu.getSlot(0).getItem().isEmpty() && isHovering(79,42,18,18,mouseX,mouseY))
-            graphics.renderTooltip(font,Component.translatable("ic2.ReactorFluidPort.gui.info"),mouseX,mouseY);
+            graphics.renderTooltip(font,Component.translatable("ic2ma.ReactorFluidPort.gui.info"),mouseX,mouseY);
     }
 }

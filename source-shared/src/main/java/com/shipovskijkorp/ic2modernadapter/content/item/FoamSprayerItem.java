@@ -1,14 +1,10 @@
 package com.shipovskijkorp.ic2modernadapter.content.item;
 
 import com.shipovskijkorp.ic2modernadapter.content.block.ConstructionFoamBlock;
-import com.shipovskijkorp.ic2modernadapter.content.block.LegacyVariantBlock;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2ContentRegistries;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2VariantStacks;
-import com.shipovskijkorp.ic2modernadapter.worldgen.SilverOreVariant;
+import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -25,8 +21,8 @@ public final class FoamSprayerItem extends LegacyTranslatedItem {
     public static final int PER_BLOCK = 100;
     public static final int NORMAL_LIMIT = 10;
 
-    public FoamSprayerItem(String path, Properties properties, Function<ItemStack, String> variantResolver) {
-        super(path, properties, variantResolver);
+    public FoamSprayerItem(String path, Properties properties) {
+        super(path, properties);
     }
 
     @Override
@@ -51,7 +47,7 @@ public final class FoamSprayerItem extends LegacyTranslatedItem {
         if (player.getAbilities().instabuild) limit = player.isShiftKeyDown() ? 1 : NORMAL_LIMIT;
         if (limit == 0) return InteractionResult.FAIL;
         BlockPos origin = context.getClickedPos();
-        boolean scaffold = level.getBlockState(origin).is(IC2ContentRegistries.block("scaffold").get());
+        boolean scaffold = level.getBlockState(origin).getBlock() instanceof com.shipovskijkorp.ic2modernadapter.content.block.ConstructionScaffoldBlock;
         if (!scaffold) origin = origin.relative(context.getClickedFace());
         if (!canSpray(level, origin, scaffold, player, context)) return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
@@ -65,17 +61,17 @@ public final class FoamSprayerItem extends LegacyTranslatedItem {
             BlockPos pos = queue.removeFirst();
             if (!seen.add(pos) || !canSpray(level, pos, scaffold, player, context)) continue;
             BlockState old = level.getBlockState(pos);
-            String key = scaffold ? SilverOreVariant.keyAt("scaffold", old.getValue(LegacyVariantBlock.VARIANT)) : null;
-            if (scaffold && key == null) continue;
-            boolean iron = "scaffold/iron".equals(key) || "scaffold/reinforced_iron".equals(key);
-            if (!level.setBlock(pos, ConstructionFoamBlock.stateFor(iron ? "foam/reinforced" : "foam/normal"), Block.UPDATE_ALL)) continue;
+            String key = scaffold ? com.shipovskijkorp.ic2modernadapter.content.ContentIdentity.blockPath(old) : null;
+            if (scaffold && key.isEmpty()) continue;
+            boolean iron = "iron_scaffold".equals(key) || "reinforced_iron_scaffold".equals(key);
+            if (!level.setBlock(pos, ConstructionFoamBlock.stateFor(iron ? "reinforced_foam" : "foam"), Block.UPDATE_ALL)) continue;
             if (scaffold && !iron) {
-                Block.popResource(level, pos, IC2VariantStacks.create("scaffold/wood"));
-                if ("scaffold/reinforced_wood".equals(key)) {
+                Block.popResource(level, pos, IC2Stacks.create("wood_scaffold"));
+                if ("reinforced_wood_scaffold".equals(key)) {
                     Block.popResource(level, pos, new ItemStack(net.minecraft.world.item.Items.STICK, 2));
                 }
             }
-            if ("scaffold/reinforced_iron".equals(key)) Block.popResource(level, pos, IC2VariantStacks.create("fence/iron"));
+            if ("reinforced_iron_scaffold".equals(key)) Block.popResource(level, pos, IC2Stacks.create("iron_fence"));
             placed++;
             for (Direction side : Direction.values()) {
                 if (side != excluded) queue.addLast(pos.relative(side));
@@ -90,7 +86,7 @@ public final class FoamSprayerItem extends LegacyTranslatedItem {
         if (level.isOutsideBuildHeight(pos) || !level.hasChunkAt(pos) || !level.mayInteract(player, pos)
                 || !player.mayUseItemAt(pos, context.getClickedFace(), context.getItemInHand())) return false;
         BlockState state = level.getBlockState(pos);
-        if (scaffold) return state.is(IC2ContentRegistries.block("scaffold").get());
+        if (scaffold) return state.getBlock() instanceof com.shipovskijkorp.ic2modernadapter.content.block.ConstructionScaffoldBlock;
         return state.isAir() || (state.canBeReplaced() && state.getFluidState().isEmpty());
     }
 }

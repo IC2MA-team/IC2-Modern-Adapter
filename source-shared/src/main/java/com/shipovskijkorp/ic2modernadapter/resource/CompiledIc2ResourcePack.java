@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 
 /** Immutable in-memory client + server-data pack compiled from a user-provided original IC2 archive. */
 public final class CompiledIc2ResourcePack {
-    public static final String NAMESPACE = "ic2";
+    public static final String NAMESPACE = "ic2ma";
     private static final Pattern MODERN_RESOURCE_PATH = Pattern.compile("[a-z0-9/._-]+");
 
     private final Path sourceArchive;
