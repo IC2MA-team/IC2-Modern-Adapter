@@ -173,7 +173,7 @@ public abstract class AbstractCannerBlockEntity extends AbstractElectricMachineB
 
     private boolean processEmptyLiquid() {
         ItemStack container = getItem(SLOT_CAN_INPUT);
-        CannerFluidContainers.DrainResult drain = CannerFluidContainers.drain(container);
+        CannerFluidContainers.DrainResult drain = CannerFluidContainers.drain(container, TANK_CAPACITY_MB - inputAmountMb);
         if (drain == null || !canAddInputFluid(drain.fluid(), drain.amountMb()) || !canOutput(drain.emptyContainer())) {
             resetIfProgressing();
             return false;

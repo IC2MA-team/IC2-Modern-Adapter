@@ -90,7 +90,10 @@ public final class LegacyRecipeRuntime {
             DamageToken damage = parseDamageToken(normalizedToken);
             result = stackForItemId(damage.itemId());
             if (!result.isEmpty()) {
-                ReactorStacks.setRecipeDamage(result, damage.damage());
+                if (com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel.isPack(result)) {
+                    // The original empty craft output uses metadata 27, not 27 points of armor wear.
+                    com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel.set(result, com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackRules.fuelForRecipeDamage(damage.damage()));
+                } else ReactorStacks.setRecipeDamage(result, damage.damage());
             }
         } else if (normalizedToken.startsWith("item:")) {
             result = stackForItemId(normalizedToken.substring("item:".length()));
@@ -355,7 +358,8 @@ public final class LegacyRecipeRuntime {
         }
         if (token.startsWith("damage:")) {
             DamageToken damage = parseDamageToken(token);
-            return damage.itemId().equals(itemId(stack)) && ReactorStacks.recipeDamage(stack) == damage.damage();
+            return damage.itemId().equals(itemId(stack)) && (com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel.isPack(stack)
+                    ? com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel.legacyDamage(stack) : ReactorStacks.recipeDamage(stack)) == damage.damage();
         }
         if (token.startsWith("tag:")) {
             return matchesTag(stack, token.substring("tag:".length()));

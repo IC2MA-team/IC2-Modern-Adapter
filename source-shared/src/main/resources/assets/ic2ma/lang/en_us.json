@@ -24,9 +24,11 @@
   "block.ic2ma.deepslate_lead_ore": "Deepslate Lead Ore",
   "block.ic2ma.deepslate_uranium_ore": "Deepslate Uranium Ore",
   "key.ic2ma.quantum_boost": "Quantum boost",
-  "key.ic2ma.quantum_hover": "Quantum hover mode",
+  "key.ic2ma.quantum_hover": "Jetpack hover mode",
   "key.ic2ma.quantum_hud": "Quantum HUD mode",
   "message.ic2ma.quantum.hover_on": "Hover mode enabled",
   "message.ic2ma.quantum.hover_off": "Hover mode disabled",
-  "message.ic2ma.laser.steep": "Mining laser aiming angle too steep"
+  "message.ic2ma.laser.steep": "Mining laser aiming angle too steep",
+  "ic2ma.jetpackAttached": "Jetpack attached",
+  "ic2ma.tooltip.jetpack_attachment_plate": "Craft with an Electric Jetpack and a chest armor item."
 }

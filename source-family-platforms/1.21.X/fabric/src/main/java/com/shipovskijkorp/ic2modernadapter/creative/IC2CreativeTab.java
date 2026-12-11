@@ -54,6 +54,7 @@ public final class IC2CreativeTab {
             IC2Stacks.setBlockEntityEnergy(filled, storage.capacityEu());
             return filled;
         }
+        if (path.equals("jetpack")) return com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel.copyWithFuel(IC2Stacks.create(path), com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel.CAPACITY);
         EuElectricItemSpec electric = EuElectricItemSpec.fromItemPath(path);
         if (electric == null) return ItemStack.EMPTY;
         ItemStack charged = IC2Stacks.create(path);

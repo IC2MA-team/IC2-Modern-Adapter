@@ -465,7 +465,8 @@ public final class IC2ContentRegistries {
                     path, new Item.Properties().stacksTo(1));
             case "forge_hammer" -> new LegacyCraftingToolItem(
                     path, new Item.Properties().durability(80));
-            case "cf_pack", "jetpack" -> new LegacyTranslatedItem(
+            case "jetpack" -> new com.shipovskijkorp.ic2modernadapter.fluid.ForgeFluidJetpackItem(new Item.Properties());
+            case "cf_pack" -> new LegacyTranslatedItem(
                     path, new Item.Properties().durability(27));
             case "rsh_condensator" -> new LegacyTranslatedItem(
                     path, new Item.Properties().durability(20_000));

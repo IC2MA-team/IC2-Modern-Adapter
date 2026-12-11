@@ -6,7 +6,8 @@
   "refmap": "ic2ma.forge.refmap.json",
   "client": [
     "Ic2FluidRendererMixin",
-    "QuantumHudMixin"
+    "QuantumHudMixin",
+    "AttachedJetpackPlayerRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

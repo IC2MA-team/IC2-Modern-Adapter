@@ -3,6 +3,7 @@ package com.shipovskijkorp.ic2modernadapter.fluid;
 import com.shipovskijkorp.ic2modernadapter.fluid.FluidCellData;
 import com.shipovskijkorp.ic2modernadapter.fluid.FluidCellHandlerLogic;
 import net.minecraft.nbt.CompoundTag;
+import com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.fluids.FluidStack;
@@ -14,7 +15,7 @@ public final class ForgeFluidCellItemHandler implements IFluidHandlerItem {
     private ItemStack container;
 
     public ForgeFluidCellItemHandler(ItemStack container) {
-        this.container = container.copy();
+        this.container = JetpackFuel.isPack(container) ? container : container.copy();
     }
 
     @Override
@@ -25,6 +26,10 @@ public final class ForgeFluidCellItemHandler implements IFluidHandlerItem {
     @Override
     public FluidStack getFluidInTank(int tank) {
         if (tank != 0) return FluidStack.EMPTY;
+        if (JetpackFuel.isPack(container)) {
+            int amount = JetpackFuel.stored(container);
+            return amount == 0 || JetpackFuel.fluid() == Fluids.EMPTY ? FluidStack.EMPTY : new FluidStack(JetpackFuel.fluid(), amount);
+        }
         FluidCellData.Contents contents = FluidCellData.read(container);
         int amount = contents.amountMillibuckets();
         if (contents.isEmpty() || amount <= 0) return FluidStack.EMPTY;
@@ -35,18 +40,20 @@ public final class ForgeFluidCellItemHandler implements IFluidHandlerItem {
 
     @Override
     public int getTankCapacity(int tank) {
-        return tank == 0 ? FluidCellData.CAPACITY_MILLIBUCKETS : 0;
+        return tank == 0 ? (JetpackFuel.isPack(container) ? JetpackFuel.CAPACITY : FluidCellData.CAPACITY_MILLIBUCKETS) : 0;
     }
 
     @Override
     public boolean isFluidValid(int tank, FluidStack stack) {
         return tank == 0 && stack != null && !stack.isEmpty()
-                && FluidCellHandlerLogic.canFill(container, stack.getFluid());
+                && (JetpackFuel.isPack(container) ? JetpackFuel.accepts(stack.getFluid()) : FluidCellHandlerLogic.canFill(container, stack.getFluid()));
     }
 
     @Override
     public int fill(FluidStack resource, IFluidHandler.FluidAction action) {
         if (container.getCount() != 1 || resource == null || resource.isEmpty()) return 0;
+        if (JetpackFuel.isPack(container)) return resource.getTag() == null || resource.getTag().isEmpty()
+                ? JetpackFuel.fill(container, resource.getFluid(), resource.getAmount(), !action.execute()) : 0;
         FluidCellHandlerLogic.FillResult result = FluidCellHandlerLogic.fill(container,
                 resource.getFluid(), resource.getAmount(),
                 resource.getTag() == null ? new CompoundTag() : resource.getTag());
@@ -69,6 +76,13 @@ public final class ForgeFluidCellItemHandler implements IFluidHandlerItem {
     private FluidStack drainInternal(net.minecraft.world.level.material.Fluid requestedFluid, int maxDrain,
             CompoundTag requestedData, IFluidHandler.FluidAction action) {
         if (container.getCount() != 1) return FluidStack.EMPTY;
+        if (JetpackFuel.isPack(container)) {
+            if ((requestedFluid != null && !JetpackFuel.accepts(requestedFluid)) || (requestedData != null && !requestedData.isEmpty())) return FluidStack.EMPTY;
+            var fuel = JetpackFuel.fluid();
+            if (fuel == Fluids.EMPTY) return FluidStack.EMPTY;
+            int amount = JetpackFuel.drain(container, maxDrain, !action.execute());
+            return amount == 0 ? FluidStack.EMPTY : new FluidStack(fuel, amount);
+        }
         FluidCellData.Contents contents = FluidCellData.read(container);
         FluidCellHandlerLogic.DrainResult result = FluidCellHandlerLogic.drain(
                 container, requestedFluid, requestedData, maxDrain);

@@ -35,6 +35,7 @@ public final class IC2ModernAdapter {
         MachinePlatform.register(registries);
         ToolBoxPlatform.register(registries);
         com.shipovskijkorp.ic2modernadapter.laser.MiningToolsPlatform.register(registries);
+        com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackSounds.register(registries);
         com.shipovskijkorp.ic2modernadapter.containment.ContainmentBoxPlatform.register(registries);
         IC2CreativeTab.register(modEventBus);
         modEventBus.addListener(IC2RuntimeResources::onAddPackFinders);

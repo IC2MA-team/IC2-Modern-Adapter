@@ -141,6 +141,16 @@ public final class IC2RuntimeResourceCompiler {
             entry.add("sounds", variants);
             events.add(sound[0], entry);
         }
+        // Source-only archives may not contain the audio track; omit the event in that case.
+        String jetpackAsset = paths.get("sounds/tools/jetpack/jetpackloop.ogg");
+        if (jetpackAsset != null) {
+            output.put("sounds/tools/jetpack_loop.ogg", archive.readAsset(jetpackAsset));
+            JsonObject entry = new JsonObject();
+            JsonArray variants = new JsonArray();
+            variants.add("ic2ma:tools/jetpack_loop");
+            entry.add("sounds", variants);
+            events.add("jetpack_loop", entry);
+        }
         putJson(output, "sounds.json", events);
     }
 
@@ -175,7 +185,7 @@ public final class IC2RuntimeResourceCompiler {
 
 
     /** Publishes IC2 1.12 worn-armor layers at the vanilla modern armor texture paths. */
-    private static void normalizeLegacyArmorTextures(Map<String, byte[]> resources) {
+    private static void normalizeLegacyArmorTextures(Map<String, byte[]> resources) throws IOException {
         Map<String, String> layers = Map.ofEntries(
                 Map.entry("textures/armor/bronze_1.png", "textures/models/armor/bronze_layer_1.png"),
                 Map.entry("textures/armor/bronze_2.png", "textures/models/armor/bronze_layer_2.png"),
@@ -188,6 +198,10 @@ public final class IC2RuntimeResourceCompiler {
                 byte[] bytes = resources.get("textures/armor/" + name + "_" + layer + ".png");
                 if (bytes != null) resources.putIfAbsent("textures/models/armor/" + name + "_layer_" + layer + ".png", bytes);
             }
+        }
+        byte[] jetpack = resources.get("textures/models/armor/jetpack_layer_1.png");
+        if (jetpack != null) {
+            resources.put("textures/models/armor/jetpack_biogas_layer_1.png", JetpackArmorTexture.biogas(jetpack));
         }
         for (int layer = 1; layer <= 2; layer++) {
             byte[] overlay = resources.get("textures/armor/quantum_" + layer + "_overlay.png");

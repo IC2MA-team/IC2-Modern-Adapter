@@ -10,7 +10,7 @@ import net.minecraft.world.level.Level;
 
 public final class JetpackAttachmentRecipe extends CustomRecipe {
     public JetpackAttachmentRecipe(ResourceLocation id, CraftingBookCategory category) { super(id, category); }
-    @Override public boolean matches(CraftingContainer input, Level level) { return !JetpackAttachment.assemble(input.getContainerSize(), input::getItem).isEmpty(); }
+    @Override public boolean matches(CraftingContainer input, Level level) { return JetpackAttachment.matches(input.getContainerSize(), input::getItem); }
     @Override public ItemStack assemble(CraftingContainer input, RegistryAccess registries) { return JetpackAttachment.assemble(input.getContainerSize(), input::getItem); }
     @Override public boolean canCraftInDimensions(int width, int height) { return width * height >= 3; }
     @Override public RecipeSerializer<?> getSerializer() { return IC2ContentRegistries.jetpackAttachmentSerializer(); }

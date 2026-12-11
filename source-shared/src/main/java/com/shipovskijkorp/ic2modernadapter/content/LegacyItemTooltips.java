@@ -172,6 +172,10 @@ public final class LegacyItemTooltips {
 
     private static void appendKnownInformationalTooltip(
             ItemStack stack, String itemPath, List<Component> tooltip) {
+        if ("jetpack_attachment_plate".equals(itemPath)) {
+            tooltip.add(Component.translatable("ic2ma.tooltip.jetpack_attachment_plate").withStyle(ChatFormatting.GRAY));
+            return;
+        }
         if ("wind_meter".equals(itemPath)) {
             tooltip.add(Component.translatable("ic2ma.wind_meter.tooltipA"));
             tooltip.add(Component.translatable("ic2ma.wind_meter.tooltipB"));
@@ -297,6 +301,7 @@ public final class LegacyItemTooltips {
             }
             case "foam_sprayer" -> fluidTooltip(tooltip, Ic2FluidKind.CONSTRUCTION_FOAM, FoamCharge.get(stack));
             case "cf_pack" -> fluidTooltip(tooltip, Ic2FluidKind.EMPTY, 0);
+            case "jetpack" -> fluidTooltip(tooltip, Ic2FluidKind.BIOGAS, com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel.stored(stack));
             case "pump_lv_cover" -> tooltip.add(Component.literal("Transfer rate: 640 mb/sec (as attachment)"));
             case "pump_mv_cover" -> tooltip.add(Component.literal("Transfer rate: 2560 mb/sec (as attachment)"));
             case "remote" -> {

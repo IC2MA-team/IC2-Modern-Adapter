@@ -27,8 +27,16 @@ public final class QuantumMotion {
                 || SuitArmor.quantum(player.getItemBySlot(EquipmentSlot.FEET));
     }
 
+    public static boolean hasFlight(ItemStack chest) {
+        return SuitArmor.quantum(chest, EuElectricItemSpec.QUANTUM_CHESTPLATE) || JetpackFlight.type(chest) != null;
+    }
+
+    public static boolean usesControls(Player player) {
+        return wearsQuantum(player) || hasFlight(player.getItemBySlot(EquipmentSlot.CHEST));
+    }
+
     public static boolean hover(ItemStack chest) {
-        return SuitArmor.quantum(chest, EuElectricItemSpec.QUANTUM_CHESTPLATE)
+        return hasFlight(chest)
                 && IC2Stacks.electricData(chest).getBoolean("hoverMode");
     }
 
@@ -40,14 +48,14 @@ public final class QuantumMotion {
     /** Payload contains only key flags, never a stack, player id, velocity or charge. */
     public static void receive(ServerPlayer player, int flags) {
         if ((flags & ~(HELD | HOVER_TOGGLE | HUD_TOGGLE)) != 0 || !player.isAlive()) return;
-        if (!wearsQuantum(player)) { SERVER.remove(player); return; }
+        if (!usesControls(player)) { SERVER.remove(player); return; }
         State state = SERVER.computeIfAbsent(player, p -> new State());
         state.input = flags & HELD;
         state.lastInput = player.level().getGameTime();
         if ((flags & HOVER_TOGGLE) != 0 && state.lastInput >= state.nextHover) {
             state.nextHover = state.lastInput + 10;
             ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-            if (SuitArmor.quantum(chest, EuElectricItemSpec.QUANTUM_CHESTPLATE)) setHover(player, chest, !hover(chest));
+            if (hasFlight(chest) && canMove(player)) setHover(player, chest, !hover(chest));
         }
         if ((flags & HUD_TOGGLE) != 0 && state.lastInput >= state.nextHud) {
             state.nextHud = state.lastInput + 10;
@@ -72,7 +80,7 @@ public final class QuantumMotion {
     }
 
     public static void serverTick(ServerPlayer player) {
-        if (!wearsQuantum(player) || !canMove(player)) { SERVER.remove(player); return; }
+        if (!usesControls(player) || !canMove(player)) { SERVER.remove(player); return; }
         State state = SERVER.computeIfAbsent(player, p -> new State());
         long now = player.level().getGameTime();
         if (now < state.lastInput || now - state.lastInput > 8) { state.jumpCharge = 0; return; }
@@ -80,8 +88,13 @@ public final class QuantumMotion {
     }
 
     public static void clientTick(Player player, int flags) {
-        if (!wearsQuantum(player) || !canMove(player)) { CLIENT.remove(player); return; }
+        if (!usesControls(player) || !canMove(player)) { CLIENT.remove(player); return; }
         tick(player, CLIENT.computeIfAbsent(player, p -> new State()), flags & HELD, false);
+    }
+
+    public static boolean clientFlightActive(Player player) {
+        State state = CLIENT.get(player);
+        return state != null && state.flightActive;
     }
 
     private static boolean canMove(Player p) {
@@ -90,6 +103,7 @@ public final class QuantumMotion {
     }
 
     private static void tick(Player p, State s, int input, boolean server) {
+        s.flightActive = false;
         boolean jump = (input & JUMP) != 0, forward = (input & FORWARD) != 0;
         boolean boost = (input & BOOST) != 0, sneak = (input & SNEAK) != 0;
         ItemStack legs = p.getItemBySlot(EquipmentSlot.LEGS);
@@ -141,6 +155,12 @@ public final class QuantumMotion {
             }
         }
 
+        if (JetpackFlight.type(chest) != null) {
+            boolean hovering = hover(chest);
+            s.flightActive = JetpackFlight.thrust(p, chest, hovering, jump, forward, sneak, server);
+            if (server && hovering && p.onGround()) setHover((ServerPlayer) p, chest, false);
+            return;
+        }
         if (!SuitArmor.quantum(chest, EuElectricItemSpec.QUANTUM_CHESTPLATE)) return;
         boolean hover = hover(chest);
         if (hover && p.onGround() && !jump) {
@@ -169,6 +189,7 @@ public final class QuantumMotion {
             if (vertical > target) vertical = Math.max(target, velocity.y);
         }
         p.setDeltaMovement(velocity.x, vertical, velocity.z);
+        s.flightActive = true;
         p.fallDistance = 0;
         // Clear only the vanilla floating counter while a charged and actively used jetpack exists.
         if (server && !p.onGround()) ((QuantumFlightConnectionAccessor) ((ServerPlayer) p).connection).ic2ma$setAboveGroundTickCount(0);
@@ -178,5 +199,6 @@ public final class QuantumMotion {
         int input;
         long lastInput = Long.MIN_VALUE / 2, nextHover, nextHud;
         float jumpCharge;
+        boolean flightActive;
     }
 }

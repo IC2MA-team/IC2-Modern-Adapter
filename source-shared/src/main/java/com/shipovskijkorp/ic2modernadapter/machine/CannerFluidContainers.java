@@ -1,6 +1,7 @@
 package com.shipovskijkorp.ic2modernadapter.machine;
 
 import com.shipovskijkorp.ic2modernadapter.fluid.Ic2FluidSpec;
+import com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel;
 import com.shipovskijkorp.ic2modernadapter.fluid.FluidCellData;
 import com.shipovskijkorp.ic2modernadapter.fluid.FluidCellHandlerLogic;
 import net.minecraft.world.level.material.Fluid;
@@ -18,9 +19,16 @@ public final class CannerFluidContainers {
     public record DrainResult(Ic2FluidKind fluid, int amountMb, ItemStack emptyContainer) {}
     public record FillResult(Ic2FluidKind fluid, int amountMb, ItemStack filledContainer) {}
 
-    public static DrainResult drain(ItemStack stack) {
+    public static DrainResult drain(ItemStack stack) { return drain(stack, Integer.MAX_VALUE); }
+
+    public static DrainResult drain(ItemStack stack, int maxAmount) {
         if (stack == null || stack.isEmpty()) {
             return null;
+        }
+        if (JetpackFuel.isPack(stack)) {
+            int stored = JetpackFuel.stored(stack);
+            int drained = Math.min(stored, Math.max(0, maxAmount));
+            return drained == 0 ? null : new DrainResult(Ic2FluidKind.BIOGAS, drained, JetpackFuel.copyWithFuel(stack, stored - drained));
         }
         if (stack.getItem() instanceof FoamSprayerItem) {
             int amount = FoamCharge.get(stack);
@@ -58,6 +66,11 @@ public final class CannerFluidContainers {
     public static FillResult fill(ItemStack stack, Ic2FluidKind fluid, int availableMb) {
         if (stack == null || stack.isEmpty() || fluid == null || fluid.isEmpty() || availableMb <= 0) {
             return null;
+        }
+        if (JetpackFuel.isPack(stack)) {
+            if (fluid != Ic2FluidKind.BIOGAS) return null;
+            int stored = JetpackFuel.stored(stack), accepted = Math.min(availableMb, JetpackFuel.CAPACITY - stored);
+            return accepted <= 0 ? null : new FillResult(fluid, accepted, JetpackFuel.copyWithFuel(stack, stored + accepted));
         }
         if (stack.getItem() instanceof FoamSprayerItem) {
             if (fluid != Ic2FluidKind.CONSTRUCTION_FOAM) return null;
@@ -102,6 +115,7 @@ public final class CannerFluidContainers {
         if (stack == null || stack.isEmpty()) {
             return false;
         }
+        if (JetpackFuel.isPack(stack)) return JetpackFuel.stored(stack) < JetpackFuel.CAPACITY;
         if (stack.getItem() instanceof FoamSprayerItem) return FoamCharge.get(stack) < FoamSprayerItem.CAPACITY;
         return "minecraft:bucket".equals(itemId(stack))
                 || "empty_cell".equals(com.shipovskijkorp.ic2modernadapter.content.ContentIdentity.itemPath(stack))

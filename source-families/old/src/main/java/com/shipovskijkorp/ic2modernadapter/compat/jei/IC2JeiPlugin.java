@@ -81,6 +81,7 @@ public final class IC2JeiPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         IC2RuntimeResources.ensureCompiled();
+        JetpackAttachmentJei.register(registration);
         registration.addRecipes(
                 MachineJeiCategory.MACERATOR,
                 LegacyMachineRecipeRegistry.recipes(MachineSpec.MACERATOR));

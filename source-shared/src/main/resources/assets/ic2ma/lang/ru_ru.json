@@ -21,5 +21,7 @@
   "key.ic2ma.quantum_hud": "Режим интерфейса квантового шлема",
   "message.ic2ma.quantum.hover_on": "Режим зависания включён",
   "message.ic2ma.quantum.hover_off": "Режим зависания выключен",
-  "message.ic2ma.laser.steep": "Слишком крутой угол наведения лазера"
+  "message.ic2ma.laser.steep": "Слишком крутой угол наведения лазера",
+  "ic2ma.jetpackAttached": "Реактивный ранец установлен",
+  "ic2ma.tooltip.jetpack_attachment_plate": "Объедините на верстаке с электрическим ранцем и нагрудником."
 }

@@ -4,7 +4,8 @@
   "package": "com.shipovskijkorp.ic2modernadapter.mixin",
   "client": [
     "RequiredRuntimeResourcePackMixin",
-    "QuantumHudMixin"
+    "QuantumHudMixin",
+    "AttachedJetpackPlayerRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -27,16 +27,21 @@ public final class QuantumHud {
         for (int i = 0; i < SLOTS.length; i++) {
             ItemStack stack = player.getItemBySlot(SLOTS[i]);
             if (stack.isEmpty()) continue;
-            long capacity = EuItemManager.capacity(stack);
-            int percent = capacity > 0 ? (int) (100.0 * EuItemManager.stored(stack) / capacity)
+            long capacity = com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel.isPack(stack) ? com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel.CAPACITY : EuItemManager.capacity(stack);
+            long stored = com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel.isPack(stack) ? com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel.stored(stack) : EuItemManager.stored(stack);
+            int percent = capacity > 0 ? (int) (100.0 * stored / capacity)
                     : stack.isDamageableItem() ? (int) (100.0 * (stack.getMaxDamage() - stack.getDamageValue()) / stack.getMaxDamage()) : -1;
             if (percent < 0) continue;
             graphics.renderItem(stack, 5, 4 + 16 * i);
             graphics.drawString(mc.font, percent + "%", 25, 9 + 16 * i, 0xFFFFFF);
         }
         if (NightVisionModule.active(helmet)) graphics.renderItem(new ItemStack(IC2ContentRegistries.item("nightvision_goggles").get()), 50, 4);
-        if (QuantumMotion.hover(player.getItemBySlot(EquipmentSlot.CHEST)))
-            graphics.renderItem(new ItemStack(IC2ContentRegistries.item("jetpack_electric").get()), 50, 20);
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        if (QuantumMotion.hover(chest)) {
+            String icon = com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel.isPack(chest)
+                    ? "jetpack" : "jetpack_electric";
+            graphics.renderItem(new ItemStack(IC2ContentRegistries.item(icon).get()), 50, 20);
+        }
         if (mode >= 2) {
             int y = QuantumHudVersion.drawHeld(graphics, player, player.getMainHandItem(), 74, mode == 3);
             QuantumHudVersion.drawHeld(graphics, player, player.getOffhandItem(), y, mode == 3);

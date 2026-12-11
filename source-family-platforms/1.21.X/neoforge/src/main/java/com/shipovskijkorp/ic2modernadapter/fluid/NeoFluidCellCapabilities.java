@@ -11,6 +11,9 @@ public final class NeoFluidCellCapabilities {
         event.registerItem(Capabilities.FluidHandler.ITEM,
                 (stack, context) -> stack.getCount() == 1 ? new NeoFluidCellItemHandler(stack) : null,
                 IC2ContentRegistries.itemGroup(NativeContent.Group.FLUID_CELL));
+        event.registerItem(Capabilities.FluidHandler.ITEM,
+                (stack, context) -> stack.getCount() == 1 ? new NeoFluidCellItemHandler(stack) : null,
+                IC2ContentRegistries.item("jetpack").get());
     }
 
     private NeoFluidCellCapabilities() {}
