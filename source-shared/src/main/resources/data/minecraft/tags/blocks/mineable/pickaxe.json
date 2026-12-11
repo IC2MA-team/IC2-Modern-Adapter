@@ -25,6 +25,7 @@
     "ic2ma:iron_tank",
     "ic2ma:steel_tank",
     "ic2ma:iridium_tank",
-    "ic2ma:tank"
+    "ic2ma:tank",
+    "ic2ma:reinforced_door"
   ]
 }

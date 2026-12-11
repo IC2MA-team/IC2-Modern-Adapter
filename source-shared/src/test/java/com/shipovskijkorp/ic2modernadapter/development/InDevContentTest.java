@@ -150,9 +150,15 @@ class InDevContentTest {
     }
 
     @Test
+    void completedSheetsDoorTeslaAndUpgradeKitLeaveDevelopment() {
+        for (String path : Set.of("resin_sheet", "rubber_sheet", "wool_sheet", "water_sheet", "lava_sheet",
+                "reinforced_door", "tesla_coil", "mfsu_upgrade_kit")) assertFalse(InDevContent.isItem("ic2ma",path),path);
+    }
+
+    @Test
     void unfinishedFunctionalItemsRemainMarked() {
         for (String path : Set.of(
-                "scrap_box", "water_sheet", "lava_sheet", "magnetizer", "debug_item",
+                "scrap_box", "magnetizer", "debug_item",
                 "empty_cell", "water_cell", "lava_cell", "air_cell",
                 "overclocker_upgrade", "fluid_pulling_upgrade", "fluid_ejector_upgrade")) {
             assertTrue(InDevContent.isItem("ic2ma", path), path + " still needs behavior");

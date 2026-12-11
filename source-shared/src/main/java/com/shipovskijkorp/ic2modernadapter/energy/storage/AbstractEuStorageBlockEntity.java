@@ -275,6 +275,13 @@ public abstract class AbstractEuStorageBlockEntity extends BlockEntity
         level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
     }
 
+    /** Used by in-place upgrades; do not cycle modes or emit transient notifications. */
+    public final void setRedstoneModeForUpgrade(int mode) {
+        redstoneMode = normalizeRedstoneMode(mode);
+        cachedRedstoneOutput = -1;
+        setChanged();
+    }
+
     public final int getRedstoneMode() {
         return redstoneMode;
     }

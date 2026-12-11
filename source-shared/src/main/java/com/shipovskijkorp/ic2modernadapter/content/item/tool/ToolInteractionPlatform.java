@@ -25,6 +25,10 @@ public final class ToolInteractionPlatform {
         boolean painter = stack.getItem() instanceof PainterItem && PainterItem.color(stack) != null
                 && PaintBlockSupport.supported(state, level.getBlockEntity(pos), PainterItem.color(stack));
         boolean wrench = (stack.getItem() instanceof ClassicWrenchItem || stack.getItem() instanceof ElectricWrenchItem) && WrenchAction.target(state);
+        if (stack.getItem() instanceof com.shipovskijkorp.ic2modernadapter.content.item.MfsuUpgradeKitItem
+                && com.shipovskijkorp.ic2modernadapter.content.item.MfsuUpgradeKitItem.target(
+                    com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageSpec.fromBlockState(state)) != null)
+            return stack.getItem().useOn(context);
         if (painter || wrench || stack.getItem() instanceof com.shipovskijkorp.ic2modernadapter.laser.MiningLaserItem)
             return stack.getItem().useOn(context);
         if (!player.isShiftKeyDown() && com.shipovskijkorp.ic2modernadapter.luminator.AbstractLuminatorBlockEntity.isLuminator(state)

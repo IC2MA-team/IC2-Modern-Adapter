@@ -156,7 +156,9 @@ public final class IC2ContentRegistries {
             MachineSpec machine = MachineSpec.fromBlockEntityPath(path);
             FurnaceSpec furnace = FurnaceSpec.fromBlockEntityPath(path);
             BlockEntityType<?> type;
-            if ("magnetizer".equals(path)) {
+            if ("tesla_coil".equals(path)) {
+                type = BlockEntityType.Builder.of(com.shipovskijkorp.ic2modernadapter.tesla.TeslaBlockEntity::new, validBlocks).build(null);
+            } else if ("magnetizer".equals(path)) {
                 type = BlockEntityType.Builder.of(com.shipovskijkorp.ic2modernadapter.magnetizer.MagnetizerBlockEntity::new, validBlocks).build(null);
             } else if (AbstractLuminatorBlockEntity.PATH.equals(path)) {
                 type = BlockEntityType.Builder.of(LuminatorBlockEntity::new, validBlocks).build(null);
@@ -268,6 +270,7 @@ public final class IC2ContentRegistries {
         Ic2FluidSpec fluid = Ic2FluidSpec.find(path);
         if (fluid != null) return new Ic2FluidBlock(fluid);
         BlockBehaviour.Properties properties = placeholderProperties(entry);
+        if (path.equals("tesla_coil")) properties.strength(2.0F,10.0F).sound(SoundType.METAL);
         var portableStorage = com.shipovskijkorp.ic2modernadapter.storage.StorageSpec.find(path);
         if (portableStorage != null) return new com.shipovskijkorp.ic2modernadapter.storage.StorageBlock(
                 properties.strength(portableStorage.hardness, portableStorage.resistance)
@@ -308,7 +311,9 @@ public final class IC2ContentRegistries {
             case "reinforced_glass" -> new ReinforcedGlassBlock(properties);
             case "iron_fence" -> new com.shipovskijkorp.ic2modernadapter.content.block.IronFenceBlock(properties.strength(5.0F,10.0F).sound(SoundType.METAL));
             case "resin_sheet" -> new com.shipovskijkorp.ic2modernadapter.content.block.ResinSheetBlock(properties.strength(1.6F,0.5F).noCollission());
-            case "reinforced_door" -> new PlaceholderDoorBlock(properties);
+            case "rubber_sheet" -> new com.shipovskijkorp.ic2modernadapter.content.block.ElasticSheetBlock(properties.strength(0.8F,2.0F).sound(SoundType.WOOL),true);
+            case "wool_sheet" -> new com.shipovskijkorp.ic2modernadapter.content.block.ElasticSheetBlock(properties.strength(0.8F,0.8F).sound(SoundType.WOOL).dynamicShape(),false);
+            case "reinforced_door" -> new PlaceholderDoorBlock(properties.strength(50.0F,90.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
             case "dynamite" -> new PlaceholderDynamiteBlock(properties);
             default -> new Block(properties);
         };
@@ -378,6 +383,8 @@ public final class IC2ContentRegistries {
     }
 
     private static Item createStandaloneItem(String path) {
+        if ("mfsu_upgrade_kit".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.MfsuUpgradeKitItem(new Item.Properties());
+        if ("water_sheet".equals(path) || "lava_sheet".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.LiquidSheetItem(path,new Item.Properties());
         if ("resin".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.ResinItem(new Item.Properties());
         if ("single_use_battery".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.SingleUseBatteryItem(new Item.Properties());
         var rotor = com.shipovskijkorp.ic2modernadapter.kinetic.RotorSpec.find(path);
@@ -470,7 +477,7 @@ public final class IC2ContentRegistries {
         if ("iridium_storage_box".equals(path)) properties.rarity(net.minecraft.world.item.Rarity.EPIC);
         if ("reinforced_door".equals(path)) {
             return new LegacyTranslatedDoubleHighBlockItem(
-                    path, block, properties);
+                    path, block, properties.stacksTo(8));
         }
         return new LegacyTranslatedBlockItem(path, block, properties);
     }

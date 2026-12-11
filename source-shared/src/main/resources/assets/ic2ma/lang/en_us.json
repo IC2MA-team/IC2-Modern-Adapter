@@ -1,4 +1,5 @@
 {
+  "death.attack.electricity": "%1$s was electrocuted",
   "ic2ma.potion.radiation": "Radiation",
   "death.attack.radiation": "%1$s died from radiation",
   "ic2ma.Canner.gui.switch.BottleSolid": "Canning",

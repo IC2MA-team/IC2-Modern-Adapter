@@ -26,7 +26,8 @@ public final class SuitArmorProtection {
         return source.is(DamageTypes.IN_FIRE) || source.is(DamageTypes.ON_FIRE)
                 || source.is(DamageTypes.LAVA) || source.is(DamageTypes.HOT_FLOOR)
                 || source.is(DamageTypes.IN_WALL) || source.is(RadiationDamage.KEY)
-                || source.is(DamageTypes.LIGHTNING_BOLT);
+                || source.is(DamageTypes.LIGHTNING_BOLT)
+                || source.is(com.shipovskijkorp.ic2modernadapter.tesla.AbstractTeslaBlockEntity.ELECTRICITY);
     }
 
     public static float reduce(LivingEntity entity, DamageSource source, float damage) {

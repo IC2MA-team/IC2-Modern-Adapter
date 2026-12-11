@@ -1,4 +1,5 @@
 {
+  "death.attack.electricity": "%1$s погиб от удара током",
   "ic2ma.resource.silver_ore": "Серебряная руда",
   "key.ic2ma.nightvision_toggle": "ПНВ: вкл/выкл",
   "message.ic2ma.nightvision.disabled": "ПНВ выключено.",

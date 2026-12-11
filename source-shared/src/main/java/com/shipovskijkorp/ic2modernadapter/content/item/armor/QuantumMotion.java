@@ -33,7 +33,8 @@ public final class QuantumMotion {
 
     public static boolean usesControls(Player player) {
         return wearsQuantum(player) || hasFlight(player.getItemBySlot(EquipmentSlot.CHEST))
-                || com.shipovskijkorp.ic2modernadapter.content.block.IronFenceBlock.nearPole(player);
+                || com.shipovskijkorp.ic2modernadapter.content.block.IronFenceBlock.nearPole(player)
+                || com.shipovskijkorp.ic2modernadapter.content.block.ElasticSheetBlock.nearRubber(player);
     }
 
     public static boolean hover(ItemStack chest) {
@@ -93,6 +94,12 @@ public final class QuantumMotion {
         State state = CLIENT.computeIfAbsent(player, p -> new State());
         state.input = flags & HELD;
         tick(player, state, state.input, false);
+    }
+
+    public static boolean jumpHeld(Player player) {
+        State state = (player.level().isClientSide() ? CLIENT : SERVER).get(player);
+        return state != null && (state.input & JUMP) != 0
+                && (player.level().isClientSide() || player.level().getGameTime() - state.lastInput <= 8);
     }
 
     public static boolean slowLift(Player player) {
