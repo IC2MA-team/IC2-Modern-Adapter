@@ -27,6 +27,7 @@ class GeneratorFuelHooksTest {
     @Test
     void ordinaryFurnaceFuelStillUsesQuarterBurnTime() {
         assertEquals(400, GeneratorFuelRules.getFuelTicks("minecraft:coal", 1_600));
+        assertEquals(800, GeneratorFuelRules.getFuelTicks("ic2ma:coke", 3_200));
         assertEquals(0, GeneratorFuelRules.getFuelTicks("minecraft:stone", -1));
     }
 }

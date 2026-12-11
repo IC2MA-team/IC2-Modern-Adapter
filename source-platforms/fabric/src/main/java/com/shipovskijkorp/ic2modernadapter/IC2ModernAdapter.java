@@ -25,6 +25,7 @@ public final class IC2ModernAdapter implements ModInitializer {
         IC2ContentRegistries.register(registries);
         com.shipovskijkorp.ic2modernadapter.storage.StorageAccess.register();
         com.shipovskijkorp.ic2modernadapter.platform.storage.FabricFluidCellStorage.register();
+        net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(IC2ContentRegistries.item("coke").get(),3200);
         com.shipovskijkorp.ic2modernadapter.loot.ChestLootPlatform.register();
         OreContent.register();
         OreWorldGen.register();

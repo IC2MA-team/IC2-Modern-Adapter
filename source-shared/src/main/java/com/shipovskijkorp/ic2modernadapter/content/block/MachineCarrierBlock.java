@@ -143,7 +143,7 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
             case MV, HV, EV, CONDENSER -> List.of(IC2Stacks.create("machine_casing"));
             default -> List.of(new ItemStack(this));
         };
-        if (AbstractLuminatorBlockEntity.isLuminator(state) || ReactorStructure.isCore(state)
+        if (AbstractLuminatorBlockEntity.isLuminator(state) || "magnetizer".equals(path(state)) || ReactorStructure.isCore(state)
                 || ReactorStructure.isPart(state) || isGenerator(state)
                 || EuStorageSpec.fromBlockState(state) != null || MachineSpec.fromBlockState(state) != null
                 || FurnaceSpec.fromBlockState(state) != null) {
@@ -176,6 +176,8 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         if (PowerUnitSpec.from(state) != null) return new PowerUnitBlockEntity(pos, state);
         if (AbstractLuminatorBlockEntity.isLuminator(state)) return new LuminatorBlockEntity(pos, state);
+        if (com.shipovskijkorp.ic2modernadapter.magnetizer.AbstractMagnetizerBlockEntity.isMagnetizer(state))
+            return new com.shipovskijkorp.ic2modernadapter.magnetizer.MagnetizerBlockEntity(pos,state);
         if (ReactorStructure.isCore(state)) return reactorFactory.apply(pos, state);
         if (ReactorStructure.isPart(state)) return reactorPartFactory.apply(pos, state);
         if (isGenerator(state)) {
@@ -203,6 +205,11 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
         if (AbstractLuminatorBlockEntity.isLuminator(state)) {
             return (tickLevel, pos, tickState, entity) -> {
                 if (entity instanceof AbstractLuminatorBlockEntity lamp) lamp.serverTick();
+            };
+        }
+        if (com.shipovskijkorp.ic2modernadapter.magnetizer.AbstractMagnetizerBlockEntity.isMagnetizer(state)) {
+            return (tickLevel,pos,tickState,entity) -> {
+                if (entity instanceof com.shipovskijkorp.ic2modernadapter.magnetizer.AbstractMagnetizerBlockEntity machine) machine.serverTick();
             };
         }
         if (ReactorStructure.isCore(state) || ReactorStructure.isPart(state)) {

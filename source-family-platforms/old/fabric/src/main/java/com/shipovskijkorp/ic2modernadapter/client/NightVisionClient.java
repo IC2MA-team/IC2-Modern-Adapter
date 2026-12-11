@@ -13,6 +13,7 @@ public final class NightVisionClient {
     public static void register() {
         KeyMapping key = KeyBindingHelper.registerKeyBinding(new KeyMapping(NightVisionModule.KEY, GLFW.GLFW_KEY_N, NightVisionModule.CATEGORY));
         KeyBindingHelper.registerKeyBinding(QuantumClientControls.BOOST);
+        KeyBindingHelper.registerKeyBinding(QuantumClientControls.LIFT_SLOW);
         KeyBindingHelper.registerKeyBinding(QuantumClientControls.HOVER);
         KeyBindingHelper.registerKeyBinding(QuantumClientControls.HUD);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {

@@ -58,7 +58,7 @@ public final class WrenchAction {
             }
             Direction old = state.getValue(MachineFacingBlock.FACING);
             EuStorageSpec storage = EuStorageSpec.fromBlockState(state);
-            boolean horizontal = MachineCarrierBlock.isHorizontalGenerator(state) || MachineCarrierBlock.isImplementedFurnace(state)
+            boolean horizontal = "magnetizer".equals(MachineFacingBlock.path(state)) || MachineCarrierBlock.isHorizontalGenerator(state) || MachineCarrierBlock.isImplementedFurnace(state)
                     || com.shipovskijkorp.ic2modernadapter.machine.MachineSpec.fromBlockState(state) != null;
             boolean supported = (!horizontal || facing.getAxis().isHorizontal()) && (storage == null || !storage.isChargepad() || facing != Direction.UP);
             if (old != facing && supported && level.setBlock(pos, state.setValue(MachineFacingBlock.FACING, facing), Block.UPDATE_ALL)) {

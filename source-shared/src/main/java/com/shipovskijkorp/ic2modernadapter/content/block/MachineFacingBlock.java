@@ -30,7 +30,7 @@ public class MachineFacingBlock extends Block {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         String path = contentPath;
-        Direction facing = MachineCarrierBlock.isHorizontalGenerator(defaultBlockState()) || "nuclear_reactor".equals(path) || MachineSpec.fromBlockEntityPath(path) != null || FurnaceSpec.fromBlockEntityPath(path) != null
+        Direction facing = MachineCarrierBlock.isHorizontalGenerator(defaultBlockState()) || "nuclear_reactor".equals(path) || "magnetizer".equals(path) || MachineSpec.fromBlockEntityPath(path) != null || FurnaceSpec.fromBlockEntityPath(path) != null
                 ? context.getHorizontalDirection().getOpposite()
                 : context.getNearestLookingDirection().getOpposite();
         if ("luminator".equals(path)) {

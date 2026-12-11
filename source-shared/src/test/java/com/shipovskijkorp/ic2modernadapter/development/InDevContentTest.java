@@ -9,8 +9,6 @@ import org.junit.jupiter.api.Test;
 class InDevContentTest {
     @Test
     void completedMachinesLeaveDevelopmentWithoutCompletingUnfinishedMachines() {
-        assertTrue(InDevContent.isItem("ic2ma", "wind_kinetic_generator"));
-        assertTrue(InDevContent.isItem("ic2ma", "water_kinetic_generator"));
         assertFalse(InDevContent.isItem("ic2ma", "wind_generator"));
         assertFalse(InDevContent.isItem("ic2ma", "water_generator"));
         for (String path : Set.of(
@@ -86,7 +84,7 @@ class InDevContentTest {
     void completedToolsAndContainmentBoxAreProductionReady() {
         for (String path : Set.of(
                 "drill", "diamond_drill", "iridium_drill", "chainsaw", "electric_hoe",
-                "nano_saber", "wrench", "electric_wrench", "painter", "containment_box", "scanner", "advanced_scanner", "wind_meter")) {
+                "nano_saber", "wrench", "electric_wrench", "painter", "containment_box", "scanner", "advanced_scanner", "wind_meter", "mining_laser")) {
             assertFalse(InDevContent.isItem("ic2ma", path), path + " now has functional tool behavior");
         }
     }
@@ -94,7 +92,7 @@ class InDevContentTest {
     @Test
     void deferredToolsRemainMarked() {
         for (String path : Set.of(
-                "meter", "cropnalyzer", "mining_laser",
+                "meter", "cropnalyzer",
                 "obscurator", "wrench_new", "crowbar",
                 "frequency_transmitter", "remote", "weeding_trowel")) {
             assertTrue(InDevContent.isItem("ic2ma", path), path + " still needs behavior");
@@ -110,11 +108,9 @@ class InDevContentTest {
 
     @Test
     void fluidCellsAreImplementedAndReleased() {
-        for (var entry : com.shipovskijkorp.ic2modernadapter.content.ContentIds.entries()) {
-            if (com.shipovskijkorp.ic2modernadapter.content.NativeContent.inGroup(entry.id(),
-                    com.shipovskijkorp.ic2modernadapter.content.NativeContent.Group.FLUID_CELL)) {
-                assertFalse(InDevContent.isItem("ic2ma", entry.id()), entry.id() + " should be implemented");
-            }
+        for (var entry : com.shipovskijkorp.ic2modernadapter.content.NativeContent.group(
+                com.shipovskijkorp.ic2modernadapter.content.NativeContent.Group.FLUID_CELL)) {
+            assertFalse(InDevContent.isItem("ic2ma", entry.id()), entry.id() + " should be implemented");
         }
     }
 
@@ -125,11 +121,39 @@ class InDevContentTest {
     }
 
     @Test
+    void implementedKineticAndSteamMachinesAreProductionReady() {
+        for (String path : Set.of("wind_kinetic_generator", "water_kinetic_generator",
+                "steam_kinetic_generator", "stirling_kinetic_generator", "steam_generator", "condenser",
+                "electric_kinetic_generator", "manual_kinetic_generator", "kinetic_generator", "electric_heat_generator")) {
+            assertFalse(InDevContent.isItem("ic2ma", path), path + " has functional generation/conversion behavior");
+        }
+        for (String path : Set.of("stirling_generator", "fluid_heat_generator", "solid_heat_generator",
+                "rt_heat_generator", "liquid_heat_exchanger", "steam_repressurizer")) {
+            assertTrue(InDevContent.isItem("ic2ma", path), path + " still lacks a native machine implementation");
+        }
+    }
+
+    @Test
+    void completedJetpacksAndStorageAreProductionReady() {
+        for (String path : Set.of("jetpack", "jetpack_electric", "jetpack_attachment_plate")) {
+            assertFalse(InDevContent.isItem("ic2ma", path), path);
+        }
+        for (var spec : com.shipovskijkorp.ic2modernadapter.storage.StorageSpec.values()) {
+            assertFalse(InDevContent.isItem("ic2ma", spec.id), spec.id);
+        }
+    }
+
+    @Test
+    void completedResinBatteryVesselFenceAndCokeLeaveDevelopment() {
+        for (String path : Set.of("resin", "resin_sheet", "single_use_battery", "reactor_vessel", "iron_fence", "coke"))
+            assertFalse(InDevContent.isItem("ic2ma", path), path);
+    }
+
+    @Test
     void unfinishedFunctionalItemsRemainMarked() {
         for (String path : Set.of(
-                "reactor_vessel", "resin", "scrap_box",
-                "water_sheet", "lava_sheet", "jetpack_attachment_plate", "single_use_battery",
-                "jetpack_electric",
+                "scrap_box", "water_sheet", "lava_sheet", "magnetizer", "debug_item",
+                "empty_cell", "water_cell", "lava_cell", "air_cell",
                 "overclocker_upgrade", "fluid_pulling_upgrade", "fluid_ejector_upgrade")) {
             assertTrue(InDevContent.isItem("ic2ma", path), path + " still needs behavior");
         }

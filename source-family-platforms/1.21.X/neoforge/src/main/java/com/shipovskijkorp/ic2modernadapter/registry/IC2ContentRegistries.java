@@ -163,6 +163,9 @@ public final class IC2ContentRegistries {
         for (String path : NativeContent.BLOCK_ENTITIES) {
             BLOCK_ENTITIES_BY_PATH.put(path, BLOCK_ENTITY_TYPES.register(path, () -> {
                 Block[] validBlocks = entityBlocks(path);
+                if ("magnetizer".equals(path)) {
+                    return BlockEntityType.Builder.of(com.shipovskijkorp.ic2modernadapter.magnetizer.MagnetizerBlockEntity::new, validBlocks).build(null);
+                }
                 if (AbstractLuminatorBlockEntity.PATH.equals(path)) {
                     return BlockEntityType.Builder.of(LuminatorBlockEntity::new, validBlocks).build(null);
                 }
@@ -329,13 +332,15 @@ public final class IC2ContentRegistries {
                     properties.strength(0.01F, 10.0F).sound(SoundType.WOOL).noOcclusion().noCollission().randomTicks().isValidSpawn((s, l, p, e) -> false));
         }
         if (path.endsWith("_construction_foam_wall")) properties.strength(3.0F, 30.0F).sound(SoundType.STONE);
+        if (path.equals("reactor_vessel")) properties.strength(40.0F, 90.0F).sound(SoundType.METAL);
         if (path.equals("reinforced_stone")) properties.strength(80.0F, 180.0F).sound(SoundType.STONE);
         return switch (path) {
             case "rubber_wood" -> new RubberWoodBlock(properties.strength(1.0F).sound(SoundType.WOOD).randomTicks());
             case "rubber_leaves" -> new RubberLeavesBlock(properties.strength(0.2F).sound(SoundType.GRASS).randomTicks().isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false));
             case "rubber_sapling" -> new RubberSaplingBlock(properties.instabreak().noCollission().randomTicks().sound(SoundType.GRASS));
             case "reinforced_glass" -> new ReinforcedGlassBlock(properties);
-            case "iron_fence" -> new FenceBlock(properties);
+            case "iron_fence" -> new com.shipovskijkorp.ic2modernadapter.content.block.IronFenceBlock(properties.strength(5.0F,10.0F).sound(SoundType.METAL));
+            case "resin_sheet" -> new com.shipovskijkorp.ic2modernadapter.content.block.ResinSheetBlock(properties.strength(1.6F,0.5F).noCollission());
             case "reinforced_door" -> new PlaceholderDoorBlock(properties);
             case "dynamite" -> new PlaceholderDynamiteBlock(properties);
             default -> new Block(properties);
@@ -404,6 +409,11 @@ public final class IC2ContentRegistries {
     }
 
     private static Item createStandaloneItem(String path) {
+        if ("resin".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.ResinItem(new Item.Properties());
+        if ("single_use_battery".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.SingleUseBatteryItem(new Item.Properties());
+        if ("coke".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.LegacyTranslatedItem(path, new Item.Properties()) {
+            @Override public int getBurnTime(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.crafting.RecipeType<?> recipeType) { return 3200; }
+        };
         var rotor = com.shipovskijkorp.ic2modernadapter.kinetic.RotorSpec.find(path);
         if (rotor != null) return new com.shipovskijkorp.ic2modernadapter.kinetic.RotorItem(rotor, new Item.Properties());
         if ("wind_meter".equals(path)) return new com.shipovskijkorp.ic2modernadapter.kinetic.WindMeterItem(new Item.Properties());

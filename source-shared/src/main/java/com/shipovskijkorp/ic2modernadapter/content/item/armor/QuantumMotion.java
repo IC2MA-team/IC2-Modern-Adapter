@@ -14,8 +14,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** Server validates equipment and consumes EU; local prediction uses the same motion rules. */
 public final class QuantumMotion {
-    public static final int JUMP = 1, FORWARD = 2, BOOST = 4, SNEAK = 8, HOVER_TOGGLE = 16, HUD_TOGGLE = 32;
-    private static final int HELD = JUMP | FORWARD | BOOST | SNEAK;
+    public static final int JUMP = 1, FORWARD = 2, BOOST = 4, SNEAK = 8, HOVER_TOGGLE = 16, HUD_TOGGLE = 32, LIFT_SLOW = 64;
+    private static final int HELD = JUMP | FORWARD | BOOST | SNEAK | LIFT_SLOW;
     private static final WeakHashMap<Player, State> SERVER = new WeakHashMap<>();
     private static final WeakHashMap<Player, State> CLIENT = new WeakHashMap<>();
     private QuantumMotion() {}
@@ -32,7 +32,8 @@ public final class QuantumMotion {
     }
 
     public static boolean usesControls(Player player) {
-        return wearsQuantum(player) || hasFlight(player.getItemBySlot(EquipmentSlot.CHEST));
+        return wearsQuantum(player) || hasFlight(player.getItemBySlot(EquipmentSlot.CHEST))
+                || com.shipovskijkorp.ic2modernadapter.content.block.IronFenceBlock.nearPole(player);
     }
 
     public static boolean hover(ItemStack chest) {
@@ -89,7 +90,15 @@ public final class QuantumMotion {
 
     public static void clientTick(Player player, int flags) {
         if (!usesControls(player) || !canMove(player)) { CLIENT.remove(player); return; }
-        tick(player, CLIENT.computeIfAbsent(player, p -> new State()), flags & HELD, false);
+        State state = CLIENT.computeIfAbsent(player, p -> new State());
+        state.input = flags & HELD;
+        tick(player, state, state.input, false);
+    }
+
+    public static boolean slowLift(Player player) {
+        State state = (player.level().isClientSide() ? CLIENT : SERVER).get(player);
+        return state != null && (state.input & LIFT_SLOW) != 0
+                && (player.level().isClientSide() || player.level().getGameTime() - state.lastInput <= 8);
     }
 
     public static boolean clientFlightActive(Player player) {
