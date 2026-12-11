@@ -281,12 +281,16 @@ public final class IC2ContentRegistries {
         }
         if (entry.group() == Group.SCAFFOLD) {
             return new com.shipovskijkorp.ic2modernadapter.content.block.PlatformScaffoldBlock(
-                    properties);
+                    properties.strength(path.equals("wood_scaffold") ? 0.5F : path.equals("reinforced_wood_scaffold") ? 0.6F : path.equals("iron_scaffold") ? 0.8F : 1.0F,
+                            path.equals("wood_scaffold") ? 0.12F : path.equals("reinforced_wood_scaffold") ? 0.24F : path.equals("iron_scaffold") ? 6F : 8F)
+                            .sound(path.contains("iron") ? SoundType.METAL : SoundType.WOOD).randomTicks());
         }
         if (entry.group() == Group.FOAM) {
             return new com.shipovskijkorp.ic2modernadapter.content.block.PlatformFoamBlock(
-                    properties.strength(0.01F, 10.0F).sound(SoundType.WOOL).noOcclusion().noCollission().randomTicks());
+                    properties.strength(0.01F, 10.0F).sound(SoundType.WOOL).noOcclusion().noCollission().randomTicks().isValidSpawn((s, l, p, e) -> false));
         }
+        if (path.endsWith("_construction_foam_wall")) properties.strength(3.0F, 30.0F).sound(SoundType.STONE);
+        if (path.equals("reinforced_stone")) properties.strength(80.0F, 180.0F).sound(SoundType.STONE);
         return switch (path) {
             case "rubber_wood" -> new RubberWoodBlock(properties.strength(1.0F).sound(SoundType.WOOD).randomTicks());
             case "rubber_leaves" -> new RubberLeavesBlock(properties.strength(0.2F).sound(SoundType.GRASS).randomTicks().isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false));
@@ -443,8 +447,7 @@ public final class IC2ContentRegistries {
             case "forge_hammer" -> new LegacyCraftingToolItem(
                     path, new Item.Properties().durability(80));
             case "jetpack" -> new com.shipovskijkorp.ic2modernadapter.content.item.armor.FluidJetpackItem(new Item.Properties());
-            case "cf_pack" -> new LegacyTranslatedItem(
-                    path, new Item.Properties().durability(27));
+            case "cf_pack" -> new com.shipovskijkorp.ic2modernadapter.content.item.armor.FoamPackItem(new Item.Properties());
             case "rsh_condensator" -> new LegacyTranslatedItem(
                     path, new Item.Properties().durability(20_000));
             case "lzh_condensator" -> new LegacyTranslatedItem(

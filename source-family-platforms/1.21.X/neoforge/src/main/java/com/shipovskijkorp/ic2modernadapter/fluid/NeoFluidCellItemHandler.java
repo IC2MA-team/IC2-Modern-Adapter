@@ -4,7 +4,7 @@ import com.shipovskijkorp.ic2modernadapter.fluid.FluidCellData;
 import com.shipovskijkorp.ic2modernadapter.fluid.FluidCellHandlerLogic;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel;
+import com.shipovskijkorp.ic2modernadapter.fluid.PortableFluidTank;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.material.Fluids;
@@ -17,7 +17,7 @@ public final class NeoFluidCellItemHandler implements IFluidHandlerItem {
     private ItemStack container;
 
     public NeoFluidCellItemHandler(ItemStack container) {
-        this.container = JetpackFuel.isPack(container) ? container : container.copy();
+        this.container = PortableFluidTank.isTank(container) ? container : container.copy();
     }
 
     @Override
@@ -28,9 +28,9 @@ public final class NeoFluidCellItemHandler implements IFluidHandlerItem {
     @Override
     public FluidStack getFluidInTank(int tank) {
         if (tank != 0) return FluidStack.EMPTY;
-        if (JetpackFuel.isPack(container)) {
-            int amount = JetpackFuel.stored(container);
-            return amount == 0 || JetpackFuel.fluid() == Fluids.EMPTY ? FluidStack.EMPTY : new FluidStack(JetpackFuel.fluid(), amount);
+        if (PortableFluidTank.isTank(container)) {
+            int amount = PortableFluidTank.stored(container);
+            return amount == 0 || PortableFluidTank.fluid(container) == Fluids.EMPTY ? FluidStack.EMPTY : new FluidStack(PortableFluidTank.fluid(container), amount);
         }
         FluidCellData.Contents contents = FluidCellData.read(container);
         int amount = contents.amountMillibuckets();
@@ -42,20 +42,20 @@ public final class NeoFluidCellItemHandler implements IFluidHandlerItem {
 
     @Override
     public int getTankCapacity(int tank) {
-        return tank == 0 ? (JetpackFuel.isPack(container) ? JetpackFuel.CAPACITY : FluidCellData.CAPACITY_MILLIBUCKETS) : 0;
+        return tank == 0 ? (PortableFluidTank.isTank(container) ? PortableFluidTank.capacity(container) : FluidCellData.CAPACITY_MILLIBUCKETS) : 0;
     }
 
     @Override
     public boolean isFluidValid(int tank, FluidStack stack) {
         return tank == 0 && stack != null && !stack.isEmpty()
-                && (JetpackFuel.isPack(container) ? JetpackFuel.accepts(stack.getFluid()) : FluidCellHandlerLogic.canFill(container, stack.getFluid()));
+                && (PortableFluidTank.isTank(container) ? PortableFluidTank.accepts(container, stack.getFluid()) : FluidCellHandlerLogic.canFill(container, stack.getFluid()));
     }
 
     @Override
     public int fill(FluidStack resource, IFluidHandler.FluidAction action) {
         if (container.getCount() != 1 || resource == null || resource.isEmpty() || !supported(resource)) return 0;
-        if (JetpackFuel.isPack(container)) return customData(resource).isEmpty()
-                ? JetpackFuel.fill(container, resource.getFluid(), resource.getAmount(), !action.execute()) : 0;
+        if (PortableFluidTank.isTank(container)) return customData(resource).isEmpty()
+                ? PortableFluidTank.fill(container, resource.getFluid(), resource.getAmount(), !action.execute()) : 0;
         FluidCellHandlerLogic.FillResult result = FluidCellHandlerLogic.fill(container,
                 resource.getFluid(), resource.getAmount(), customData(resource));
         if (action.execute() && result.amountMillibuckets() > 0) container = result.container();
@@ -76,11 +76,11 @@ public final class NeoFluidCellItemHandler implements IFluidHandlerItem {
     private FluidStack drainInternal(net.minecraft.world.level.material.Fluid requestedFluid, int maxDrain,
             CompoundTag requestedData, IFluidHandler.FluidAction action) {
         if (container.getCount() != 1) return FluidStack.EMPTY;
-        if (JetpackFuel.isPack(container)) {
-            if ((requestedFluid != null && !JetpackFuel.accepts(requestedFluid)) || (requestedData != null && !requestedData.isEmpty())) return FluidStack.EMPTY;
-            var fuel = JetpackFuel.fluid();
+        if (PortableFluidTank.isTank(container)) {
+            if ((requestedFluid != null && !PortableFluidTank.accepts(container, requestedFluid)) || (requestedData != null && !requestedData.isEmpty())) return FluidStack.EMPTY;
+            var fuel = PortableFluidTank.fluid(container);
             if (fuel == Fluids.EMPTY) return FluidStack.EMPTY;
-            int amount = JetpackFuel.drain(container, maxDrain, !action.execute());
+            int amount = PortableFluidTank.drain(container, maxDrain, !action.execute());
             return amount == 0 ? FluidStack.EMPTY : new FluidStack(fuel, amount);
         }
         FluidCellData.Contents contents = FluidCellData.read(container);

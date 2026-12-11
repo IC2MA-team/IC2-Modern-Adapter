@@ -93,6 +93,10 @@ public final class LegacyRecipeRuntime {
                 if (com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel.isPack(result)) {
                     // The original empty craft output uses metadata 27, not 27 points of armor wear.
                     com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel.set(result, com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackRules.fuelForRecipeDamage(damage.damage()));
+                } else if (result.getItem() instanceof com.shipovskijkorp.ic2modernadapter.content.item.armor.FoamPackItem) {
+                    int capacity = com.shipovskijkorp.ic2modernadapter.content.item.FoamRules.PACK_CAPACITY;
+                    int amount = damage.damage() >= 26 ? 0 : (26 - Math.max(1, damage.damage())) * capacity / 25;
+                    com.shipovskijkorp.ic2modernadapter.content.item.FoamCharge.set(result, amount);
                 } else ReactorStacks.setRecipeDamage(result, damage.damage());
             }
         } else if (normalizedToken.startsWith("item:")) {
@@ -165,6 +169,12 @@ public final class LegacyRecipeRuntime {
                 || "minecraft:lava_bucket".equals(id)
                 || "minecraft:milk_bucket".equals(id)) {
             return stackForItemId("minecraft:bucket");
+        }
+        if (input.getItem() instanceof com.shipovskijkorp.ic2modernadapter.content.item.FoamSprayerItem
+                && com.shipovskijkorp.ic2modernadapter.content.item.FoamCharge.get(input) > 0) {
+            ItemStack empty = input.copyWithCount(1);
+            com.shipovskijkorp.ic2modernadapter.content.item.FoamCharge.set(empty, 0);
+            return empty;
         }
         String path = com.shipovskijkorp.ic2modernadapter.content.ContentIdentity.itemPath(input);
         if (com.shipovskijkorp.ic2modernadapter.content.NativeContent.inGroup(path,
@@ -358,6 +368,11 @@ public final class LegacyRecipeRuntime {
         }
         if (token.startsWith("damage:")) {
             DamageToken damage = parseDamageToken(token);
+            if (stack.getItem() instanceof com.shipovskijkorp.ic2modernadapter.content.item.armor.FoamPackItem) {
+                int amount = com.shipovskijkorp.ic2modernadapter.content.item.FoamCharge.get(stack);
+                int actual = amount == 0 ? 27 : 26 - (25 * amount / com.shipovskijkorp.ic2modernadapter.content.item.FoamRules.PACK_CAPACITY);
+                return damage.itemId().equals(itemId(stack)) && actual == damage.damage();
+            }
             return damage.itemId().equals(itemId(stack)) && (com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel.isPack(stack)
                     ? com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel.legacyDamage(stack) : ReactorStacks.recipeDamage(stack)) == damage.damage();
         }

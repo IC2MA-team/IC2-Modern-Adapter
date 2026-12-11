@@ -30,5 +30,7 @@
   "message.ic2ma.quantum.hover_off": "Hover mode disabled",
   "message.ic2ma.laser.steep": "Mining laser aiming angle too steep",
   "ic2ma.jetpackAttached": "Jetpack attached",
-  "ic2ma.tooltip.jetpack_attachment_plate": "Craft with an Electric Jetpack and a chest armor item."
+  "ic2ma.tooltip.jetpack_attachment_plate": "Craft with an Electric Jetpack and a chest armor item.",
+  "ic2ma.foam.normal": "Normal (10 blocks)",
+  "ic2ma.foam.single": "Single (1 block)"
 }

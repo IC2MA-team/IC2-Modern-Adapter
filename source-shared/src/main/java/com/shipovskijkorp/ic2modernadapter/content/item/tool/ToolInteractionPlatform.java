@@ -13,7 +13,8 @@ public final class ToolInteractionPlatform {
     private ToolInteractionPlatform() {}
     public static void register() {
         PlatformEvents.onHandledBlockBreak((player,pos,state) -> !Boolean.TRUE.equals(PERMISSION_QUERY.get())
-                && ElectricMiningToolItem.shearBlock(player,pos,state));
+                && (com.shipovskijkorp.ic2modernadapter.energy.cable.CableBlock.stripFoam(player.level(), pos, state)
+                    || ElectricMiningToolItem.shearBlock(player,pos,state)));
         PlatformEvents.onToolUse(ToolInteractionPlatform::useBlock);
     }
     private static InteractionResult useBlock(UseOnContext context) {

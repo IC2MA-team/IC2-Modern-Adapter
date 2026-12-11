@@ -26,7 +26,7 @@ public final class PaintBlockSupport {
     private static final Set<String> UNCOLORED = Set.of("terracotta", "candle", "candle_cake", "shulker_box");
     private static final int REPLACE = 2 | 16 | 32;
     public static boolean supported(BlockState state, BlockEntity entity, DyeColor dye) {
-        return entity instanceof SignBlockEntity || state.getBlock() instanceof BedBlock
+        return com.shipovskijkorp.ic2modernadapter.energy.cable.CableBlock.canPaintFoam(state, dye) || entity instanceof SignBlockEntity || state.getBlock() instanceof BedBlock
                 || state.getBlock() instanceof ShulkerBoxBlock || state.getBlock() instanceof BannerBlock
                 || state.getBlock() instanceof WallBannerBlock || recolored(state, dye) != null;
     }
@@ -78,7 +78,10 @@ public final class PaintBlockSupport {
             if (sign.getText(front).getColor() == color) return false;
             return sign.updateText(text -> text.setColor(color), front);
         }
-        BlockState old = level.getBlockState(pos), colored = recolored(old, color);
+        BlockState old = level.getBlockState(pos);
+        if (old.getBlock() instanceof com.shipovskijkorp.ic2modernadapter.energy.cable.CableBlock)
+            return com.shipovskijkorp.ic2modernadapter.energy.cable.CableBlock.paintFoam(level, pos, old, color);
+        BlockState colored = recolored(old, color);
         if (colored == null) return false;
         if (old.getBlock() instanceof BedBlock) return bed(level, pos, old, colored, color, player);
         BlockEntity previous = level.getBlockEntity(pos);

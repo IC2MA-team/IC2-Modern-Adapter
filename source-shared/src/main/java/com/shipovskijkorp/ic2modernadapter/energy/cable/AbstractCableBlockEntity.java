@@ -59,6 +59,13 @@ public abstract class AbstractCableBlockEntity extends BlockEntity {
             EuNetwork.invalidate(level, worldPosition);
         }
 
+        if (state.getValue(CableBlock.FOAM) == CableBlock.SOFT && level.random.nextDouble() <
+                com.shipovskijkorp.ic2modernadapter.content.item.FoamRules.cureChance(
+                        com.shipovskijkorp.ic2modernadapter.content.block.ConstructionFoamBlock.curingLight(level, worldPosition), false)) {
+            state = state.setValue(CableBlock.FOAM, CableBlock.HARD_DEFAULT);
+            level.setBlock(worldPosition, state, net.minecraft.world.level.block.Block.UPDATE_ALL);
+        }
+
         if (current.isSplitter()) {
             boolean active = !level.hasNeighborSignal(worldPosition);
             if (state.getValue(CableBlock.ACTIVE) != active) {

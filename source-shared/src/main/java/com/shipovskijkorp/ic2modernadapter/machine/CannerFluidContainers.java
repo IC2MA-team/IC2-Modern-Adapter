@@ -30,12 +30,13 @@ public final class CannerFluidContainers {
             int drained = Math.min(stored, Math.max(0, maxAmount));
             return drained == 0 ? null : new DrainResult(Ic2FluidKind.BIOGAS, drained, JetpackFuel.copyWithFuel(stack, stored - drained));
         }
-        if (stack.getItem() instanceof FoamSprayerItem) {
-            int amount = FoamCharge.get(stack);
+        if (FoamCharge.isTank(stack)) {
+            int stored = FoamCharge.get(stack);
+            int amount = Math.min(stored, Math.max(0, maxAmount));
             if (amount <= 0) return null;
             ItemStack empty = stack.copy();
             empty.setCount(1);
-            FoamCharge.set(empty, 0);
+            FoamCharge.set(empty, stored - amount);
             return new DrainResult(Ic2FluidKind.CONSTRUCTION_FOAM, amount, empty);
         }
         String id = itemId(stack);
@@ -72,10 +73,10 @@ public final class CannerFluidContainers {
             int stored = JetpackFuel.stored(stack), accepted = Math.min(availableMb, JetpackFuel.CAPACITY - stored);
             return accepted <= 0 ? null : new FillResult(fluid, accepted, JetpackFuel.copyWithFuel(stack, stored + accepted));
         }
-        if (stack.getItem() instanceof FoamSprayerItem) {
+        if (FoamCharge.isTank(stack)) {
             if (fluid != Ic2FluidKind.CONSTRUCTION_FOAM) return null;
             int stored = FoamCharge.get(stack);
-            int amount = Math.min(availableMb, FoamSprayerItem.CAPACITY - stored);
+            int amount = Math.min(availableMb, FoamCharge.capacity(stack) - stored);
             if (amount <= 0) return null;
             ItemStack filled = stack.copy();
             filled.setCount(1);
@@ -116,7 +117,7 @@ public final class CannerFluidContainers {
             return false;
         }
         if (JetpackFuel.isPack(stack)) return JetpackFuel.stored(stack) < JetpackFuel.CAPACITY;
-        if (stack.getItem() instanceof FoamSprayerItem) return FoamCharge.get(stack) < FoamSprayerItem.CAPACITY;
+        if (FoamCharge.isTank(stack)) return FoamCharge.get(stack) < FoamCharge.capacity(stack);
         return "minecraft:bucket".equals(itemId(stack))
                 || "empty_cell".equals(com.shipovskijkorp.ic2modernadapter.content.ContentIdentity.itemPath(stack))
                 || (FluidCellData.isFluidCell(stack) && FluidCellData.read(stack).isEmpty());

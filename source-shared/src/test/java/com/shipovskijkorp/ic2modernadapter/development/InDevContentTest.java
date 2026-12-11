@@ -119,11 +119,17 @@ class InDevContentTest {
     }
 
     @Test
+    void constructionFoamEquipmentIsReleased() {
+        for (String path : Set.of("foam_sprayer", "cf_pack", "cf_powder", "reinforced_stone", "light_gray_construction_foam_wall", "wood_scaffold", "reinforced_wood_scaffold", "iron_scaffold", "reinforced_iron_scaffold"))
+            assertFalse(InDevContent.isItem("ic2ma", path), path);
+    }
+
+    @Test
     void unfinishedFunctionalItemsRemainMarked() {
         for (String path : Set.of(
-                "reinforced_stone", "reactor_vessel", "resin", "scrap_box", "cf_powder",
+                "reactor_vessel", "resin", "scrap_box",
                 "water_sheet", "lava_sheet", "jetpack_attachment_plate", "single_use_battery",
-                "jetpack_electric", "foam_sprayer",
+                "jetpack_electric",
                 "overclocker_upgrade", "fluid_pulling_upgrade", "fluid_ejector_upgrade")) {
             assertTrue(InDevContent.isItem("ic2ma", path), path + " still needs behavior");
         }

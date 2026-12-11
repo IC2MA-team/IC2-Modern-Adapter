@@ -54,6 +54,11 @@ public final class IC2CreativeTab {
             IC2Stacks.setBlockEntityEnergy(filled, storage.capacityEu());
             return filled;
         }
+        if (path.equals("foam_sprayer") || path.equals("cf_pack")) {
+            ItemStack filled = IC2Stacks.create(path);
+            com.shipovskijkorp.ic2modernadapter.content.item.FoamCharge.set(filled, com.shipovskijkorp.ic2modernadapter.content.item.FoamCharge.capacity(filled));
+            return filled;
+        }
         if (path.equals("jetpack")) return com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel.copyWithFuel(IC2Stacks.create(path), com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel.CAPACITY);
         EuElectricItemSpec electric = EuElectricItemSpec.fromItemPath(path);
         if (electric == null) return ItemStack.EMPTY;

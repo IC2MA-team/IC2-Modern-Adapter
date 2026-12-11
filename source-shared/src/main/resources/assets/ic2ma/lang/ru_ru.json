@@ -23,5 +23,7 @@
   "message.ic2ma.quantum.hover_off": "Режим зависания выключен",
   "message.ic2ma.laser.steep": "Слишком крутой угол наведения лазера",
   "ic2ma.jetpackAttached": "Реактивный ранец установлен",
-  "ic2ma.tooltip.jetpack_attachment_plate": "Объедините на верстаке с электрическим ранцем и нагрудником."
+  "ic2ma.tooltip.jetpack_attachment_plate": "Объедините на верстаке с электрическим ранцем и нагрудником.",
+  "ic2ma.foam.normal": "Обычный (10 блоков)",
+  "ic2ma.foam.single": "Одиночный (1 блок)"
 }

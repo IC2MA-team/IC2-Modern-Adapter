@@ -299,8 +299,11 @@ public final class LegacyItemTooltips {
                 };
                 if (mode != null) tooltip.add(Component.translatable("ic2ma.tooltip.mode", Component.translatable("ic2ma.tooltip.mode." + mode)));
             }
-            case "foam_sprayer" -> fluidTooltip(tooltip, Ic2FluidKind.CONSTRUCTION_FOAM, FoamCharge.get(stack));
-            case "cf_pack" -> fluidTooltip(tooltip, Ic2FluidKind.EMPTY, 0);
+            case "foam_sprayer" -> {
+                fluidTooltip(tooltip, Ic2FluidKind.CONSTRUCTION_FOAM, FoamCharge.get(stack));
+                tooltip.add(Component.translatable("ic2ma.tooltip.mode", Component.translatable(com.shipovskijkorp.ic2modernadapter.content.item.FoamSprayerItem.single(stack) ? "ic2ma.foam.single" : "ic2ma.foam.normal")));
+            }
+            case "cf_pack" -> fluidTooltip(tooltip, Ic2FluidKind.CONSTRUCTION_FOAM, FoamCharge.get(stack));
             case "jetpack" -> fluidTooltip(tooltip, Ic2FluidKind.BIOGAS, com.shipovskijkorp.ic2modernadapter.content.item.armor.JetpackFuel.stored(stack));
             case "pump_lv_cover" -> tooltip.add(Component.literal("Transfer rate: 640 mb/sec (as attachment)"));
             case "pump_mv_cover" -> tooltip.add(Component.literal("Transfer rate: 2560 mb/sec (as attachment)"));

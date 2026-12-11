@@ -1320,7 +1320,15 @@ public final class IC2RuntimeResourceCompiler {
                         JsonObject when = part.getAsJsonObject("when");
                         if (when.get("variant").getAsInt() != index) continue;
                         when.remove("variant");
+                        when.addProperty("foam", "0");
                         parts.add(part);
+                    }
+                    String[] foamColors = {"white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"};
+                    for (int coating = 1; coating <= 17; coating++) {
+                        JsonObject part = new JsonObject(), when = new JsonObject(), apply = new JsonObject();
+                        when.addProperty("foam", Integer.toString(coating));
+                        apply.addProperty("model", "ic2:block/cf/" + (coating == 1 ? "foam" : "wall_" + foamColors[coating - 2]));
+                        part.add("when", when); part.add("apply", apply); parts.add(part);
                     }
                     state.add("multipart", parts);
                 } else if (old.has("variants")) {

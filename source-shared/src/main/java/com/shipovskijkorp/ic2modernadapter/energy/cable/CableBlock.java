@@ -45,6 +45,8 @@ import org.jetbrains.annotations.Nullable;
  * block-entity registration/persistence bridge.</p>
  */
 public class CableBlock extends Block implements EntityBlock {
+    public static final net.minecraft.world.level.block.state.properties.IntegerProperty FOAM = net.minecraft.world.level.block.state.properties.IntegerProperty.create("foam", 0, 17);
+    public static final int BARE = 0, SOFT = 1, HARD_DEFAULT = 2 + net.minecraft.world.item.DyeColor.LIGHT_GRAY.getId();
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
     public static final BooleanProperty DOWN = BooleanProperty.create("down");
@@ -86,7 +88,7 @@ public class CableBlock extends Block implements EntityBlock {
         this.cableEntityFactory = cableEntityFactory;
 
         BlockState state = stateDefinition.any()
-                .setValue(ACTIVE, false);
+                .setValue(ACTIVE, false).setValue(FOAM, BARE);
         for (BooleanProperty property : CONNECTION_PROPERTY.values()) {
             state = state.setValue(property, false);
         }
@@ -308,7 +310,7 @@ public class CableBlock extends Block implements EntityBlock {
 
     private static boolean replaceVariant(
             Level level, BlockPos pos, BlockState state, EuCableVariant replacement) {
-        BlockState updated = com.shipovskijkorp.ic2modernadapter.registry.IC2ContentRegistries.block(replacement.contentPath()).get().defaultBlockState().setValue(ACTIVE, state.getValue(ACTIVE));
+        BlockState updated = com.shipovskijkorp.ic2modernadapter.registry.IC2ContentRegistries.block(replacement.contentPath()).get().defaultBlockState().setValue(ACTIVE, state.getValue(ACTIVE)).setValue(FOAM, state.getValue(FOAM));
         updated = updateConnections(updated, level, pos);
         boolean changed = level.setBlock(pos, updated, Block.UPDATE_ALL);
         if (changed) {
@@ -357,14 +359,54 @@ public class CableBlock extends Block implements EntityBlock {
         return RenderShape.MODEL;
     }
 
+    @Override public VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return state.getValue(FOAM) >= 2 ? Shapes.block() : Shapes.empty();
+    }
+    @Override public int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
+        return state.getValue(FOAM) >= 2 ? 15 : 0;
+    }
+
+    public static boolean canFoam(BlockState state) { return state.getBlock() instanceof CableBlock && state.getValue(FOAM) == BARE; }
+    public static boolean applyFoam(Level level, BlockPos pos, BlockState state) {
+        return canFoam(state) && level.setBlock(pos, state.setValue(FOAM, SOFT), Block.UPDATE_ALL);
+    }
+    public static boolean stripFoam(Level level, BlockPos pos, BlockState state) {
+        return state.getBlock() instanceof CableBlock && state.getValue(FOAM) != BARE
+                && level.setBlock(pos, state.setValue(FOAM, BARE), Block.UPDATE_ALL);
+    }
+    public static boolean canPaintFoam(BlockState state, net.minecraft.world.item.DyeColor dye) {
+        return state.getBlock() instanceof CableBlock && state.getValue(FOAM) >= 2 && state.getValue(FOAM) != 2 + dye.getId();
+    }
+    public static boolean paintFoam(Level level, BlockPos pos, BlockState state, net.minecraft.world.item.DyeColor dye) {
+        return canPaintFoam(state, dye) && level.setBlock(pos, state.setValue(FOAM, 2 + dye.getId()), Block.UPDATE_ALL);
+    }
+    public static boolean tryFoamInteraction(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player) {
+        if (player.isSpectator() || !player.mayBuild() || !level.mayInteract(player, pos)) return false;
+        int coating = state.getValue(FOAM);
+        boolean sand = coating == SOFT && (stack.is(net.minecraft.world.item.Items.SAND) || stack.is(net.minecraft.world.item.Items.RED_SAND));
+        boolean foam = coating == BARE && "foam".equals(com.shipovskijkorp.ic2modernadapter.content.ContentIdentity.itemPath(stack));
+        if (!sand && !foam) return false;
+        if (level.isClientSide()) return true;
+        if (!level.setBlock(pos, state.setValue(FOAM, sand ? HARD_DEFAULT : SOFT), Block.UPDATE_ALL)) return false;
+        if (!player.getAbilities().instabuild) stack.shrink(1);
+        return true;
+    }
+
+    @Override
+    public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        int coating = state.getValue(FOAM);
+        if (coating == BARE) return super.getDestroyProgress(state, player, level, pos);
+        return player.getDestroySpeed(state) / (coating == SOFT ? 0.01F : 3.0F) / 30.0F;
+    }
+
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return cachedShape(state);
+        return state.getValue(FOAM) == BARE ? cachedShape(state) : Shapes.block();
     }
 
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return cachedShape(state);
+        return switch (state.getValue(FOAM)) { case BARE -> cachedShape(state); case SOFT -> cachedShape(state); default -> Shapes.block(); };
     }
 
     private static VoxelShape cachedShape(BlockState state) {
@@ -470,6 +512,6 @@ public class CableBlock extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(ACTIVE, DOWN, UP, NORTH, SOUTH, WEST, EAST);
+        builder.add(ACTIVE, DOWN, UP, NORTH, SOUTH, WEST, EAST, FOAM);
     }
 }

@@ -25,6 +25,8 @@ public final class FabricFluidCellStorage extends SingleVariantItemStorage<Fluid
                 IC2ContentRegistries.itemGroup(NativeContent.Group.FLUID_CELL));
         FluidStorage.ITEM.registerForItems((stack, context) -> new FabricJetpackStorage(context),
                 IC2ContentRegistries.item("jetpack").get());
+        FluidStorage.ITEM.registerForItems((stack, context) -> new FabricFoamStorage(context, stack),
+                IC2ContentRegistries.item("cf_pack").get(), IC2ContentRegistries.item("foam_sprayer").get());
     }
 
     @Override

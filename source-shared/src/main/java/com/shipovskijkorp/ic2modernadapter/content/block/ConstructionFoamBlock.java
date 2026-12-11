@@ -35,18 +35,22 @@ public class ConstructionFoamBlock extends Block {
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int speed = level.getGameRules().getInt(GameRules.RULE_RANDOMTICKING);
         if (speed <= 0) return;
+        int light = curingLight(level, pos);
+        double chance = com.shipovskijkorp.ic2modernadapter.content.item.FoamRules.cureChance(light, reinforced(state)) * 4096.0 / speed;
+        if (random.nextDouble() < chance) harden(level, pos, state);
+    }
+
+    public static int curingLight(Level level, BlockPos pos) {
         int light = level.getMaxLocalRawBrightness(pos);
         for (Direction side : Direction.values()) {
             light = Math.max(light, level.getMaxLocalRawBrightness(pos.relative(side)));
         }
-        int seconds = reinforced(state) ? 600 : 300;
-        double chance = 4096.0 / (speed * seconds * 20.0 * (16 - Math.min(15, light)));
-        if (random.nextDouble() < chance) harden(level, pos, state);
+        return light;
     }
 
     protected boolean trySand(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player) {
         if (!stack.is(Items.SAND) && !stack.is(Items.RED_SAND)) return false;
-        if (!level.mayInteract(player, pos)) return false;
+        if (player.isSpectator() || !player.mayBuild() || !level.mayInteract(player, pos)) return false;
         if (level.isClientSide()) return true;
         if (!harden(level, pos, state)) return false;
         if (!player.getAbilities().instabuild) stack.shrink(1);
