@@ -63,7 +63,7 @@ public abstract class AbstractElectricMachineBlockEntity extends BlockEntity
         public int get(int index) {
             return switch (index) {
                 case DATA_ENERGY -> (int) Math.min(Integer.MAX_VALUE, AbstractElectricMachineBlockEntity.this.energy);
-                case DATA_CAPACITY -> (int) Math.min(Integer.MAX_VALUE, spec.capacityEu());
+                case DATA_CAPACITY -> (int) Math.min(Integer.MAX_VALUE, getEuCapacity());
                 case DATA_PROGRESS -> AbstractElectricMachineBlockEntity.this.progress;
                 case DATA_MAX_PROGRESS -> AbstractElectricMachineBlockEntity.this.maxProgress;
                 case DATA_MACHINE -> spec.ordinal();
@@ -76,7 +76,7 @@ public abstract class AbstractElectricMachineBlockEntity extends BlockEntity
         @Override
         public void set(int index, int value) {
             switch (index) {
-                case DATA_ENERGY -> AbstractElectricMachineBlockEntity.this.energy = EuStorageBounds.clamp(value, spec.capacityEu());
+                case DATA_ENERGY -> AbstractElectricMachineBlockEntity.this.energy = EuStorageBounds.clamp(value, getEuCapacity());
                 case DATA_PROGRESS -> AbstractElectricMachineBlockEntity.this.progress = Math.max(0, value);
                 case DATA_MAX_PROGRESS -> AbstractElectricMachineBlockEntity.this.maxProgress = Math.max(1, value);
                 default -> {
@@ -152,7 +152,7 @@ public abstract class AbstractElectricMachineBlockEntity extends BlockEntity
             return false;
         }
         long free = getEuFree();
-        long extracted = EuStorageItemHooks.dischargeIntoStorage(stack, free, spec.tier(), false);
+        long extracted = EuStorageItemHooks.dischargeIntoStorage(stack, free, getSinkTier(), false);
         long accepted = Math.min(free, Math.max(0L, extracted));
         if (accepted <= 0L) {
             return false;
@@ -294,7 +294,7 @@ public abstract class AbstractElectricMachineBlockEntity extends BlockEntity
         }
         return switch (slot) {
             case SLOT_INPUT -> LegacyMachineRecipeRegistry.isInput(spec, stack);
-            case SLOT_DISCHARGE -> EuStorageItemHooks.canDischarge(stack, spec.tier());
+            case SLOT_DISCHARGE -> EuStorageItemHooks.canDischarge(stack, getSinkTier());
             case SLOT_UPGRADE_0, SLOT_UPGRADE_0 + 1, SLOT_UPGRADE_0 + 2, SLOT_UPGRADE_0 + 3 -> isUpgradeStack(stack);
             default -> false;
         };
@@ -351,7 +351,7 @@ public abstract class AbstractElectricMachineBlockEntity extends BlockEntity
         if (amount <= 0L || !canInsert(from)) {
             return 0L;
         }
-        long accepted = EuStorageBounds.accept(energy, spec.capacityEu(), amount);
+        long accepted = EuStorageBounds.accept(energy, getEuCapacity(), amount);
         if (accepted <= 0L) {
             return 0L;
         }
@@ -395,18 +395,22 @@ public abstract class AbstractElectricMachineBlockEntity extends BlockEntity
     }
 
     protected final void saveMachineState(CompoundTag tag) {
-        tag.putLong("energy", EuStorageBounds.clamp(energy, spec.capacityEu()));
+        tag.putLong("energy", EuStorageBounds.clamp(energy, getEuCapacity()));
         tag.putInt("progress", Math.max(0, progress));
         tag.putInt("maxProgress", Math.max(1, maxProgress));
     }
 
     protected final void loadMachineState(CompoundTag tag) {
-        energy = EuStorageBounds.clamp(tag.getLong("energy"), spec.capacityEu());
+        energy = EuStorageBounds.clamp(tag.getLong("energy"), getEuCapacity());
         progress = Math.max(0, tag.getInt("progress"));
         maxProgress = Math.max(1, tag.contains("maxProgress") ? tag.getInt("maxProgress") : spec.operationTicks());
     }
 
+    protected final void clampStoredEnergy() {
+        energy = EuStorageBounds.clamp(energy, getEuCapacity());
+    }
+
     private long getEuFree() {
-        return EuStorageBounds.free(energy, spec.capacityEu());
+        return EuStorageBounds.free(energy, getEuCapacity());
     }
 }

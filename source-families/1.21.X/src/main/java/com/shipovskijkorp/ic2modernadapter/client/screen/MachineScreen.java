@@ -76,7 +76,12 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     }
 
     private void drawProgress(GuiGraphics graphics, MachineSpec spec, float ratio) {
-        if (spec.progressStyle() == MachineSpec.ProgressStyle.TRIANGLE) {
+        if (spec.progressStyle() == MachineSpec.ProgressStyle.RECYCLER) {
+            int x = leftPos + 80, y = topPos + 35;
+            blit(graphics, x - 5, y, 128, 64, 32, 16);
+            int width = Math.round(18.0F * clamp01(ratio));
+            if (width > 0) blit(graphics, x, y, 133, 80, width, 15);
+        } else if (spec.progressStyle() == MachineSpec.ProgressStyle.TRIANGLE) {
             int x = leftPos + 80;
             int y = topPos + 35;
             blit(graphics, x - 5, y, 160, 64, 32, 16);

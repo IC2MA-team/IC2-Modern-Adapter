@@ -27,7 +27,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
 /** One authoritative inventory or single-fluid reservoir; loader wrappers are views only. */
-public abstract class StorageEntityBase extends BlockEntity implements WorldlyContainer, MenuProvider {
+public abstract class StorageEntityBase extends BlockEntity implements WorldlyContainer, MenuProvider, com.shipovskijkorp.ic2modernadapter.fluid.FluidReservoir {
     public static final String ITEM_KEY = "ic2maStorage";
     private final StorageSpec spec;
     protected final NonNullList<ItemStack> items;
@@ -67,7 +67,7 @@ public abstract class StorageEntityBase extends BlockEntity implements WorldlyCo
         }
         return drained;
     }
-    public record Snapshot(Fluid fluid, CompoundTag variant, int amount) {}
+    public int fluidCapacity() { return spec.box() ? 0 : spec.capacity; }
     public Snapshot snapshot() { return new Snapshot(fluid, variant.copy(), amount); }
     public void restore(Snapshot snapshot) {
         fluid = snapshot.fluid(); variant = snapshot.variant().copy(); amount = snapshot.amount();

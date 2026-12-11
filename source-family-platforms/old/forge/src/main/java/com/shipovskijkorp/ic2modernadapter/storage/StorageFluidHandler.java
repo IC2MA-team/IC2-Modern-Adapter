@@ -6,9 +6,9 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 
-final class StorageFluidHandler implements IFluidHandler {
-    private final StorageEntityBase tank;
-    StorageFluidHandler(StorageEntityBase tank) { this.tank=tank; }
+public final class StorageFluidHandler implements IFluidHandler {
+    private final com.shipovskijkorp.ic2modernadapter.fluid.FluidReservoir tank;
+    public StorageFluidHandler(com.shipovskijkorp.ic2modernadapter.fluid.FluidReservoir tank) { this.tank=tank; }
     private static CompoundTag data(FluidStack stack) { return stack.getTag() == null ? new CompoundTag() : stack.getTag().copy(); }
     private static FluidStack make(Fluid fluid, int amount, CompoundTag data) {
         if (amount <= 0) return FluidStack.EMPTY;
@@ -17,11 +17,11 @@ final class StorageFluidHandler implements IFluidHandler {
         return result;
     }
     private static boolean supported(FluidStack stack) { return true; }
-    @Override public int getTanks() { return tank.isRemoved() || tank.spec().box() ? 0 : 1; }
+    @Override public int getTanks() { return tank.isRemoved() || tank.fluidCapacity() <= 0 ? 0 : 1; }
     @Override public FluidStack getFluidInTank(int index) {
         return index == 0 && getTanks() > 0 ? make(tank.fluid(), tank.amount(), tank.variant()) : FluidStack.EMPTY;
     }
-    @Override public int getTankCapacity(int index) { return index==0 && getTanks()>0 ? tank.spec().capacity : 0; }
+    @Override public int getTankCapacity(int index) { return index==0 && getTanks()>0 ? tank.fluidCapacity() : 0; }
     @Override public boolean isFluidValid(int index, FluidStack stack) {
         return index == 0 && getTanks()>0 && !stack.isEmpty() && supported(stack);
     }

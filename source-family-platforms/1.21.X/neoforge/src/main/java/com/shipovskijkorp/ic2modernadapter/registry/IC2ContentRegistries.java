@@ -368,6 +368,8 @@ public final class IC2ContentRegistries {
     private static BlockEntity createMachineBlockEntity(MachineSpec spec, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
         return switch (spec.kind()) {
             case STANDARD -> new MachineBlockEntity(spec, pos, state);
+            case RECYCLER -> new com.shipovskijkorp.ic2modernadapter.machine.RecyclerBlockEntity(pos, state);
+            case FLUID_BOTTLER -> new com.shipovskijkorp.ic2modernadapter.machine.FluidBottlerBlockEntity(pos, state);
             case METAL_FORMER -> new MetalFormerBlockEntity(pos, state);
             case ORE_WASHING -> new OreWashingPlantBlockEntity(pos, state);
             case THERMAL_CENTRIFUGE -> new ThermalCentrifugeBlockEntity(pos, state);

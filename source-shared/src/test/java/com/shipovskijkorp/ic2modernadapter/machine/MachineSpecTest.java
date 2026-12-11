@@ -27,7 +27,11 @@ class MachineSpecTest {
                 2L, 200, 400L, 1, MachineSpec.ProgressStyle.CANNING, MachineSpec.Kind.SOLID_CANNER);
         assertMachine(MachineSpec.THERMAL_CENTRIFUGE, "centrifuge", "te/centrifuge", 51, 52,
                 48L, 500, 10_000L, 2, MachineSpec.ProgressStyle.CENTRIFUGE, MachineSpec.Kind.THERMAL_CENTRIFUGE);
-        assertEquals(8, MachineSpec.values().length);
+        assertMachine(MachineSpec.RECYCLER, "recycler", "te/recycler", 47, 48,
+                1L, 45, 45L, 1, MachineSpec.ProgressStyle.RECYCLER, MachineSpec.Kind.RECYCLER);
+        assertMachine(MachineSpec.FLUID_BOTTLER, "fluid_bottler", "te/fluid_bottler", 27, 28,
+                2L, 100, 200L, 1, MachineSpec.ProgressStyle.CANNING, MachineSpec.Kind.FLUID_BOTTLER);
+        assertEquals(10, MachineSpec.values().length);
     }
 
     @Test

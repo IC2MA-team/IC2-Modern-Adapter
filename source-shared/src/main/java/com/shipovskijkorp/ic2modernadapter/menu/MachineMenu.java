@@ -27,7 +27,16 @@ public final class MachineMenu extends AbstractContainerMenu {
 
     public MachineMenu(MenuType<?> type, int containerId, Inventory playerInventory, MachineSpec machineSpec) {
         this(type, containerId, playerInventory,
-                new SimpleContainer(SLOT_COUNT),
+                new SimpleContainer(SLOT_COUNT) {
+                    @Override public boolean canPlaceItem(int slot, ItemStack stack) {
+                        if (machineSpec != MachineSpec.RECYCLER) return super.canPlaceItem(slot,stack);
+                        if (slot == AbstractElectricMachineBlockEntity.SLOT_INPUT) return !stack.isEmpty();
+                        if (slot == AbstractElectricMachineBlockEntity.SLOT_DISCHARGE)
+                            return com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageItemHooks.canDischarge(stack,Integer.MAX_VALUE);
+                        return slot >= AbstractElectricMachineBlockEntity.SLOT_UPGRADE_0
+                                && com.shipovskijkorp.ic2modernadapter.machine.AbstractContainerProcessingMachine.acceptsUpgrade(stack,false);
+                    }
+                },
                 defaultClientData(machineSpec));
     }
 
@@ -95,7 +104,7 @@ public final class MachineMenu extends AbstractContainerMenu {
     private static ContainerData defaultClientData(MachineSpec machineSpec) {
         SimpleContainerData data = new SimpleContainerData(DATA_COUNT);
         MachineSpec safeSpec = machineSpec == null ? MachineSpec.MACERATOR : machineSpec;
-        data.set(AbstractElectricMachineBlockEntity.DATA_CAPACITY, (int) Math.min(Integer.MAX_VALUE, safeSpec.capacityEu()));
+        data.set(AbstractElectricMachineBlockEntity.DATA_CAPACITY, (int) Math.min(Integer.MAX_VALUE, safeSpec.capacityEu() * (safeSpec == MachineSpec.RECYCLER ? 2 : 1)));
         data.set(AbstractElectricMachineBlockEntity.DATA_MAX_PROGRESS, safeSpec.operationTicks());
         data.set(AbstractElectricMachineBlockEntity.DATA_MACHINE, safeSpec.ordinal());
         return data;
@@ -122,6 +131,14 @@ public final class MachineMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(source, SLOT_COUNT, slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
+        } else if (getMachineSpec() == MachineSpec.RECYCLER
+                && container.canPlaceItem(AbstractElectricMachineBlockEntity.SLOT_UPGRADE_0, source)
+                && AbstractElectricMachineBlockEntity.isUpgradeStack(source)) {
+            if (!moveItemStackTo(source, AbstractElectricMachineBlockEntity.SLOT_UPGRADE_0, SLOT_COUNT, false)) return ItemStack.EMPTY;
+        } else if (getMachineSpec() == MachineSpec.RECYCLER
+                && container.canPlaceItem(AbstractElectricMachineBlockEntity.SLOT_DISCHARGE, source)
+                && com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageItemHooks.canDischarge(source, Integer.MAX_VALUE)) {
+            if (!moveItemStackTo(source, AbstractElectricMachineBlockEntity.SLOT_DISCHARGE, AbstractElectricMachineBlockEntity.SLOT_DISCHARGE+1, false)) return ItemStack.EMPTY;
         } else if (container.canPlaceItem(AbstractElectricMachineBlockEntity.SLOT_INPUT, source)) {
             if (!moveItemStackTo(
                     source,

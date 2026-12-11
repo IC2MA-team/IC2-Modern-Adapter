@@ -18,13 +18,18 @@ import net.minecraft.world.item.context.UseOnContext;
 public final class StorageAccess {
     private StorageAccess() {}
     // One snapshot participant per live tank so nested transactions cannot have divergent views.
-    private static final Map<StorageEntityBase,WeakReference<FabricTankStorage>> TANKS=new WeakHashMap<>();
-    private static synchronized FabricTankStorage tank(StorageEntityBase be) {
+    private static final Map<com.shipovskijkorp.ic2modernadapter.fluid.FluidReservoir,WeakReference<FabricTankStorage>> TANKS=new WeakHashMap<>();
+    private static synchronized FabricTankStorage tank(com.shipovskijkorp.ic2modernadapter.fluid.FluidReservoir be) {
         var ref=TANKS.get(be); var tank=ref==null?null:ref.get();
         if (tank==null) {tank=new FabricTankStorage(be); TANKS.put(be,new WeakReference<>(tank));}
         return tank;
     }
     public static void register() {
+        FluidStorage.SIDED.registerForBlockEntity((be,side) -> be instanceof com.shipovskijkorp.ic2modernadapter.machine.AbstractFluidBottlerBlockEntity b && !b.isRemoved() ? tank(b) : null, IC2ContentRegistries.blockEntityType("fluid_bottler").get());
+        for (String id : new String[]{"recycler","fluid_bottler"})
+            ItemStorage.SIDED.registerForBlockEntity((be,side) ->
+                    be instanceof com.shipovskijkorp.ic2modernadapter.machine.AbstractContainerProcessingMachine machine && !machine.isRemoved()
+                    ? InventoryStorage.of(machine,side == null ? net.minecraft.core.Direction.DOWN : side) : null, IC2ContentRegistries.blockEntityType(id).get());
         for (StorageSpec spec:StorageSpec.values()) {
             var type=IC2ContentRegistries.blockEntityType(spec.id).get();
             if (spec.box()) ItemStorage.SIDED.registerForBlockEntity((be,side)->

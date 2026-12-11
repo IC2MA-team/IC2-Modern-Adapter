@@ -18,6 +18,9 @@ public final class MachinePlatform {
     private static final Supplier<MenuType<MachineMenu>> MACERATOR_MENU = registerStandardMenu(MachineSpec.MACERATOR);
     private static final Supplier<MenuType<MachineMenu>> COMPRESSOR_MENU = registerStandardMenu(MachineSpec.COMPRESSOR);
     private static final Supplier<MenuType<MachineMenu>> EXTRACTOR_MENU = registerStandardMenu(MachineSpec.EXTRACTOR);
+    private static final Supplier<MenuType<MachineMenu>> RECYCLER_MENU = registerStandardMenu(MachineSpec.RECYCLER);
+    private static final Supplier<MenuType<com.shipovskijkorp.ic2modernadapter.menu.BottlerMenu>> BOTTLER_MENU = MENUS.register(
+            "fluid_bottler", (id, inv) -> new com.shipovskijkorp.ic2modernadapter.menu.BottlerMenu(menuType(MachineSpec.FLUID_BOTTLER), id, inv));
     private static final Supplier<MenuType<CannerMenu>> CANNER_MENU = MENUS.register(
             "canner",
             (id, inventory) -> new CannerMenu(menuType(MachineSpec.CANNER), id, inventory));
@@ -41,6 +44,8 @@ public final class MachinePlatform {
 
     @SuppressWarnings("unchecked")
     public static <T extends net.minecraft.world.inventory.AbstractContainerMenu> MenuType<T> menuType(MachineSpec spec) {
+        if (spec == MachineSpec.RECYCLER) return (MenuType<T>) RECYCLER_MENU.get();
+        if (spec == MachineSpec.FLUID_BOTTLER) return (MenuType<T>) BOTTLER_MENU.get();
         if (spec == MachineSpec.COMPRESSOR) {
             return (MenuType<T>) COMPRESSOR_MENU.get();
         }

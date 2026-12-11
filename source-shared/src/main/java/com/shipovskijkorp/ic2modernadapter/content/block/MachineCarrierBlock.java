@@ -248,7 +248,9 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
         MachineSpec machineSpec = MachineSpec.fromBlockState(state);
         if (machineSpec != null) {
             return (tickLevel, pos, tickState, blockEntity) -> {
-                if (blockEntity instanceof AbstractStandardMachineBlockEntity machine) {
+                if (blockEntity instanceof com.shipovskijkorp.ic2modernadapter.machine.AbstractContainerProcessingMachine machine) {
+                    machine.serverTick();
+                } else if (blockEntity instanceof AbstractStandardMachineBlockEntity machine) {
                     machine.serverTick();
                 } else if (blockEntity instanceof AbstractMetalFormerBlockEntity metalFormer) {
                     metalFormer.serverTick();
@@ -305,6 +307,8 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
                 Containers.dropContents(level, pos, generator);
             } else if (blockEntity instanceof AbstractEuStorageBlockEntity storage) {
                 Containers.dropContents(level, pos, storage);
+            } else if (blockEntity instanceof com.shipovskijkorp.ic2modernadapter.machine.AbstractContainerProcessingMachine machine) {
+                Containers.dropContents(level, pos, machine);
             } else if (blockEntity instanceof AbstractStandardMachineBlockEntity machine) {
                 Containers.dropContents(level, pos, machine);
             } else if (blockEntity instanceof AbstractMetalFormerBlockEntity metalFormer) {
@@ -348,13 +352,15 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
 
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {
-        return AbstractLuminatorBlockEntity.isLuminator(state) || isEuStorage(state) || FurnaceSpec.fromBlockState(state) == FurnaceSpec.INDUCTION;
+        return AbstractLuminatorBlockEntity.isLuminator(state) || isEuStorage(state) || FurnaceSpec.fromBlockState(state) == FurnaceSpec.INDUCTION
+                || MachineSpec.fromBlockState(state) == MachineSpec.RECYCLER || MachineSpec.fromBlockState(state) == MachineSpec.FLUID_BOTTLER;
     }
 
     @Override
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof AbstractLuminatorBlockEntity lamp) return lamp.comparatorLevel();
+        if (blockEntity instanceof com.shipovskijkorp.ic2modernadapter.machine.AbstractContainerProcessingMachine machine) return machine.comparatorLevel();
         if (blockEntity instanceof AbstractEuStorageBlockEntity storage) {
             return storage.getComparatorLevel();
         }

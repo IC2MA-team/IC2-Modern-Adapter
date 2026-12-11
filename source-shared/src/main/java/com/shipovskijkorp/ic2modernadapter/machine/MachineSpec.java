@@ -13,7 +13,9 @@ public enum MachineSpec {
     METAL_FORMER("metal_former", 10L, 200, 2_000L, 1, ProgressStyle.METAL_FORMER, Kind.METAL_FORMER),
     ORE_WASHING_PLANT("ore_washing_plant", 16L, 500, 8_000L, 1, ProgressStyle.ORE_WASHING, Kind.ORE_WASHING),
     SOLID_CANNER("solid_canner", 2L, 200, 400L, 1, ProgressStyle.CANNING, Kind.SOLID_CANNER),
-    THERMAL_CENTRIFUGE("centrifuge", 48L, 500, 10_000L, 2, ProgressStyle.CENTRIFUGE, Kind.THERMAL_CENTRIFUGE);
+    THERMAL_CENTRIFUGE("centrifuge", 48L, 500, 10_000L, 2, ProgressStyle.CENTRIFUGE, Kind.THERMAL_CENTRIFUGE),
+    RECYCLER("recycler", 1L, 45, 45L, 1, ProgressStyle.RECYCLER, Kind.RECYCLER),
+    FLUID_BOTTLER("fluid_bottler", 2L, 100, 200L, 1, ProgressStyle.CANNING, Kind.FLUID_BOTTLER);
 
     private final String blockEntityPath;
     private final long euPerTick;
@@ -105,7 +107,8 @@ public enum MachineSpec {
         METAL_FORMER,
         ORE_WASHING,
         CENTRIFUGE,
-        CANNING
+        CANNING,
+        RECYCLER
     }
 
     public enum Kind {
@@ -114,6 +117,8 @@ public enum MachineSpec {
         ORE_WASHING,
         THERMAL_CENTRIFUGE,
         CANNER,
-        SOLID_CANNER
+        SOLID_CANNER,
+        RECYCLER,
+        FLUID_BOTTLER
     }
 }

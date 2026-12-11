@@ -43,6 +43,7 @@ public final class IC2JeiPlugin implements IModPlugin {
     public void registerCategories(IRecipeCategoryRegistration registration) {
         var guiHelper = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(
+                new RecyclerJeiCategory(guiHelper),
                 new MachineJeiCategory(MachineSpec.MACERATOR, guiHelper),
                 new MachineJeiCategory(MachineSpec.COMPRESSOR, guiHelper),
                 new MachineJeiCategory(MachineSpec.EXTRACTOR, guiHelper),
@@ -58,6 +59,7 @@ public final class IC2JeiPlugin implements IModPlugin {
 
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addRecipeClickArea(com.shipovskijkorp.ic2modernadapter.client.screen.RecyclerScreen.class, 80, 35, 18, 15, RecyclerJeiCategory.TYPE);
         registration.addRecipeClickArea(MaceratorScreen.class, 80, 38, 21, 11, MachineJeiCategory.MACERATOR);
         registration.addRecipeClickArea(CompressorScreen.class, 80, 35, 22, 15, MachineJeiCategory.COMPRESSOR);
         registration.addRecipeClickArea(ExtractorScreen.class, 80, 35, 22, 15, MachineJeiCategory.EXTRACTOR);
@@ -82,6 +84,7 @@ public final class IC2JeiPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         IC2RuntimeResources.ensureCompiled();
+        registration.addRecipes(RecyclerJeiCategory.TYPE,RecyclerJeiCategory.recipes());
         JetpackAttachmentJei.register(registration);
         registration.addRecipes(
                 MachineJeiCategory.MACERATOR,
@@ -120,6 +123,7 @@ public final class IC2JeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        registration.addRecipeCatalyst(IC2Stacks.create("recycler"),RecyclerJeiCategory.TYPE);
         registration.addRecipeCatalyst(IC2Stacks.create(MachineSpec.MACERATOR.contentPath()), MachineJeiCategory.MACERATOR);
         registration.addRecipeCatalyst(IC2Stacks.create(MachineSpec.COMPRESSOR.contentPath()), MachineJeiCategory.COMPRESSOR);
         registration.addRecipeCatalyst(IC2Stacks.create(MachineSpec.EXTRACTOR.contentPath()), MachineJeiCategory.EXTRACTOR);

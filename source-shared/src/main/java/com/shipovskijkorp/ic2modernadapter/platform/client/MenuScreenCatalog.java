@@ -55,6 +55,8 @@ public final class MenuScreenCatalog {
         registrar.register(MachinePlatform.<MachineMenu>menuType(MachineSpec.MACERATOR), MaceratorScreen::new);
         registrar.register(MachinePlatform.<MachineMenu>menuType(MachineSpec.COMPRESSOR), CompressorScreen::new);
         registrar.register(MachinePlatform.<MachineMenu>menuType(MachineSpec.EXTRACTOR), ExtractorScreen::new);
+        registrar.register(MachinePlatform.<MachineMenu>menuType(MachineSpec.RECYCLER), com.shipovskijkorp.ic2modernadapter.client.screen.RecyclerScreen::new);
+        registrar.register(MachinePlatform.<com.shipovskijkorp.ic2modernadapter.menu.BottlerMenu>menuType(MachineSpec.FLUID_BOTTLER), com.shipovskijkorp.ic2modernadapter.client.screen.BottlerScreen::new);
         registrar.register(MachinePlatform.<CannerMenu>menuType(MachineSpec.CANNER), CannerScreen::new);
         registrar.register(MachinePlatform.<SolidCannerMenu>menuType(MachineSpec.SOLID_CANNER), SolidCannerScreen::new);
         registrar.register(MachinePlatform.<MetalFormerMenu>menuType(MachineSpec.METAL_FORMER), MetalFormerScreen::new);

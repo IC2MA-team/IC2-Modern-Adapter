@@ -11,6 +11,11 @@ import com.shipovskijkorp.ic2modernadapter.registry.IC2ContentRegistries;
 public final class StorageAccess {
     private StorageAccess() {}
     public static void register(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, IC2ContentRegistries.blockEntityType("fluid_bottler").get(), (be,side) -> be instanceof com.shipovskijkorp.ic2modernadapter.machine.AbstractFluidBottlerBlockEntity b && !b.isRemoved() ? new StorageFluidHandler(b) : null);
+        for (String id : new String[]{"recycler","fluid_bottler"})
+            event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,IC2ContentRegistries.blockEntityType(id).get(),(be,side) ->
+                    be instanceof com.shipovskijkorp.ic2modernadapter.machine.AbstractContainerProcessingMachine machine && !machine.isRemoved()
+                    ? new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(machine,side == null ? net.minecraft.core.Direction.DOWN : side) : null);
         for (StorageSpec spec:StorageSpec.values()) {
             var type=IC2ContentRegistries.blockEntityType(spec.id).get();
             if (spec.box()) event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,type,(be,side)->

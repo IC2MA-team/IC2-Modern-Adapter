@@ -293,7 +293,7 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
         return PowerFluidClient.name(fluid,amount);
     }
 
-    private static void drawTank(GuiGraphics g,int x,int y,Fluid fluid,int amount,int capacity) {
+    static void drawTank(GuiGraphics g,int x,int y,Fluid fluid,int amount,int capacity) {
         if (amount <= 0 || fluid == Fluids.EMPTY) {
             blit(g,x,y,70,100,20,55);
             return;
