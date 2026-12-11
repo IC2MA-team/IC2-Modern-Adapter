@@ -36,6 +36,9 @@ public final class CannerFluidContainers {
             case "minecraft:water_bucket" -> new DrainResult(Ic2FluidKind.WATER, CELL_AMOUNT_MB, item("minecraft:bucket"));
             case "minecraft:lava_bucket" -> new DrainResult(Ic2FluidKind.LAVA, CELL_AMOUNT_MB, item("minecraft:bucket"));
             case "minecraft:milk_bucket" -> new DrainResult(Ic2FluidKind.MILK, CELL_AMOUNT_MB, item("minecraft:bucket"));
+            // The original single-item cell family predates the newer *_fluid_cell IDs.
+            case "ic2ma:water_cell" -> new DrainResult(Ic2FluidKind.WATER, CELL_AMOUNT_MB, item("ic2ma:empty_cell"));
+            case "ic2ma:lava_cell" -> new DrainResult(Ic2FluidKind.LAVA, CELL_AMOUNT_MB, item("ic2ma:empty_cell"));
             default -> drainFluidCell(stack);
         };
     }
@@ -77,6 +80,12 @@ public final class CannerFluidContainers {
             return bucket.isEmpty() ? null : new FillResult(fluid, CELL_AMOUNT_MB, bucket);
         }
         String variant = com.shipovskijkorp.ic2modernadapter.content.ContentIdentity.itemPath(stack);
+        if ("empty_cell".equals(variant)) {
+            String filledPath = fluid == Ic2FluidKind.WATER ? "water_cell"
+                    : fluid == Ic2FluidKind.LAVA ? "lava_cell" : null;
+            ItemStack filled = filledPath == null ? ItemStack.EMPTY : item("ic2ma:" + filledPath);
+            return filled.isEmpty() ? null : new FillResult(fluid, CELL_AMOUNT_MB, filled);
+        }
         if ("empty_fluid_cell".equals(variant)) {
             return new FillResult(fluid, CELL_AMOUNT_MB, fluidCell(fluid));
         }
@@ -89,6 +98,7 @@ public final class CannerFluidContainers {
         }
         if (stack.getItem() instanceof FoamSprayerItem) return FoamCharge.get(stack) < FoamSprayerItem.CAPACITY;
         return "minecraft:bucket".equals(itemId(stack))
+                || "empty_cell".equals(com.shipovskijkorp.ic2modernadapter.content.ContentIdentity.itemPath(stack))
                 || "empty_fluid_cell".equals(com.shipovskijkorp.ic2modernadapter.content.ContentIdentity.itemPath(stack));
     }
 

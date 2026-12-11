@@ -2,6 +2,7 @@ package com.shipovskijkorp.ic2modernadapter.menu;
 
 import com.shipovskijkorp.ic2modernadapter.power.PowerUnitBlockEntityBase;
 import com.shipovskijkorp.ic2modernadapter.power.PowerUnitSpec;
+import com.shipovskijkorp.ic2modernadapter.power.WaterMillLogic;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.Container;
@@ -87,7 +88,7 @@ public final class PowerUnitMenu extends AbstractContainerMenu {
         return fluid==null?Fluids.EMPTY:fluid;
     }
     public int environmentMilli() { return data.get(7); }
-    public double waterFuelRatio() { return Math.max(0,Math.min(1,data.get(6)/2000.0)); }
+    public double waterFuelRatio() { return WaterMillLogic.fuelRatio(data.get(6)); }
     public double windOverloadRatio() {
         // Maximum wind 108, electrical multiplier 0.1; overload starts at half that wind.
         return Math.max(0,Math.min(1,(environmentMilli()/10800.0-0.5)/0.5));

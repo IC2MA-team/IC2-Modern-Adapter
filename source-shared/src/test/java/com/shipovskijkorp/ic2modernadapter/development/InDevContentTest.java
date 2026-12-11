@@ -10,6 +10,9 @@ class InDevContentTest {
     @Test
     void completedMachinesLeaveDevelopmentWithoutCompletingUnfinishedMachines() {
         assertTrue(InDevContent.isItem("ic2ma", "wind_kinetic_generator"));
+        assertTrue(InDevContent.isItem("ic2ma", "water_kinetic_generator"));
+        assertFalse(InDevContent.isItem("ic2ma", "wind_generator"));
+        assertFalse(InDevContent.isItem("ic2ma", "water_generator"));
         for (String path : Set.of(
                 "generator", "geo_generator", "semifluid_generator", "rt_generator", "solar_generator", "creative_generator",
                 "lv_transformer", "mv_transformer", "hv_transformer", "ev_transformer", "compressor", "extractor", "macerator", "iron_furnace",

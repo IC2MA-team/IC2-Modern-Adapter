@@ -43,6 +43,8 @@ public enum PowerUnitSpec {
     public boolean electricSink() { return this == ELECTRIC_KU || this == ELECTRIC_HEAT || this == CONDENSER; }
     public int outputTankCapacity() { return this == STIRLING_KU ? 2000 : this == STEAM_KU || this == CONDENSER ? 1000 : 0; }
     public boolean fluidFuel() { return tankCapacity > 0; }
+    /** Whether this generator has a rotor rendered in front of its casing. */
+    public boolean rotorVisual() { return rotor() || this == WIND || this == WATER; }
     public static PowerUnitSpec find(String path) {
         for (PowerUnitSpec spec : values()) if (spec.id.equals(path)) return spec;
         return null;

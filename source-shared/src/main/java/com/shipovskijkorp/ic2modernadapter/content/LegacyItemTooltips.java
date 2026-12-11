@@ -247,7 +247,7 @@ public final class LegacyItemTooltips {
         for (FurnaceSpec furnace : FurnaceSpec.values()) {
             if (furnace.contentPath().equals(key)) return furnace.tier();
         }
-        // Original constructors of not-yet-implemented tiles, with default IC2 config.
+        // Legacy machine tiers not represented by MachineSpec, with default IC2 config.
         // No claimed tier for tiles which have no Energy component.
         return switch (key) {
             case "generator", "geo_generator", "rt_generator", "semifluid_generator",

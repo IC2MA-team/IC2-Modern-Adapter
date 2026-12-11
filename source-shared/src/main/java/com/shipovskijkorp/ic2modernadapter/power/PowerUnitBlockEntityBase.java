@@ -8,7 +8,7 @@ import com.shipovskijkorp.ic2modernadapter.energy.item.EuItemManager;
 import com.shipovskijkorp.ic2modernadapter.energy.net.EuNetwork;
 import com.shipovskijkorp.ic2modernadapter.energy.util.EuUtil;
 import com.shipovskijkorp.ic2modernadapter.machine.CannerFluidContainers;
-import com.shipovskijkorp.ic2modernadapter.platform.item.PlatformFuel;
+import com.shipovskijkorp.ic2modernadapter.kinetic.RotorSpec;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Items;
 import com.shipovskijkorp.ic2modernadapter.menu.PowerUnitMenu;
@@ -47,6 +47,9 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
     private double fraction;
     private int mode = REDSTONE;
     private int fuelEu, fuelRate = 32, waterTicks, waterRate;
+    private int waterBlocks = -1, waterMicroStorage, waterTicker = -1;
+    private float millRotorSpeed;
+    private int ticksSinceLastActiveUpdate = -1, activityMeter;
     private Fluid tankFluid = Fluids.EMPTY;
     private int tankAmount;
     private double environment;
@@ -129,13 +132,31 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
         // The environmental indicators must remain accurate even when the EU buffer is full.
         if (spec == PowerUnitSpec.SOLAR) solar(level);
         if (spec == PowerUnitSpec.WIND) wind(level);
+        if (spec == PowerUnitSpec.WATER) {
+            double generated = water(level);
+            production = generated;
+            if (generated > 0) {
+                double stored = Math.min(spec.capacity, energy + fraction + generated);
+                long nextEnergy = (long) stored;
+                double nextFraction = stored - nextEnergy;
+                if (nextEnergy != energy || Double.compare(nextFraction, fraction) != 0) {
+                    energy = nextEnergy;
+                    fraction = nextFraction;
+                    setChanged();
+                }
+            }
+            // TileEntityWaterGenerator overrides isConverting() to return fuel > 0,
+            // so stored fuel is consumed even when the EU buffer cannot accept the output.
+            updateActiveState(generated > 0);
+            emit(1);
+            return;
+        }
         double generated = energy >= spec.capacity ? 0 : switch (spec) {
             case GEO -> geothermal();
             case SEMIFLUID -> semifluid();
             case RT -> radioisotope();
             case SOLAR -> environment;
-            case WATER -> water(level);
-            case WIND -> environment;
+            case WIND -> energy + fraction + environment <= spec.capacity ? environment : 0;
             default -> 0;
         };
         production = generated;
@@ -145,7 +166,7 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
             fraction = stored - energy;
             setChanged();
         }
-        setActive(generated > 0);
+        updateActiveState(generated > 0);
         emit(1);
         // Container processing follows the production cycle, matching the original tick order.
         if (spec.fluidFuel()) fillFromContainer();
@@ -201,26 +222,81 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
         return environment;
     }
     private double water(Level level) {
-        if (waterTicks <= 1500) {
+        if (waterBlocks < 0) {
+            updateWaterCount(level);
+            waterTicker = level.random.nextInt(128);
+        }
+
+        if (WaterMillLogic.canAcceptContainer(waterTicks)) {
             ItemStack stack = items.get(1);
-            ContainerFuel fuel = containerFuel(stack);
-            if (fuel != null && fuel.fluid == Fluids.WATER && fuel.amount == 1000 && stack.getCount() == 1) {
-                waterTicks += 500;
-                ItemStack remainder = PlatformFuel.craftingRemainder(stack);
-                waterRate = remainder.isEmpty() ? 2 : 1;
-                items.set(1, remainder.copy());
-                setChanged();
+            if (!stack.isEmpty()) {
+                ContainerFuel fuel = containerFuel(stack);
+                if (fuel != null && fuel.fluid == Fluids.WATER && fuel.amount > 0) {
+                    boolean returnsContainer = WaterMillLogic.returnsContainer(
+                            ContentIdentity.itemPath(stack), !fuel.remainder.isEmpty());
+                    if (WaterMillLogic.canConsumeContainer(waterTicks, stack.getCount(), returnsContainer)) {
+                        waterTicks += WaterMillLogic.CONTAINER_FUEL;
+                        waterRate = WaterMillLogic.containerOutputRate(returnsContainer);
+                        if (returnsContainer) {
+                            items.set(1, fuel.remainder.copy());
+                        } else {
+                            stack.shrink(1);
+                            if (stack.isEmpty()) items.set(1, ItemStack.EMPTY);
+                        }
+                        setChanged();
+                    }
+                }
+            } else if (waterTicks <= 0) {
+                // Passive generation only runs when the liquid slot is empty. Returned
+                // containers intentionally block it until the player removes them.
+                if (++waterTicker % 128 == 0) updateWaterCount(level);
+                WaterMillLogic.PassiveOutput flow = WaterMillLogic.accumulate(waterBlocks, waterMicroStorage);
+                waterMicroStorage = flow.microStorage();
+                if (flow.energy() > 0) {
+                    waterTicks++;
+                    waterRate = flow.energy();
+                }
             }
         }
-        if (waterTicks > 0) { waterTicks--; setChanged(); return waterRate; }
-        if (refreshEnvironment(level)) {
-            int count = 0;
-            for (BlockPos p : BlockPos.betweenClosed(worldPosition.offset(-1,-1,-1), worldPosition.offset(1,1,1))) {
-                if (!p.equals(worldPosition) && level.getFluidState(p).is(FluidTags.WATER)) count++;
-            }
-            environment = count / 100.0;
+
+        double generated = 0;
+        if (WaterMillLogic.canConvert(waterTicks)) {
+            generated = waterRate;
+            waterTicks--;
+            setChanged();
         }
-        return environment;
+        updateMillRotorSpeed(WaterMillLogic.rotorSpeed(waterTicks, waterBlocks));
+        return generated;
+    }
+    private void updateWaterCount(Level level) {
+        int count = 0;
+        for (BlockPos p : BlockPos.betweenClosed(worldPosition.offset(-1, -1, -1), worldPosition.offset(1, 1, 1))) {
+            if (!p.equals(worldPosition) && level.getFluidState(p).is(FluidTags.WATER)) count++;
+        }
+        waterBlocks = count;
+        environment = count / 100.0;
+    }
+    private void updateMillRotorSpeed(float speed) {
+        float safeSpeed = Float.isFinite(speed) ? Math.max(0, Math.min(2, speed)) : 0;
+        if (Math.abs(millRotorSpeed - safeSpeed) < 0.0001F) return;
+        millRotorSpeed = safeSpeed;
+        if (level != null && !level.isClientSide() && !isRemoved()) {
+            BlockState state = getBlockState();
+            level.sendBlockUpdated(worldPosition, state, state, 2);
+        }
+    }
+    private void updateActiveState(boolean active) {
+        if (spec != PowerUnitSpec.WIND && spec != PowerUnitSpec.WATER) {
+            setActive(active);
+            return;
+        }
+        if (ticksSinceLastActiveUpdate < 0) ticksSinceLastActiveUpdate = level.random.nextInt(256);
+        if (ticksSinceLastActiveUpdate % 256 == 0) {
+            setActive(activityMeter > 0);
+            activityMeter = 0;
+        }
+        activityMeter = active ? activityMeter + 1 : activityMeter - 1;
+        ticksSinceLastActiveUpdate++;
     }
     private double wind(Level level) {
         if (refreshEnvironment(level)) {
@@ -234,6 +310,7 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
             }
             environment = 0.1 * WindField.sample(level, worldPosition.getY()) * Math.max(0, 1 - obstacles / 567.0);
         }
+        updateMillRotorSpeed(environment > 0 ? 1.0F : 0.0F);
         return environment;
     }
     private boolean stepUp() {
@@ -297,11 +374,30 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
     public final int rotorStatus() {return kinetic==null?0:kinetic.rotorStatus();}
     public final int windObstructions() {return kinetic==null?obstacles:kinetic.obstructions();}
     public final double effectiveWind() {return kinetic==null?WindField.sample(level,worldPosition.getY())*Math.max(0,1-obstacles/567.0):kinetic.wind();}
-    public final int rotorMaterial() {return kinetic==null?-1:kinetic.material();}
-    public final int rotorDiameter() {return kinetic==null?0:kinetic.diameter();}
-    public final float rotorSpeed() {return kinetic==null?0:kinetic.speed();}
-    protected final CompoundTag rotorVisualTag() {return kinetic!=null && spec.rotor()?kinetic.visualTag():new CompoundTag();}
-    protected final boolean loadRotorVisual(CompoundTag tag) {if(kinetic==null || !tag.getBoolean("rotorVisual"))return false;kinetic.loadVisual(tag);return true;}
+    public final int rotorMaterial() {return kinetic!=null?kinetic.material():spec.rotorVisual()?RotorSpec.IRON.ordinal():-1;}
+    public final int rotorDiameter() {return kinetic!=null?kinetic.diameter():spec.rotorVisual()?2:0;}
+    public final float rotorSpeed() {return kinetic!=null?kinetic.speed():spec.rotorVisual()?millRotorSpeed:0;}
+    protected final CompoundTag rotorVisualTag() {
+        if (kinetic != null && spec.rotor()) return kinetic.visualTag();
+        if (spec == PowerUnitSpec.WIND || spec == PowerUnitSpec.WATER) {
+            CompoundTag tag = new CompoundTag();
+            tag.putBoolean("rotorVisual", true);
+            tag.putInt("material", RotorSpec.IRON.ordinal());
+            tag.putInt("diameter", 2);
+            tag.putFloat("speed", millRotorSpeed);
+            return tag;
+        }
+        return new CompoundTag();
+    }
+    protected final boolean loadRotorVisual(CompoundTag tag) {
+        if (!tag.getBoolean("rotorVisual")) return false;
+        if (kinetic != null && spec.rotor()) kinetic.loadVisual(tag);
+        else if (spec == PowerUnitSpec.WIND || spec == PowerUnitSpec.WATER) {
+            float speed = tag.getFloat("speed");
+            millRotorSpeed = Float.isFinite(speed) ? Math.max(0, Math.min(2, speed)) : 0;
+        } else return false;
+        return true;
+    }
     @Override public int kineticBandwidth(Direction side) {return kinetic==null?0:kinetic.bandwidth(side);}
     @Override public int drawKinetic(Direction side,int amount,boolean simulate) {return kinetic==null?0:kinetic.draw(side,amount,simulate);}
     @Override public int drawHeat(Direction side,int amount,boolean simulate) {return kinetic==null?0:kinetic.drawHeat(side,amount,simulate);}
@@ -346,7 +442,7 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
         if (slot != 1) return false;
         ContainerFuel fuel = containerFuel(stack);
         if (fuel == null) return false;
-        return spec == PowerUnitSpec.WATER ? fuel.fluid == Fluids.WATER && fuel.amount == 1000 : PowerFuel.forFluid(spec, fuel.fluid) != null;
+        return spec == PowerUnitSpec.WATER ? fuel.fluid == Fluids.WATER && fuel.amount > 0 : PowerFuel.forFluid(spec, fuel.fluid) != null;
     }
     private static boolean isTransferUpgrade(String id) {return isFluidUpgrade(id)||"pulling_upgrade".equals(id)||"ejector_upgrade".equals(id);}
     private static boolean isFluidUpgrade(String id) {return "fluid_ejector_upgrade".equals(id)||"fluid_pulling_upgrade".equals(id);}
@@ -357,7 +453,9 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
             case CONDENSER -> slot==0||slot>=4?1:64;
             default -> 1;
         };
-        return slot==0||spec==PowerUnitSpec.RT||spec==PowerUnitSpec.WATER?1:spec.fluidFuel()?64:1;
+        if (slot == 0 || spec == PowerUnitSpec.RT) return 1;
+        if (spec == PowerUnitSpec.WATER) return 64;
+        return spec.fluidFuel() ? 64 : 1;
     }
     @Override public Component getDisplayName() { return getBlockState().getBlock().getName(); }
     @Override public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
@@ -376,7 +474,7 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
         };
     }
     @Override public int getContainerSize() { return items.size(); }
-    @Override public int getMaxStackSize() { return spec.fluidFuel() ? 64 : 1; }
+    @Override public int getMaxStackSize() { return spec.fluidFuel() || spec == PowerUnitSpec.WATER ? 64 : 1; }
     @Override public boolean isEmpty() { return items.stream().allMatch(ItemStack::isEmpty); }
     @Override public ItemStack getItem(int slot) { return items.get(slot); }
     @Override public ItemStack removeItem(int slot, int amount) { ItemStack s = ContainerHelper.removeItem(items, slot, amount); if (!s.isEmpty()) setChanged(); return s; }
@@ -427,7 +525,7 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
         double value=tag.getDouble("fraction"); fraction=Double.isFinite(value) && value>=0 && value<1 ? value : 0;
         mode=Math.max(0,Math.min(2,tag.getInt("mode"))); fuelEu=Math.max(0,Math.min(256,tag.getInt("fuelEu")));
         int rate=tag.getInt("fuelRate"); fuelRate=rate==8||rate==16||rate==32?rate:32;
-        waterTicks=Math.max(0,Math.min(2000,tag.getInt("waterTicks"))); waterRate=Math.max(1,Math.min(2,tag.getInt("waterRate")));
+        waterTicks=Math.max(0,Math.min(WaterMillLogic.FUEL_CAPACITY,tag.getInt("waterTicks"))); waterRate=Math.max(1,Math.min(2,tag.getInt("waterRate")));
         var id=ResourceLocation.tryParse(tag.getString("tankFluid"));
         tankFluid=id==null?Fluids.EMPTY:BuiltInRegistries.FLUID.get(id);
         tankAmount=PowerFuel.forFluid(spec,tankFluid)==null?0:Math.max(0,Math.min(spec.tankCapacity,tag.getInt("tankAmount")));

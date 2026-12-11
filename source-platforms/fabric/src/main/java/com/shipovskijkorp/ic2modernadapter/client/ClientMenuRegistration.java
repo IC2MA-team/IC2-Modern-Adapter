@@ -11,7 +11,7 @@ public final class ClientMenuRegistration {
     public static void registerRotorRenderers() {
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.shipovskijkorp.ic2modernadapter.laser.MiningToolsPlatform.laserType(),
                 com.shipovskijkorp.ic2modernadapter.client.render.MiningLaserRenderer::new);
-        for(var spec:com.shipovskijkorp.ic2modernadapter.power.PowerUnitSpec.values()) if(spec.rotor())
+        for(var spec:com.shipovskijkorp.ic2modernadapter.power.PowerUnitSpec.values()) if(spec.rotorVisual())
             net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(com.shipovskijkorp.ic2modernadapter.client.render.KineticRotorRenderer.type(spec),com.shipovskijkorp.ic2modernadapter.client.render.KineticRotorRenderer::new);
     }
     public static final ScreenRegistrar REGISTRAR = new ScreenRegistrar() {

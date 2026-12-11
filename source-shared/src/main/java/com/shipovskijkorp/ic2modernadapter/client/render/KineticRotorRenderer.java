@@ -31,17 +31,17 @@ public final class KineticRotorRenderer implements BlockEntityRenderer<PowerUnit
     public KineticRotorRenderer(BlockEntityRendererProvider.Context context) { }
     @SuppressWarnings("unchecked")
     public static BlockEntityType<PowerUnitBlockEntityBase> type(PowerUnitSpec spec) {
-        if(!spec.rotor())throw new IllegalArgumentException("Not a rotor unit: "+spec);
+        if(!spec.rotorVisual())throw new IllegalArgumentException("Not a rotor unit: "+spec);
         return (BlockEntityType<PowerUnitBlockEntityBase>)(BlockEntityType<?>)IC2ContentRegistries.blockEntityType(spec.id).get();
     }
     private static ModelPart mesh(int diameter) {
         MeshDefinition mesh=new MeshDefinition();
+        float[] pitchX={0.0F,3.1F,4.7F,1.5F};
+        float[] pitchY={-0.5F,0.5F,0.0F,0.0F};
+        float[] pitchZ={0.0F,0.0F,0.5F,-0.5F};
         for(int i=0;i<4;i++) {
-            float pitch=(float)(i*Math.PI/2);
-            // Four pitched blades at 90-degree intervals around the horizontal shaft.
-            float y=(float)(-.5*Math.cos(pitch)), z=(float)(-.5*Math.sin(pitch));
             mesh.getRoot().addOrReplaceChild("blade"+i,CubeListBuilder.create().texOffs(0,0).mirror().addBox(0,0,-4,1,diameter*8,8),
-                    PartPose.offsetAndRotation(-8,0,0,pitch,y,z));
+                    PartPose.offsetAndRotation(-8,0,0,pitchX[i],pitchY[i],pitchZ[i]));
         }
         return LayerDefinition.create(mesh,32,256).bakeRoot();
     }
@@ -54,7 +54,12 @@ public final class KineticRotorRenderer implements BlockEntityRenderer<PowerUnit
         ResourceLocation texture=ResourceLocation.tryParse("ic2ma:textures/item/rotor/"+rotor.material+"_rotor_model.png");
         double time=unit.getLevel().getGameTime()+partialTick;
         Spin spin=spins.computeIfAbsent(unit,k->new Spin(time));
-        spin.angle=(spin.angle+(float)Math.max(0,Math.min(40,time-spin.lastTime))*unit.rotorSpeed()*(unit.spec()==PowerUnitSpec.WIND_KU?50:5))%360;
+        float degreesPerTick = switch (unit.spec()) {
+            case WIND, WATER -> 20.0F;
+            case WIND_KU -> 50.0F;
+            default -> 5.0F;
+        };
+        spin.angle=(spin.angle+(float)Math.max(0,Math.min(40,time-spin.lastTime))*unit.rotorSpeed()*degreesPerTick)%360;
         spin.lastTime=time;
         pose.pushPose();
         pose.translate(.5,.5,.5);

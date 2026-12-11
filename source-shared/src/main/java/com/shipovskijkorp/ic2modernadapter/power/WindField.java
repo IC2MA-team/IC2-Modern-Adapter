@@ -10,14 +10,15 @@ public final class WindField {
     private long period;
     private WindField(Level level, long period) {
         strength = 5 + level.random.nextInt(20);
-        this.period = period;
+        // WindSim updates on its first world tick, then once per 128 ticks.
+        this.period = period - 1;
     }
     public static void tick(Level level) {
         if(level.isClientSide()) return;
         field(level);
     }
     private static WindField field(Level level) {
-        long period = level.getGameTime() / 128;
+        long period = Math.floorDiv(level.getGameTime() + 127, 128);
         var field = FIELDS.computeIfAbsent(level, key -> new WindField(key, period));
         if (field.period != period) {
             field.period = period;
