@@ -902,6 +902,11 @@ public final class IC2RuntimeResourceCompiler {
                 continue;
             }
 
+            if ("mining_laser".equals(itemPath)) {
+                compileMiningLaserModel(output);
+                continue;
+            }
+
             if ("nano_saber".equals(itemPath)) {
                 String inactive = "tool/electric/nano_saber";
                 String active = "tool/electric/nano_saber_active";
@@ -1044,6 +1049,14 @@ public final class IC2RuntimeResourceCompiler {
         model.add("textures", textures);
         putJson(output, "models/item/" + id + ".json", model);
         return "ic2:item/" + id;
+    }
+
+    /** The mining laser uses the same original model at every charge level.
+     * Minecraft's item decorations display its actual EU charge independently. */
+    static void compileMiningLaserModel(Map<String, byte[]> output) {
+        String original = "tool/electric/mining_laser";
+        requireItemModel(output, original, "mining_laser");
+        putJson(output, "models/item/mining_laser.json", aliasItemModel(original));
     }
 
     private static JsonObject aliasItemModel(String originalModel) {

@@ -15,6 +15,23 @@ import org.junit.jupiter.api.Test;
 
 class IC2RuntimeResourceCompilerTest {
     @Test
+    void laserUsesOriginalModelWithoutBakedChargeBars() {
+        Map<String, byte[]> output = new LinkedHashMap<>();
+        String original = "models/item/tool/electric/mining_laser.json";
+        byte[] source = "{\"parent\":\"minecraft:item/handheld\"}".getBytes(StandardCharsets.UTF_8);
+        output.put(original, source);
+        IC2RuntimeResourceCompiler.compileMiningLaserModel(output);
+
+        org.junit.jupiter.api.Assertions.assertArrayEquals(source, output.get(original));
+        JsonObject model = JsonParser.parseString(new String(output.get("models/item/mining_laser.json"),
+                StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals("ic2:item/tool/electric/mining_laser", model.get("parent").getAsString());
+        assertFalse(model.has("overrides"));
+        assertFalse(model.has("textures"));
+        assertEquals(2, output.size(), "No extra charge-gauge models or textures");
+    }
+
+    @Test
     void generatesFluidLevelModelsAndRuntimeBucketWithoutBundledAssets() throws java.io.IOException {
         var spec = com.shipovskijkorp.ic2modernadapter.fluid.Ic2FluidSpec.COOLANT;
         Map<String, byte[]> output = new LinkedHashMap<>();
