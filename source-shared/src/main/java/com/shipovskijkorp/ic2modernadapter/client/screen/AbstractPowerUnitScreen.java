@@ -286,7 +286,7 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
         if(spec.electricSink() && isHovering(8,spec==PowerUnitSpec.CONDENSER?25:43,16,16,mx,my))g.renderTooltip(font,Component.literal(OriginalEnergyFormat.gauge(menu.energyStored(),spec.capacity)).append(Component.translatable("ic2ma.generic.text.EU")),mx,my);
     }
 
-    private static Component fluidName(Fluid fluid,int amount) {
+    static Component fluidName(Fluid fluid,int amount) {
         if (fluid instanceof Ic2WorldFluid nativeFluid) {
             return Component.translatable(nativeFluid.spec().translationKey());
         }
@@ -333,7 +333,7 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
         return (int)Math.round(Math.max(0,Math.min(1,ratio))*length);
     }
 
-    private static void drawDefaultBackground(GuiGraphics graphics, int x, int y, int width, int height) {
+    static void drawDefaultBackground(GuiGraphics graphics, int x, int y, int width, int height) {
         blit(graphics, x - 16, y - 16, 0, 0, 32, 32);
         blit(graphics, x + width - 16, y - 16, 64, 0, 32, 32);
         blit(graphics, x - 16, y + height - 16, 0, 64, 32, 32);
@@ -355,7 +355,7 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
         }
     }
 
-    private static void drawSlot(GuiGraphics graphics, int x, int y) {
+    static void drawSlot(GuiGraphics graphics, int x, int y) {
         blit(graphics, x, y, 103, 7, 18, 18);
     }
 

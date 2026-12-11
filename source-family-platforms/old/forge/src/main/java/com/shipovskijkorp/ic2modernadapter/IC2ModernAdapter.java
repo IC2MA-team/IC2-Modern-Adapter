@@ -32,6 +32,7 @@ public final class IC2ModernAdapter {
         GeneratorPlatform.register(registries);
         FurnacePlatform.register(registries);
         EuStoragePlatform.register(registries);
+        com.shipovskijkorp.ic2modernadapter.storage.StoragePlatform.register(registries);
         MachinePlatform.register(registries);
         ToolBoxPlatform.register(registries);
         com.shipovskijkorp.ic2modernadapter.laser.MiningToolsPlatform.register(registries);

@@ -177,6 +177,9 @@ public final class IC2ContentRegistries {
                 if (PowerUnitSpec.find(path) != null) {
                     return BlockEntityType.Builder.of(PowerUnitBlockEntity::new, validBlocks).build(null);
                 }
+                if (com.shipovskijkorp.ic2modernadapter.storage.StorageSpec.find(path) != null) {
+                    return BlockEntityType.Builder.of((pos, state) -> new com.shipovskijkorp.ic2modernadapter.storage.ForgeStorageEntity(com.shipovskijkorp.ic2modernadapter.storage.StorageSpec.find(path), pos, state), validBlocks).build(null);
+                }
                 EuStorageSpec storage = EuStorageSpec.fromBlockEntityPath(path);
                 if (storage != null) {
                     return BlockEntityType.Builder.of(
@@ -294,6 +297,11 @@ public final class IC2ContentRegistries {
         Ic2FluidSpec fluid = Ic2FluidSpec.find(path);
         if (fluid != null) return new Ic2FluidBlock(fluid);
         BlockBehaviour.Properties properties = placeholderProperties(entry);
+        var portableStorage = com.shipovskijkorp.ic2modernadapter.storage.StorageSpec.find(path);
+        if (portableStorage != null) return new com.shipovskijkorp.ic2modernadapter.storage.StorageBlock(
+                properties.strength(portableStorage.hardness, portableStorage.resistance)
+                        .sound(portableStorage == com.shipovskijkorp.ic2modernadapter.storage.StorageSpec.WOOD_BOX ? SoundType.WOOD : SoundType.METAL),
+                portableStorage, (pos, state) -> new com.shipovskijkorp.ic2modernadapter.storage.ForgeStorageEntity(portableStorage, pos, state));
         if (PowerUnitSpec.find(path) != null) {
             if (PowerUnitSpec.find(path) == PowerUnitSpec.CREATIVE) properties.strength(-1.0F, 3600000.0F).noLootTable();
             else properties.strength(PowerUnitSpec.find(path)==PowerUnitSpec.MANUAL_KU?5.0F:2.0F, 10.0F);
@@ -483,6 +491,8 @@ public final class IC2ContentRegistries {
 
     private static Item createBlockItem(String path, Block block) {
         Item.Properties properties = new Item.Properties();
+        if ("steel_storage_box".equals(path)) properties.rarity(net.minecraft.world.item.Rarity.UNCOMMON);
+        if ("iridium_storage_box".equals(path)) properties.rarity(net.minecraft.world.item.Rarity.EPIC);
         if ("reinforced_door".equals(path)) {
             return new LegacyTranslatedDoubleHighBlockItem(
                     path, block, properties);

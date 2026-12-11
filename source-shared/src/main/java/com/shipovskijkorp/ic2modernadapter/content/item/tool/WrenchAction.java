@@ -23,6 +23,8 @@ public final class WrenchAction {
     public static boolean target(BlockState state) {
         return (state.getBlock() instanceof MachineCarrierBlock
                 && com.shipovskijkorp.ic2modernadapter.power.PowerUnitSpec.from(state) != com.shipovskijkorp.ic2modernadapter.power.PowerUnitSpec.CREATIVE)
+                || (state.getBlock() instanceof com.shipovskijkorp.ic2modernadapter.storage.StorageBlock storage
+                    && storage.spec() != com.shipovskijkorp.ic2modernadapter.storage.StorageSpec.WOOD_BOX)
                 || simpleVanilla(state);
     }
     private static boolean simpleVanilla(BlockState state) {
@@ -36,6 +38,18 @@ public final class WrenchAction {
         BlockState state = level.getBlockState(pos);
         if (level.isClientSide()) return target(state) ? Result.ROTATED : Result.NOTHING;
         Direction facing = player.isShiftKeyDown() ? ctx.getClickedFace().getOpposite() : ctx.getClickedFace();
+        if (state.getBlock() instanceof com.shipovskijkorp.ic2modernadapter.storage.StorageBlock block) {
+            if (!target(state)) return Result.NOTHING;
+            if (!block.spec().box() && facing.getAxis().isHorizontal() && state.getValue(MachineFacingBlock.FACING) != facing)
+                return level.setBlock(pos,state.setValue(MachineFacingBlock.FACING,facing),Block.UPDATE_ALL) ? Result.ROTATED : Result.NOTHING;
+            if (!remove || !(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)
+                    || !ToolInteractionPlatform.mayDismantle(serverPlayer,pos,state)) return Result.NOTHING;
+            ItemStack drop = level.getBlockEntity(pos) instanceof com.shipovskijkorp.ic2modernadapter.storage.StorageEntityBase storage
+                    ? storage.asItem() : new ItemStack(block);
+            if (!level.setBlock(pos,Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS)) return Result.NOTHING;
+            if (!player.getAbilities().instabuild) Block.popResource(level,pos,drop);
+            return Result.REMOVED;
+        }
         if (state.getBlock() instanceof MachineCarrierBlock && state.hasProperty(MachineFacingBlock.FACING)) {
             if (!target(state)) return Result.NOTHING;
             if (level.getBlockEntity(pos) instanceof com.shipovskijkorp.ic2modernadapter.luminator.AbstractLuminatorBlockEntity lamp) {

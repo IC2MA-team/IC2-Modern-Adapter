@@ -47,6 +47,9 @@ public final class MenuScreenCatalog {
     }
     public static void storage(ScreenRegistrar registrar) {
         registrar.register(EuStoragePlatform.menuType(), EuStorageScreen::new);
+        for (var spec : com.shipovskijkorp.ic2modernadapter.storage.StorageSpec.values())
+            registrar.register(com.shipovskijkorp.ic2modernadapter.storage.StoragePlatform.type(spec),
+                    com.shipovskijkorp.ic2modernadapter.client.screen.StorageScreen::new);
     }
     public static void machines(ScreenRegistrar registrar) {
         registrar.register(MachinePlatform.<MachineMenu>menuType(MachineSpec.MACERATOR), MaceratorScreen::new);

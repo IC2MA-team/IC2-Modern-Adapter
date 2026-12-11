@@ -60,7 +60,6 @@ public class ReactorPartBlockEntity extends BlockEntity implements WorldlyContai
     public boolean isFluidPort() { return variant == ReactorStructure.Kind.FLUID_PORT; }
     public ReactorBlockEntityBase menuReactor() { return inventoryReactor(); }
     public static ReactorPortUpgrade upgradeSpec(ItemStack stack) {
-        if (!"upgrade".equals(ReactorStacks.path(stack))) return null;
         return ReactorPortUpgrade.of(IC2Stacks.path(stack), stack.getCount(), IC2Stacks.electricData(stack).getByte("dir"));
     }
     public SimpleContainer upgrades() { return upgrades; }

@@ -40,6 +40,27 @@ public final class LegacyItemTooltips {
             return;
         }
 
+        var storage = com.shipovskijkorp.ic2modernadapter.storage.StorageSpec.find(itemPath);
+        if (storage != null) {
+            if (storage.box()) {
+                tooltip.add(Component.translatable("ic2ma.storage.retains_items"));
+                tooltip.add(Component.translatable("ic2ma.storage.slots",storage.slots));
+            } else {
+                tooltip.add(Component.translatable("ic2ma.storage.capacity",storage.capacity));
+                var tag = IC2Stacks.electricData(stack).getCompound(com.shipovskijkorp.ic2modernadapter.storage.StorageEntityBase.ITEM_KEY);
+                int amount = Math.max(0,Math.min(storage.capacity,tag.getInt("Amount")));
+                if (storage.portable()) {
+                    var id = net.minecraft.resources.ResourceLocation.tryParse(tag.getString("FluidName"));
+                    var fluid = id == null ? net.minecraft.world.level.material.Fluids.EMPTY : net.minecraft.core.registries.BuiltInRegistries.FLUID.getOptional(id).orElse(net.minecraft.world.level.material.Fluids.EMPTY);
+                    if (amount > 0 && fluid != net.minecraft.world.level.material.Fluids.EMPTY) {
+                        var nativeFluid = fluid instanceof com.shipovskijkorp.ic2modernadapter.fluid.Ic2WorldFluid f ? f.spec() : null;
+                        tooltip.add(Component.translatable(nativeFluid != null ? nativeFluid.translationKey() : fluid.defaultFluidState().createLegacyBlock().getBlock().getDescriptionId()));
+                        tooltip.add(Component.translatable("ic2ma.storage.amount",amount));
+                        if (nativeFluid != null) tooltip.add(Component.translatable(nativeFluid.gaseous ? "ic2ma.storage.gas" : "ic2ma.storage.liquid"));
+                    } else tooltip.add(Component.translatable("ic2ma.storage.empty"));
+                }
+            }
+        }
         appendCableTooltip(itemPath, tooltip);
         appendMachineTooltip(stack, itemPath, tooltip);
         if (stack.getItem() instanceof EuElectricItem electric && electric.spec().chargesHotbar()) {

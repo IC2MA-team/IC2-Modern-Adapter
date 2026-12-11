@@ -25,5 +25,12 @@
   "ic2ma.jetpackAttached": "Реактивный ранец установлен",
   "ic2ma.tooltip.jetpack_attachment_plate": "Объедините на верстаке с электрическим ранцем и нагрудником.",
   "ic2ma.foam.normal": "Обычный (10 блоков)",
-  "ic2ma.foam.single": "Одиночный (1 блок)"
+  "ic2ma.foam.single": "Одиночный (1 блок)",
+  "ic2ma.storage.retains_items": "Сохраняет предметы при разрушении",
+  "ic2ma.storage.slots": "Размер инвентаря: %s",
+  "ic2ma.storage.capacity": "Вместимость: %s мБ",
+  "ic2ma.storage.amount": "Количество: %s мБ",
+  "ic2ma.storage.gas": "Тип: газ",
+  "ic2ma.storage.liquid": "Тип: жидкость",
+  "ic2ma.storage.empty": "Пусто"
 }

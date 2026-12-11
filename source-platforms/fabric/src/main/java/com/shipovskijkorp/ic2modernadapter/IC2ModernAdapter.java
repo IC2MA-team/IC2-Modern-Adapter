@@ -23,6 +23,7 @@ public final class IC2ModernAdapter implements ModInitializer {
     public void onInitialize() {
         var registries = new PlatformRegistryBinder();
         IC2ContentRegistries.register(registries);
+        com.shipovskijkorp.ic2modernadapter.storage.StorageAccess.register();
         com.shipovskijkorp.ic2modernadapter.platform.storage.FabricFluidCellStorage.register();
         com.shipovskijkorp.ic2modernadapter.loot.ChestLootPlatform.register();
         OreContent.register();
@@ -34,6 +35,7 @@ public final class IC2ModernAdapter implements ModInitializer {
         com.shipovskijkorp.ic2modernadapter.power.PowerFluidStorage.register();
         FurnacePlatform.register(registries);
         EuStoragePlatform.register(registries);
+        com.shipovskijkorp.ic2modernadapter.storage.StoragePlatform.register(registries);
         MachinePlatform.register(registries);
         ToolBoxPlatform.register(registries);
         com.shipovskijkorp.ic2modernadapter.laser.MiningToolsPlatform.register(registries);

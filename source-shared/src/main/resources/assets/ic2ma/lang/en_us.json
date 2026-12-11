@@ -32,5 +32,12 @@
   "ic2ma.jetpackAttached": "Jetpack attached",
   "ic2ma.tooltip.jetpack_attachment_plate": "Craft with an Electric Jetpack and a chest armor item.",
   "ic2ma.foam.normal": "Normal (10 blocks)",
-  "ic2ma.foam.single": "Single (1 block)"
+  "ic2ma.foam.single": "Single (1 block)",
+  "ic2ma.storage.retains_items": "Stores items even when broken",
+  "ic2ma.storage.slots": "Inventory size: %s",
+  "ic2ma.storage.capacity": "Capacity: %s mB",
+  "ic2ma.storage.amount": "Amount: %s mB",
+  "ic2ma.storage.gas": "Type: Gas",
+  "ic2ma.storage.liquid": "Type: Liquid",
+  "ic2ma.storage.empty": "Empty"
 }

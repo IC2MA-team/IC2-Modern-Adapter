@@ -15,6 +15,15 @@
     "ic2ma:reactor_vessel",
     "ic2ma:silver_block",
     "ic2ma:silver_ore",
-    "ic2ma:manual_kinetic_generator"
+    "ic2ma:manual_kinetic_generator",
+    "ic2ma:iron_storage_box",
+    "ic2ma:bronze_storage_box",
+    "ic2ma:steel_storage_box",
+    "ic2ma:iridium_storage_box",
+    "ic2ma:bronze_tank",
+    "ic2ma:iron_tank",
+    "ic2ma:steel_tank",
+    "ic2ma:iridium_tank",
+    "ic2ma:tank"
   ]
 }
