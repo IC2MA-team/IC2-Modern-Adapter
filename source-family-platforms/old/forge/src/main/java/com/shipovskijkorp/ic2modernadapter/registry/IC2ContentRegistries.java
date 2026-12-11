@@ -281,6 +281,7 @@ public final class IC2ContentRegistries {
         if (entry.group() == Group.NUCLEAR_MATERIAL) return new RadioactiveItem(path, new Item.Properties());
         if (entry.group() == Group.UPGRADE) return new ReactorUpgradeItem(new Item.Properties());
         if (entry.group() == Group.PAINTER) return new com.shipovskijkorp.ic2modernadapter.content.item.tool.PainterItem(path, new Item.Properties());
+        if (entry.group() == Group.FLUID_CELL) return new com.shipovskijkorp.ic2modernadapter.fluid.ForgeFluidCellItem(new Item.Properties());
         return createStandaloneItem(path);
     }
 

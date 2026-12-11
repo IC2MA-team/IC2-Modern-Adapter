@@ -128,7 +128,7 @@ public final class NativeContent {
                 "empty_fluid_cell", "uu_matter_fluid_cell", "construction_foam_fluid_cell", "coolant_fluid_cell", "creosote_fluid_cell", "hot_coolant_fluid_cell",
                 "pahoehoe_lava_fluid_cell", "biomass_fluid_cell", "biogas_fluid_cell", "distilled_water_fluid_cell", "superheated_steam_fluid_cell", "steam_fluid_cell",
                 "hot_water_fluid_cell", "weed_ex_fluid_cell", "air_fluid_cell", "hydrogen_fluid_cell", "oxygen_fluid_cell", "heavy_water_fluid_cell",
-                "milk_fluid_cell", "water_fluid_cell", "lava_fluid_cell");
+                "milk_fluid_cell", "water_fluid_cell", "lava_fluid_cell", "filled_fluid_cell");
         add(Group.CABLE, true, true,
                 "copper_cable", "insulated_copper_cable", "glass_cable", "gold_cable", "insulated_gold_cable", "double_insulated_gold_cable",
                 "iron_cable", "insulated_iron_cable", "double_insulated_iron_cable", "triple_insulated_iron_cable", "tin_cable", "insulated_tin_cable",

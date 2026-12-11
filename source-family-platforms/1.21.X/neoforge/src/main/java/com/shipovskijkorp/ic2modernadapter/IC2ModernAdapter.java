@@ -24,6 +24,7 @@ public final class IC2ModernAdapter {
     public IC2ModernAdapter(IEventBus modEventBus) {
         var registries = new PlatformRegistryBinder(modEventBus);
         IC2ContentRegistries.register(registries);
+        modEventBus.addListener(com.shipovskijkorp.ic2modernadapter.fluid.NeoFluidCellCapabilities::register);
         OreContent.register(modEventBus);
         com.shipovskijkorp.ic2modernadapter.worldgen.RubberTreeWorldGen.register(modEventBus);
         com.shipovskijkorp.ic2modernadapter.content.item.tool.ToolInteractionPlatform.register();

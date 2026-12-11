@@ -8,6 +8,7 @@ import com.shipovskijkorp.ic2modernadapter.energy.util.EuUtil;
 import com.shipovskijkorp.ic2modernadapter.content.item.EuElectricItem;
 import com.shipovskijkorp.ic2modernadapter.content.item.FoamCharge;
 import com.shipovskijkorp.ic2modernadapter.machine.Ic2FluidKind;
+import com.shipovskijkorp.ic2modernadapter.fluid.FluidCellData;
 import com.shipovskijkorp.ic2modernadapter.machine.MachineSpec;
 import com.shipovskijkorp.ic2modernadapter.furnace.FurnaceSpec;
 import net.minecraft.nbt.CompoundTag;
@@ -267,8 +268,7 @@ public final class LegacyItemTooltips {
             List<Component> tooltip, Component attackKey, Component useKey) {
         CompoundTag data = IC2Stacks.electricData(stack);
         if (NativeContent.inGroup(path, NativeContent.Group.FLUID_CELL)) {
-            Ic2FluidKind fluid = com.shipovskijkorp.ic2modernadapter.machine.CannerFluidContainers.fluidForPath(path);
-            fluidTooltip(tooltip, fluid, fluid.isEmpty() ? 0 : 1000);
+            fluidCellTooltip(stack, tooltip);
         }
         if (NativeContent.inGroup(path, NativeContent.Group.PAINTER) && !"painter".equals(path)) {
             tooltip.add(Component.translatable("item.minecraft." + path.substring(0, path.length() - "_painter".length()) + "_dye"));
@@ -371,6 +371,17 @@ public final class LegacyItemTooltips {
 
     private static void rotor(List<Component> tooltip, int min, int max) {
         tooltip.add(Component.translatable("ic2ma.itemrotor.wind.info", min, max));
+    }
+
+    private static void fluidCellTooltip(ItemStack stack, List<Component> tooltip) {
+        FluidCellData.Contents contents = FluidCellData.read(stack);
+        if (contents.isEmpty() || contents.amountMillibuckets() <= 0) {
+            tooltip.add(Component.translatable("ic2ma.item.FluidContainer.Empty"));
+            return;
+        }
+        Component name = FluidCellData.displayNameComponent(contents.fluid());
+        tooltip.add(Component.literal("< ").append(name)
+                .append(", " + contents.amountMillibuckets() + " mB >"));
     }
 
     private static void fluidTooltip(List<Component> tooltip, Ic2FluidKind fluid, int amount) {

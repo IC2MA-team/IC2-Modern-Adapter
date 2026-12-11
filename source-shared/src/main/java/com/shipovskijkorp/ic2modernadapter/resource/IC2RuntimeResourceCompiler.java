@@ -920,6 +920,38 @@ public final class IC2RuntimeResourceCompiler {
             requireItemModel(output, originalModel, itemPath);
             putJson(output, rootPath, aliasItemModel(originalModel));
         }
+        compileGenericFilledFluidCellModel(output);
+    }
+
+    private static void compileGenericFilledFluidCellModel(Map<String, byte[]> output) {
+        JsonObject model = new JsonObject();
+        model.addProperty("parent", "ic2:item/cell/fluid_cell_case");
+        JsonObject textures = new JsonObject();
+        textures.addProperty("layer1", "ic2:item/cell/fluid_cell_window");
+        model.add("textures", textures);
+
+        JsonArray overrides = new JsonArray();
+        Ic2FluidSpec[] fluids = Ic2FluidSpec.values();
+        for (int index = 0; index < fluids.length; index++) {
+            Ic2FluidSpec fluid = fluids[index];
+            String modelId = "ic2:item/ic2ma_generated/fluid_cell/" + fluid.path();
+            JsonObject predicate = new JsonObject();
+            predicate.addProperty("ic2ma:fluid", (index + 1.0F) / 32.0F);
+            JsonObject override = new JsonObject();
+            override.add("predicate", predicate);
+            override.addProperty("model", modelId);
+            overrides.add(override);
+        }
+        // Vanilla and external fluids use the tinted window fallback. The last override
+        // resets the >= predicate range after the IC2 still-texture entries.
+        JsonObject fallback = model.deepCopy();
+        String fallbackId = "ic2:item/ic2ma_generated/fluid_cell/tinted";
+        putJson(output, "models/item/ic2ma_generated/fluid_cell/tinted.json", fallback);
+        JsonObject predicate = new JsonObject(); predicate.addProperty("ic2ma:fluid", 19.0F / 32.0F);
+        JsonObject override = new JsonObject(); override.add("predicate", predicate); override.addProperty("model", fallbackId);
+        overrides.add(override);
+        model.add("overrides", overrides);
+        putJson(output, "models/item/ic2ma_generated/fluid_cell/generic_filled.json", model);
     }
 
     private static JsonObject compileFiniteStandaloneItemModel(
@@ -1309,10 +1341,21 @@ public final class IC2RuntimeResourceCompiler {
                             break;
                         }
                     }
-                    if (parent == null && index < 0 && root.equals("fluid_cell")) parent = old.get("parent").getAsString();
+                    if (parent == null && index < 0 && root.equals("fluid_cell")) {
+                        parent = switch (entry.id()) {
+                            case "water_fluid_cell", "lava_fluid_cell", "filled_fluid_cell" ->
+                                    "ic2:item/ic2ma_generated/fluid_cell/generic_filled";
+                            default -> old.get("parent").getAsString();
+                        };
+                    }
                     if (parent == null) throw new IllegalStateException("No finite item model for " + id);
                     model = new JsonObject();
                     model.addProperty("parent", parent);
+                    if ("filled_fluid_cell".equals(id)) {
+                        model = parseJsonObject(output.get("models/item/ic2ma_generated/fluid_cell/generic_filled.json"), id).deepCopy();
+                    } else if ("water_fluid_cell".equals(id) || "lava_fluid_cell".equals(id)) {
+                        model.addProperty("parent", "ic2:item/ic2ma_generated/fluid_cell/tinted");
+                    }
                 }
                 putJson(flat, "models/item/" + id + ".json", model);
             }

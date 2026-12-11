@@ -23,6 +23,7 @@ public final class IC2ModernAdapter implements ModInitializer {
     public void onInitialize() {
         var registries = new PlatformRegistryBinder();
         IC2ContentRegistries.register(registries);
+        com.shipovskijkorp.ic2modernadapter.platform.storage.FabricFluidCellStorage.register();
         com.shipovskijkorp.ic2modernadapter.loot.ChestLootPlatform.register();
         OreContent.register();
         OreWorldGen.register();

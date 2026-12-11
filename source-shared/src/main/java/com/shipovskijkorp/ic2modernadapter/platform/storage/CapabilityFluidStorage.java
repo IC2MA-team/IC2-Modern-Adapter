@@ -5,13 +5,14 @@ import java.util.function.Predicate;
 import net.minecraft.world.level.material.Fluid;
 
 /** Shared Forge-family algorithm. Native fluid stacks are passed through unchanged,
- * except for copied amounts. No NBT or component conversion takes place. */
+ * except for copied amounts and the optional legacy NBT payload supplied by the cell. */
 public final class CapabilityFluidStorage<F> implements FluidStorage {
     public interface Access<F> {
         Object identity();
         int tanks();
         F inTank(int tank);
         default F create(Fluid fluid,int amount) {return null;}
+        default F create(Fluid fluid,int amount,net.minecraft.nbt.CompoundTag data) {return create(fluid,amount);}
         boolean empty(F stack);
         Fluid fluid(F stack);
         int amount(F stack);
@@ -22,8 +23,11 @@ public final class CapabilityFluidStorage<F> implements FluidStorage {
     private final Access<F> access;
     public CapabilityFluidStorage(Access<F> access) { this.access = Objects.requireNonNull(access); }
     @Override public int insert(Fluid fluid,int maxMb,boolean simulate) {
+        return insert(fluid, new net.minecraft.nbt.CompoundTag(), maxMb, simulate);
+    }
+    @Override public int insert(Fluid fluid,net.minecraft.nbt.CompoundTag data,int maxMb,boolean simulate) {
         if(maxMb<=0||fluid==null)return 0;
-        F stack=access.create(fluid,maxMb);
+        F stack=access.create(fluid,maxMb,data == null ? new net.minecraft.nbt.CompoundTag() : data.copy());
         return stack==null||access.empty(stack)?0:Math.max(0,Math.min(maxMb,access.fill(stack,simulate)));
     }
     @Override public int moveTo(FluidStorage destination, Predicate<Fluid> allowed, int maxMb, boolean simulate,

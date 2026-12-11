@@ -1,7 +1,9 @@
 package com.shipovskijkorp.ic2modernadapter.platform.storage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -35,6 +37,11 @@ public final class PlatformStorage {
             public int tanks() { return handler.getTanks(); }
             public FluidStack inTank(int tank) { return handler.getFluidInTank(tank); }
             public FluidStack create(Fluid fluid,int amount) {return new FluidStack(fluid,amount);}
+            public FluidStack create(Fluid fluid,int amount,net.minecraft.nbt.CompoundTag data) {
+                FluidStack stack = new FluidStack(fluid, amount);
+                if (data != null && !data.isEmpty()) stack.set(DataComponents.CUSTOM_DATA, CustomData.of(data.copy()));
+                return stack;
+            }
             public boolean empty(FluidStack stack) { return stack.isEmpty(); }
             public Fluid fluid(FluidStack stack) { return stack.getFluid(); }
             public int amount(FluidStack stack) { return stack.getAmount(); }

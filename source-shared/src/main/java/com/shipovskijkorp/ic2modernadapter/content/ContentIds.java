@@ -560,6 +560,7 @@ public final class ContentIds {
         new Entry("silver_ore", "resource", "resource/silver_ore", 14, true, true),
         new Entry("water_fluid_cell", "fluid_cell", "fluid_cell/water", -1, false, true),
         new Entry("lava_fluid_cell", "fluid_cell", "fluid_cell/lava", -1, false, true),
+        new Entry("filled_fluid_cell", "fluid_cell", "fluid_cell/filled", -1, false, true),
         new Entry("tritium_fuel_rod", "tritium_fuel_rod", null, -1, false, true)
     );
     private static final Map<String, Entry> BY_ID = new LinkedHashMap<>();

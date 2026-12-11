@@ -8,6 +8,8 @@ public final class EuItemClientRegistration {
     public static void register() {
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((stack, index) -> index == 0 ? (0xFF000000 | net.minecraft.world.item.component.DyedItemColor.getOrDefault(stack, 0xFFFFFF)) : -1,
                 IC2ContentRegistries.item("quantum_helmet").get(), IC2ContentRegistries.item("quantum_chestplate").get(), IC2ContentRegistries.item("quantum_leggings").get(), IC2ContentRegistries.item("quantum_boots").get());
+        ItemProperties.register(IC2ContentRegistries.item("filled_fluid_cell").get(), ResourceLocation.fromNamespaceAndPath("ic2ma", "fluid"),
+                (stack, level, entity, seed) -> com.shipovskijkorp.ic2modernadapter.fluid.FluidCellModelPredicate.value(stack));
         ItemProperties.register(IC2ContentRegistries.item("nano_saber").get(), ResourceLocation.fromNamespaceAndPath("ic2ma", "saber_active"), (stack, level, entity, seed) ->
                 com.shipovskijkorp.ic2modernadapter.content.item.tool.ElectricMiningToolItem.active(stack) ? 1F : 0F);
         for (EuElectricItemSpec spec : EuElectricItemSpec.values()) {

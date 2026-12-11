@@ -32,6 +32,7 @@ public final class IC2CreativeTab {
                     output.accept(IC2ContentRegistries.item("tritium_fuel_rod").get());
                     OreContent.creativeItems().forEach(output::accept);
                     for (var spec : com.shipovskijkorp.ic2modernadapter.fluid.Ic2FluidSpec.values()) output.accept(IC2ContentRegistries.fluidBucket(spec.path()).get());
+                    com.shipovskijkorp.ic2modernadapter.fluid.FluidCellCreativeItems.additionalStacks().forEach(output::accept);
                 })
                 .build();
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("ic2"), tab);

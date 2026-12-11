@@ -1,4 +1,5 @@
 package com.shipovskijkorp.ic2modernadapter.platform.storage;
+import com.shipovskijkorp.ic2modernadapter.fluid.PlatformFluidVariantData;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
@@ -54,9 +55,12 @@ public final class PlatformStorage {
     }
     private record FabricFluids(Storage<FluidVariant> nativeStorage) implements FluidStorage {
         @Override public int insert(Fluid fluid,int maxMb,boolean simulate) {
+            return insert(fluid, new net.minecraft.nbt.CompoundTag(), maxMb, simulate);
+        }
+        @Override public int insert(Fluid fluid,net.minecraft.nbt.CompoundTag data,int maxMb,boolean simulate) {
             if(fluid==null||fluid==net.minecraft.world.level.material.Fluids.EMPTY||maxMb<=0)return 0;
             try(Transaction tx=Transaction.openOuter()) {
-                long moved=nativeStorage.insert(FluidVariant.of(fluid),maxMb*UNITS_PER_MB,tx);
+                long moved=nativeStorage.insert(PlatformFluidVariantData.create(fluid,data),maxMb*UNITS_PER_MB,tx);
                 if(moved<=0||moved%UNITS_PER_MB!=0)return 0;
                 if(!simulate)tx.commit();
                 return (int)(moved/UNITS_PER_MB);

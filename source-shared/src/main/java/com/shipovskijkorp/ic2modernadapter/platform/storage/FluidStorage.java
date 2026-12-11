@@ -11,6 +11,10 @@ import net.minecraft.world.level.material.Fluid;
 public interface FluidStorage {
     /** Insert newly produced, untagged fluid; simulation does not modify the endpoint. */
     default int insert(Fluid fluid, int maxMb, boolean simulate) {return 0;}
+    /** Insert a fluid variant while preserving its optional legacy NBT payload. */
+    default int insert(Fluid fluid, net.minecraft.nbt.CompoundTag data, int maxMb, boolean simulate) {
+        return insert(fluid, maxMb, simulate);
+    }
     int moveTo(FluidStorage destination, Predicate<Fluid> allowed, int maxMb, boolean simulate,
                BiConsumer<Fluid, Integer> recoverOutput);
     default int moveTo(FluidStorage destination, Predicate<Fluid> allowed, int maxMb, boolean simulate) {

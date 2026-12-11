@@ -7,6 +7,10 @@ public final class IC2Stacks {
     public static ItemStack create(String path) {
         return new ItemStack(IC2ContentRegistries.item(path).get());
     }
+    public static ItemStack copyItemState(ItemStack source, ItemStack target) {
+        if (source.hasTag()) target.setTag(source.getTag().copy());
+        return target;
+    }
     public static String path(ItemStack stack) {
         return com.shipovskijkorp.ic2modernadapter.content.ContentIdentity.itemPath(stack);
     }

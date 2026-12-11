@@ -1,6 +1,7 @@
 package com.shipovskijkorp.ic2modernadapter.client;
 
 import com.shipovskijkorp.ic2modernadapter.content.OriginalVisualColors;
+import com.shipovskijkorp.ic2modernadapter.fluid.FluidCellColors;
 import com.shipovskijkorp.ic2modernadapter.registry.IC2ContentRegistries;
 import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
@@ -33,6 +34,11 @@ public final class IC2PlaceholderColors {
                 (stack, tintIndex) -> OriginalVisualColors.miscResource(
                         IC2Stacks.path(stack), tintIndex),
                 IC2ContentRegistries.itemGroup(com.shipovskijkorp.ic2modernadapter.content.NativeContent.Group.MATERIAL));
+        ColorProviderRegistry.ITEM.register(
+                FluidCellColors::color,
+                IC2ContentRegistries.item("filled_fluid_cell").get(),
+                IC2ContentRegistries.item("water_fluid_cell").get(),
+                IC2ContentRegistries.item("lava_fluid_cell").get());
     }
 
     private IC2PlaceholderColors() {

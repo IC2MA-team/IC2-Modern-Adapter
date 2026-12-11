@@ -109,11 +109,21 @@ class InDevContentTest {
     }
 
     @Test
+    void fluidCellsAreImplementedAndReleased() {
+        for (var entry : com.shipovskijkorp.ic2modernadapter.content.ContentIds.entries()) {
+            if (com.shipovskijkorp.ic2modernadapter.content.NativeContent.inGroup(entry.id(),
+                    com.shipovskijkorp.ic2modernadapter.content.NativeContent.Group.FLUID_CELL)) {
+                assertFalse(InDevContent.isItem("ic2ma", entry.id()), entry.id() + " should be implemented");
+            }
+        }
+    }
+
+    @Test
     void unfinishedFunctionalItemsRemainMarked() {
         for (String path : Set.of(
                 "reinforced_stone", "reactor_vessel", "resin", "scrap_box", "cf_powder",
                 "water_sheet", "lava_sheet", "jetpack_attachment_plate", "single_use_battery",
-                "jetpack_electric", "empty_fluid_cell", "coolant_fluid_cell", "foam_sprayer",
+                "jetpack_electric", "foam_sprayer",
                 "overclocker_upgrade", "fluid_pulling_upgrade", "fluid_ejector_upgrade")) {
             assertTrue(InDevContent.isItem("ic2ma", path), path + " still needs behavior");
         }

@@ -165,8 +165,9 @@ public final class LegacyRecipeRuntime {
         }
         String path = com.shipovskijkorp.ic2modernadapter.content.ContentIdentity.itemPath(input);
         if (com.shipovskijkorp.ic2modernadapter.content.NativeContent.inGroup(path,
-                com.shipovskijkorp.ic2modernadapter.content.NativeContent.Group.FLUID_CELL) && !"empty_fluid_cell".equals(path)) {
-            return stackForItemId("ic2ma:empty_fluid_cell");
+                com.shipovskijkorp.ic2modernadapter.content.NativeContent.Group.FLUID_CELL)
+                && !com.shipovskijkorp.ic2modernadapter.fluid.FluidCellData.read(input).isEmpty()) {
+            return com.shipovskijkorp.ic2modernadapter.fluid.FluidCellData.withContents(input, net.minecraft.world.level.material.Fluids.EMPTY, 0);
         }
         return ItemStack.EMPTY;
     }
@@ -479,16 +480,19 @@ public final class LegacyRecipeRuntime {
     }
 
     private static boolean matchesFluid(String fluid, ItemStack stack) {
-        return switch (fluid) {
-            case "water" -> "minecraft:water_bucket".equals(itemId(stack))
-                    || "ic2ma:water_fluid_cell".equals(itemId(stack));
-            case "lava" -> "minecraft:lava_bucket".equals(itemId(stack))
-                    || "ic2ma:lava_fluid_cell".equals(itemId(stack));
-            case "coolant" -> "ic2ma:coolant_fluid_cell".equals(itemId(stack))
-                    || "ic2ma:coolant_bucket".equals(itemId(stack));
-            default -> ("ic2ma:" + fluid + "_fluid_cell").equals(itemId(stack))
-                    || ("ic2ma:" + fluid + "_bucket").equals(itemId(stack));
-        };
+        String id = itemId(stack);
+        if (("water".equals(fluid) && "minecraft:water_bucket".equals(id))
+                || ("lava".equals(fluid) && "minecraft:lava_bucket".equals(id))
+                || ("milk".equals(fluid) && "minecraft:milk_bucket".equals(id))) return true;
+        if (id.equals("ic2ma:" + fluid + "_bucket")) return true;
+
+        var contents = com.shipovskijkorp.ic2modernadapter.fluid.FluidCellData.read(stack);
+        if (contents.isEmpty() || contents.amountMillibuckets() < 1_000) return false;
+        var fluidId = com.shipovskijkorp.ic2modernadapter.fluid.FluidCellData.fluidId(contents.fluid());
+        if (fluidId == null) return false;
+        if ("water".equals(fluid)) return fluidId.equals(net.minecraft.resources.ResourceLocation.tryParse("minecraft:water"));
+        if ("lava".equals(fluid)) return fluidId.equals(net.minecraft.resources.ResourceLocation.tryParse("minecraft:lava"));
+        return fluidId.equals(net.minecraft.resources.ResourceLocation.tryParse("ic2ma:" + fluid));
     }
 
 

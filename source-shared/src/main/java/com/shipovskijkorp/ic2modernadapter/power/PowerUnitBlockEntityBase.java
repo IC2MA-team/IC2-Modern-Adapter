@@ -85,6 +85,12 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
     }
     record ContainerFuel(Fluid fluid, int amount, ItemStack remainder) {}
     static ContainerFuel containerFuel(ItemStack stack) {
+        if (com.shipovskijkorp.ic2modernadapter.fluid.FluidCellData.isFluidCell(stack)) {
+            var contents = com.shipovskijkorp.ic2modernadapter.fluid.FluidCellData.read(stack);
+            if (contents.isEmpty() || !contents.fluidData().isEmpty()) return null;
+            return new ContainerFuel(contents.fluid(), contents.amountMillibuckets(),
+                    com.shipovskijkorp.ic2modernadapter.fluid.FluidCellData.withContents(stack, Fluids.EMPTY, 0));
+        }
         var result = CannerFluidContainers.drain(stack);
         if (result == null) {
             // Standard buckets from other mods can supply the original external fuel types.
