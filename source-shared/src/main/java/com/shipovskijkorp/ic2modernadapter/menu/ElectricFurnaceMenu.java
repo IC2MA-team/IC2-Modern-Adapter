@@ -62,7 +62,7 @@ public final class ElectricFurnaceMenu extends AbstractContainerMenu {
             addSlot(new Slot(container, index, 152, 8 + slot * 18) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return container.canPlaceItem(index, stack);
+                    return com.shipovskijkorp.ic2modernadapter.upgrade.MachineUpgrades.accepts("electric_furnace",stack) && container.canPlaceItem(index, stack);
                 }
             });
         }
@@ -83,7 +83,7 @@ public final class ElectricFurnaceMenu extends AbstractContainerMenu {
 
     private static ContainerData defaultClientData() {
         SimpleContainerData data = new SimpleContainerData(DATA_COUNT);
-        data.set(AbstractElectricFurnaceBlockEntity.DATA_CAPACITY, (int) FurnaceSpec.ELECTRIC.capacityEu());
+        data.set(AbstractElectricFurnaceBlockEntity.DATA_CAPACITY, (int) (FurnaceSpec.ELECTRIC.capacityEu() + FurnaceSpec.ELECTRIC.operationTicks()*FurnaceSpec.ELECTRIC.euPerTick()));
         data.set(AbstractElectricFurnaceBlockEntity.DATA_MAX_PROGRESS, FurnaceSpec.ELECTRIC.operationTicks());
         return data;
     }
@@ -118,17 +118,14 @@ public final class ElectricFurnaceMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(source, SLOT_COUNT, slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
+        } else if (slots.get(3).mayPlace(source)) {
+            if (!moveItemStackTo(source, 3, SLOT_COUNT, false)) return ItemStack.EMPTY;
         } else if (container.canPlaceItem(AbstractElectricFurnaceBlockEntity.SLOT_INPUT, source)) {
             if (!moveItemStackTo(source, AbstractElectricFurnaceBlockEntity.SLOT_INPUT, AbstractElectricFurnaceBlockEntity.SLOT_INPUT + 1, false)) {
                 return ItemStack.EMPTY;
             }
         } else if (container.canPlaceItem(AbstractElectricFurnaceBlockEntity.SLOT_DISCHARGE, source)) {
             if (!moveItemStackTo(source, AbstractElectricFurnaceBlockEntity.SLOT_DISCHARGE, AbstractElectricFurnaceBlockEntity.SLOT_DISCHARGE + 1, false)) {
-                return ItemStack.EMPTY;
-            }
-        } else if (AbstractElectricMachineBlockEntity.isUpgradeStack(source)) {
-            if (!moveItemStackTo(source, AbstractElectricFurnaceBlockEntity.SLOT_UPGRADE_0,
-                    AbstractElectricFurnaceBlockEntity.SLOT_UPGRADE_0 + AbstractElectricFurnaceBlockEntity.UPGRADE_SLOTS, false)) {
                 return ItemStack.EMPTY;
             }
         } else {

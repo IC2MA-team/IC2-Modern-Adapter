@@ -59,7 +59,7 @@ public final class CannerMenu extends AbstractContainerMenu {
         for (int slot = 0; slot < AbstractElectricMachineBlockEntity.UPGRADE_SLOTS; slot++) {
             int index = AbstractElectricMachineBlockEntity.SLOT_UPGRADE_0 + slot;
             addSlot(new Slot(container, index, 152, 26 + slot * 18) {
-                @Override public boolean mayPlace(ItemStack stack) { return container.canPlaceItem(index, stack); }
+                @Override public boolean mayPlace(ItemStack stack) { return com.shipovskijkorp.ic2modernadapter.upgrade.MachineUpgrades.accepts("canner",stack) && container.canPlaceItem(index, stack); }
             });
         }
 
@@ -79,7 +79,7 @@ public final class CannerMenu extends AbstractContainerMenu {
 
     private static ContainerData defaultClientData() {
         SimpleContainerData data = new SimpleContainerData(DATA_COUNT);
-        data.set(AbstractElectricMachineBlockEntity.DATA_CAPACITY, (int) MachineSpec.CANNER.capacityEu());
+        data.set(AbstractElectricMachineBlockEntity.DATA_CAPACITY, com.shipovskijkorp.ic2modernadapter.machine.ProcessingUpgradeRates.calculate(MachineSpec.CANNER.operationTicks(), (int) MachineSpec.CANNER.euPerTick(), (int) MachineSpec.CANNER.capacityEu(), MachineSpec.CANNER.tier(), 0,0,0).capacity());
         data.set(AbstractElectricMachineBlockEntity.DATA_MAX_PROGRESS, MachineSpec.CANNER.operationTicks());
         data.set(AbstractElectricMachineBlockEntity.DATA_MACHINE, MachineSpec.CANNER.ordinal());
         data.set(AbstractElectricMachineBlockEntity.DATA_COUNT, CannerMode.BOTTLE_SOLID.id());
@@ -112,14 +112,14 @@ public final class CannerMenu extends AbstractContainerMenu {
         ItemStack original = source.copy();
         if (index < SLOT_COUNT) {
             if (!moveItemStackTo(source, SLOT_COUNT, slots.size(), true)) return ItemStack.EMPTY;
+        } else if (slots.get(4).mayPlace(source)) {
+            if (!moveItemStackTo(source, 4, 4 + AbstractElectricMachineBlockEntity.UPGRADE_SLOTS, false)) return ItemStack.EMPTY;
         } else if (container.canPlaceItem(AbstractCannerBlockEntity.SLOT_CAN_INPUT, source)) {
             if (!moveItemStackTo(source, 0, 1, false)) return ItemStack.EMPTY;
         } else if (container.canPlaceItem(AbstractElectricMachineBlockEntity.SLOT_INPUT, source)) {
             if (!moveItemStackTo(source, 1, 2, false)) return ItemStack.EMPTY;
         } else if (container.canPlaceItem(AbstractElectricMachineBlockEntity.SLOT_DISCHARGE, source)) {
             if (!moveItemStackTo(source, 3, 4, false)) return ItemStack.EMPTY;
-        } else if (AbstractElectricMachineBlockEntity.isUpgradeStack(source)) {
-            if (!moveItemStackTo(source, 4, 4 + AbstractElectricMachineBlockEntity.UPGRADE_SLOTS, false)) return ItemStack.EMPTY;
         } else {
             return ItemStack.EMPTY;
         }

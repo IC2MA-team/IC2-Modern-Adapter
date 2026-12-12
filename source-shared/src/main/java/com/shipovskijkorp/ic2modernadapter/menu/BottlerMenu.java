@@ -28,7 +28,7 @@ public final class BottlerMenu extends AbstractContainerMenu {
             @Override public boolean canPlaceItem(int slot, ItemStack stack) {
                 if (stack.isEmpty()) return false;
                 if (slot >= SLOT_UPGRADE_0 && slot < SLOT_UPGRADE_0+UPGRADE_SLOTS)
-                    return com.shipovskijkorp.ic2modernadapter.machine.AbstractContainerProcessingMachine.acceptsUpgrade(stack,true);
+                    return com.shipovskijkorp.ic2modernadapter.upgrade.MachineUpgrades.accepts("fluid_bottler",stack);
                 if (slot == SLOT_DISCHARGE) return com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageItemHooks.canDischarge(stack, Integer.MAX_VALUE);
                 if (slot == SLOT_DRAIN) return com.shipovskijkorp.ic2modernadapter.machine.BottlerItemAccess.drain(stack,null,new net.minecraft.nbt.CompoundTag()) != null;
                 if (slot == SLOT_FILL) return com.shipovskijkorp.ic2modernadapter.machine.BottlerItemAccess.canFill(stack);
@@ -68,7 +68,7 @@ public final class BottlerMenu extends AbstractContainerMenu {
         boolean moved = false;
         if (index < COUNT) moved = moveItemStackTo(stack,COUNT,slots.size(),true);
         else {
-            if (container.canPlaceItem(SLOT_UPGRADE_0,stack)) moved = moveItemStackTo(stack,SLOT_UPGRADE_0,SLOT_UPGRADE_0+UPGRADE_SLOTS,false);
+            if (slots.get(SLOT_UPGRADE_0).mayPlace(stack)) moved = moveItemStackTo(stack,SLOT_UPGRADE_0,SLOT_UPGRADE_0+UPGRADE_SLOTS,false);
             if (!moved && container.canPlaceItem(SLOT_DRAIN,stack)) moved = moveItemStackTo(stack,SLOT_DRAIN,SLOT_DRAIN+1,false);
             if (!moved && container.canPlaceItem(SLOT_FILL,stack)) moved = moveItemStackTo(stack,SLOT_FILL,SLOT_FILL+1,false);
             if (!moved && container.canPlaceItem(SLOT_DISCHARGE,stack)) moved = moveItemStackTo(stack,SLOT_DISCHARGE,SLOT_DISCHARGE+1,false);

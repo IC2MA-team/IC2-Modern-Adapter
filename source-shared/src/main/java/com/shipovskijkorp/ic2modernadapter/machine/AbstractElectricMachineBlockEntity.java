@@ -5,6 +5,9 @@ import com.shipovskijkorp.ic2modernadapter.energy.api.IEuEnergyStorage;
 import com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageBounds;
 import com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageItemHooks;
 import java.util.Arrays;
+import java.util.function.BooleanSupplier;
+import com.shipovskijkorp.ic2modernadapter.upgrade.MachineUpgrades;
+import com.shipovskijkorp.ic2modernadapter.content.item.armor.ArmorVersionSupport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -55,6 +58,7 @@ public abstract class AbstractElectricMachineBlockEntity extends BlockEntity
     private final MachineSpec spec;
     private final NonNullList<ItemStack> items;
     private long energy;
+    private boolean repeatingOperation;
     protected int progress;
     protected int maxProgress;
 
@@ -76,7 +80,7 @@ public abstract class AbstractElectricMachineBlockEntity extends BlockEntity
         @Override
         public void set(int index, int value) {
             switch (index) {
-                case DATA_ENERGY -> AbstractElectricMachineBlockEntity.this.energy = EuStorageBounds.clamp(value, getEuCapacity());
+                case DATA_ENERGY -> AbstractElectricMachineBlockEntity.this.energy = Math.max(0,value);
                 case DATA_PROGRESS -> AbstractElectricMachineBlockEntity.this.progress = Math.max(0, value);
                 case DATA_MAX_PROGRESS -> AbstractElectricMachineBlockEntity.this.maxProgress = Math.max(1, value);
                 default -> {
@@ -177,7 +181,7 @@ public abstract class AbstractElectricMachineBlockEntity extends BlockEntity
 
     protected final void resetProgress() {
         progress = 0;
-        maxProgress = spec.operationTicks();
+        maxProgress = upgradeRates().ticks();
     }
 
     protected final boolean canOutput(ItemStack stack) {
@@ -210,7 +214,7 @@ public abstract class AbstractElectricMachineBlockEntity extends BlockEntity
         if (left.isEmpty() || right.isEmpty() || left.getItem() != right.getItem()) {
             return false;
         }
-        return left.getDamageValue() == right.getDamageValue();
+        return ArmorVersionSupport.same(left, right);
     }
 
     @Override
@@ -295,9 +299,56 @@ public abstract class AbstractElectricMachineBlockEntity extends BlockEntity
         return switch (slot) {
             case SLOT_INPUT -> LegacyMachineRecipeRegistry.isInput(spec, stack);
             case SLOT_DISCHARGE -> EuStorageItemHooks.canDischarge(stack, getSinkTier());
-            case SLOT_UPGRADE_0, SLOT_UPGRADE_0 + 1, SLOT_UPGRADE_0 + 2, SLOT_UPGRADE_0 + 3 -> isUpgradeStack(stack);
+            case SLOT_UPGRADE_0, SLOT_UPGRADE_0 + 1, SLOT_UPGRADE_0 + 2, SLOT_UPGRADE_0 + 3 -> acceptsUpgrade(stack);
             default -> false;
         };
+    }
+
+    protected final boolean acceptsUpgrade(ItemStack stack) {
+        return MachineUpgrades.accepts(spec.contentPath(), stack);
+    }
+
+    protected static boolean isUpgradeSlot(int slot) {
+        return slot >= SLOT_UPGRADE_0 && slot < SLOT_UPGRADE_0 + UPGRADE_SLOTS;
+    }
+
+    protected ProcessingUpgradeRates upgradeRates() {
+        return MachineUpgrades.rates(this, spec.contentPath(), SLOT_UPGRADE_0, UPGRADE_SLOTS,
+                spec.operationTicks(), spec.euPerTick(), spec.capacityEu(), spec.tier());
+    }
+
+    protected final void prepareProcessingTick() {
+        int ticks = upgradeRates().ticks();
+        if (maxProgress != ticks) {
+            progress = ProcessingUpgradeRates.rescaleProgress(progress, maxProgress, ticks);
+            maxProgress = ticks;
+            setChanged();
+        }
+    }
+
+    /** The first completed operation pays for the tick. Further operations in the same tick
+     * use the same charged processing budget, and each rechecks the recipe and output space. */
+    protected final boolean processUpgraded(BooleanSupplier step) {
+        boolean active = step.getAsBoolean();
+        if (!active || progress != 0) return active;
+        int operations = upgradeRates().operations();
+        try {
+            repeatingOperation = true;
+            for (int n = 1; n < Math.min(8192, operations); n++) {
+                if (!step.getAsBoolean() || progress != 0) break;
+            }
+        } finally { repeatingOperation = false; }
+        return true;
+    }
+
+    protected final boolean useProcessingEnergy() {
+        return repeatingOperation || useEnergy(upgradeRates().demand());
+    }
+
+    protected int[] upgradeInputs() { return new int[]{SLOT_INPUT}; }
+    protected int[] upgradeOutputs() { return new int[]{SLOT_OUTPUT}; }
+    protected final void tickMachineUpgrades() {
+        MachineUpgrades.tick(this, this, spec.contentPath(), SLOT_UPGRADE_0, UPGRADE_SLOTS, upgradeInputs(), upgradeOutputs());
     }
 
     public static boolean isUpgradeStack(ItemStack stack) {
@@ -318,7 +369,7 @@ public abstract class AbstractElectricMachineBlockEntity extends BlockEntity
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-        return canPlaceItem(slot, stack) && Arrays.stream(getSlotsForFace(side == null ? Direction.NORTH : side)).anyMatch(value -> value == slot);
+        return !isUpgradeSlot(slot) && canPlaceItem(slot, stack) && Arrays.stream(getSlotsForFace(side == null ? Direction.NORTH : side)).anyMatch(value -> value == slot);
     }
 
     @Override
@@ -333,12 +384,12 @@ public abstract class AbstractElectricMachineBlockEntity extends BlockEntity
 
     @Override
     public long getEuCapacity() {
-        return spec.capacityEu();
+        return upgradeRates().capacity();
     }
 
     @Override
     public int getSinkTier() {
-        return spec.tier();
+        return upgradeRates().tier();
     }
 
     @Override
@@ -395,19 +446,15 @@ public abstract class AbstractElectricMachineBlockEntity extends BlockEntity
     }
 
     protected final void saveMachineState(CompoundTag tag) {
-        tag.putLong("energy", EuStorageBounds.clamp(energy, getEuCapacity()));
+        tag.putLong("energy", Math.max(0L, energy));
         tag.putInt("progress", Math.max(0, progress));
         tag.putInt("maxProgress", Math.max(1, maxProgress));
     }
 
     protected final void loadMachineState(CompoundTag tag) {
-        energy = EuStorageBounds.clamp(tag.getLong("energy"), getEuCapacity());
+        energy = Math.max(0L, tag.getLong("energy"));
         progress = Math.max(0, tag.getInt("progress"));
         maxProgress = Math.max(1, tag.contains("maxProgress") ? tag.getInt("maxProgress") : spec.operationTicks());
-    }
-
-    protected final void clampStoredEnergy() {
-        energy = EuStorageBounds.clamp(energy, getEuCapacity());
     }
 
     private long getEuFree() {

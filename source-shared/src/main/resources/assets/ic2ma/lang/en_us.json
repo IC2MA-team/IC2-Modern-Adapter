@@ -42,5 +42,21 @@
   "ic2ma.storage.amount": "Amount: %s mB",
   "ic2ma.storage.gas": "Type: Gas",
   "ic2ma.storage.liquid": "Type: Liquid",
-  "ic2ma.storage.empty": "Empty"
+  "ic2ma.storage.empty": "Empty",
+  "ic2ma.upgrade.filter.samples": "Filter samples (right click clears)",
+  "ic2ma.upgrade.filter.damage": "Damage",
+  "ic2ma.upgrade.filter.energy": "Energy",
+  "ic2ma.upgrade.filter.data": "Data",
+  "ic2ma.upgrade.filter.apply": "Apply",
+  "ic2ma.upgrade.filter.value.a": "Minimum / value",
+  "ic2ma.upgrade.filter.value.b": "Maximum",
+  "ic2ma.upgrade.filter.mode.0": "Ignore",
+  "ic2ma.upgrade.filter.mode.1": "Sample",
+  "ic2ma.upgrade.filter.mode.2": "At least",
+  "ic2ma.upgrade.filter.mode.3": "At most",
+  "ic2ma.upgrade.filter.mode.4": "Range",
+  "ic2ma.upgrade.filter.mode.5": "Equal",
+  "ic2ma.upgrade.filter.data.0": "Ignore",
+  "ic2ma.upgrade.filter.data.1": "Subset",
+  "ic2ma.upgrade.filter.data.2": "Exact"
 }

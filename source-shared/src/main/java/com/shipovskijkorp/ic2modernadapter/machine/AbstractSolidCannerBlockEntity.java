@@ -34,12 +34,14 @@ public abstract class AbstractSolidCannerBlockEntity extends AbstractElectricMac
         if (level == null || level.isClientSide()) {
             return;
         }
+        prepareProcessingTick();
         boolean changed = chargeFromDischargeSlot();
-        boolean active = process();
+        boolean active = processUpgraded(this::process);
         if (changed || active) {
             setChanged();
         }
         setMachineActive(active);
+        tickMachineUpgrades();
     }
 
     private boolean process() {
@@ -58,10 +60,10 @@ public abstract class AbstractSolidCannerBlockEntity extends AbstractElectricMac
             activeRecipeId = recipe.id();
         }
         ItemStack output = recipe.createOutput();
-        if (!canOutput(output) || !useEnergy(spec().euPerTick())) {
+        if (!canOutput(output) || !useProcessingEnergy()) {
             return false;
         }
-        maxProgress = spec().operationTicks();
+        maxProgress = upgradeRates().ticks();
         progress++;
         if (progress >= maxProgress) {
             if (container.getCount() >= recipe.containerCount()
@@ -97,6 +99,8 @@ public abstract class AbstractSolidCannerBlockEntity extends AbstractElectricMac
                 machineMenuType(), containerId, inventory, this, menuData());
     }
 
+    @Override protected int[] upgradeInputs() { return new int[]{SLOT_INPUT, SLOT_CAN_INPUT}; }
+
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (stack.isEmpty()) {
@@ -105,8 +109,8 @@ public abstract class AbstractSolidCannerBlockEntity extends AbstractElectricMac
         return switch (slot) {
             case SLOT_INPUT -> CannerRecipeRegistry.acceptsBottleFill(stack, getItem(SLOT_CAN_INPUT));
             case SLOT_CAN_INPUT -> CannerRecipeRegistry.acceptsBottleContainer(stack, getItem(SLOT_INPUT));
-            case SLOT_DISCHARGE -> EuStorageItemHooks.canDischarge(stack, spec().tier());
-            case SLOT_UPGRADE_0, SLOT_UPGRADE_0 + 1, SLOT_UPGRADE_0 + 2, SLOT_UPGRADE_0 + 3 -> isUpgradeStack(stack);
+            case SLOT_DISCHARGE -> EuStorageItemHooks.canDischarge(stack, getSinkTier());
+            case SLOT_UPGRADE_0, SLOT_UPGRADE_0 + 1, SLOT_UPGRADE_0 + 2, SLOT_UPGRADE_0 + 3 -> acceptsUpgrade(stack);
             default -> false;
         };
     }
@@ -124,7 +128,7 @@ public abstract class AbstractSolidCannerBlockEntity extends AbstractElectricMac
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-        return canPlaceItem(slot, stack) && Arrays.stream(getSlotsForFace(side == null ? Direction.NORTH : side)).anyMatch(value -> value == slot);
+        return !isUpgradeSlot(slot) && canPlaceItem(slot, stack) && Arrays.stream(getSlotsForFace(side == null ? Direction.NORTH : side)).anyMatch(value -> value == slot);
     }
 
     @Override

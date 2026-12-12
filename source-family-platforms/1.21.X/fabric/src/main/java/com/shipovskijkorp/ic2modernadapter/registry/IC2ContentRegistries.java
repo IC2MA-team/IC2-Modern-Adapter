@@ -270,7 +270,7 @@ public final class IC2ContentRegistries {
         Ic2FluidSpec fluid = Ic2FluidSpec.find(path);
         if (fluid != null) return new Ic2FluidBlock(fluid);
         BlockBehaviour.Properties properties = placeholderProperties(entry);
-        if (path.equals("tesla_coil")) properties.strength(2.0F,10.0F).sound(SoundType.METAL);
+        if (path.equals("tesla_coil") || path.equals("magnetizer")) properties.strength(2.0F,10.0F).sound(SoundType.METAL);
         var portableStorage = com.shipovskijkorp.ic2modernadapter.storage.StorageSpec.find(path);
         if (portableStorage != null) return new com.shipovskijkorp.ic2modernadapter.storage.StorageBlock(
                 properties.strength(portableStorage.hardness, portableStorage.resistance)

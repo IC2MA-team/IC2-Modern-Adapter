@@ -77,7 +77,7 @@ public final class MetalFormerMenu extends AbstractContainerMenu {
             addSlot(new Slot(container, index, 152, 8 + slot * 18) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return container.canPlaceItem(index, stack);
+                    return com.shipovskijkorp.ic2modernadapter.upgrade.MachineUpgrades.accepts("metal_former",stack) && container.canPlaceItem(index, stack);
                 }
             });
         }
@@ -98,7 +98,7 @@ public final class MetalFormerMenu extends AbstractContainerMenu {
 
     private static ContainerData defaultClientData() {
         SimpleContainerData data = new SimpleContainerData(DATA_COUNT);
-        data.set(AbstractElectricMachineBlockEntity.DATA_CAPACITY, (int) MachineSpec.METAL_FORMER.capacityEu());
+        data.set(AbstractElectricMachineBlockEntity.DATA_CAPACITY, com.shipovskijkorp.ic2modernadapter.machine.ProcessingUpgradeRates.calculate(MachineSpec.METAL_FORMER.operationTicks(), (int) MachineSpec.METAL_FORMER.euPerTick(), (int) MachineSpec.METAL_FORMER.capacityEu(), MachineSpec.METAL_FORMER.tier(), 0,0,0).capacity());
         data.set(AbstractElectricMachineBlockEntity.DATA_MAX_PROGRESS, MachineSpec.METAL_FORMER.operationTicks());
         data.set(AbstractElectricMachineBlockEntity.DATA_MACHINE, MachineSpec.METAL_FORMER.ordinal());
         data.set(AbstractElectricMachineBlockEntity.DATA_COUNT, MetalFormerMode.EXTRUDING.id());
@@ -134,19 +134,14 @@ public final class MetalFormerMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(source, SLOT_COUNT, slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
+        } else if (slots.get(3).mayPlace(source)) {
+            if (!moveItemStackTo(source, 3, 3 + AbstractElectricMachineBlockEntity.UPGRADE_SLOTS, false)) return ItemStack.EMPTY;
         } else if (container.canPlaceItem(AbstractElectricMachineBlockEntity.SLOT_INPUT, source)) {
-            if (!moveItemStackTo(source, AbstractElectricMachineBlockEntity.SLOT_INPUT,
-                    AbstractElectricMachineBlockEntity.SLOT_INPUT + 1, false)) {
+            if (!moveItemStackTo(source, 0, 1, false)) {
                 return ItemStack.EMPTY;
             }
         } else if (container.canPlaceItem(AbstractElectricMachineBlockEntity.SLOT_DISCHARGE, source)) {
-            if (!moveItemStackTo(source, AbstractElectricMachineBlockEntity.SLOT_DISCHARGE,
-                    AbstractElectricMachineBlockEntity.SLOT_DISCHARGE + 1, false)) {
-                return ItemStack.EMPTY;
-            }
-        } else if (AbstractElectricMachineBlockEntity.isUpgradeStack(source)) {
-            if (!moveItemStackTo(source, AbstractElectricMachineBlockEntity.SLOT_UPGRADE_0,
-                    AbstractElectricMachineBlockEntity.SLOT_UPGRADE_0 + AbstractElectricMachineBlockEntity.UPGRADE_SLOTS, false)) {
+            if (!moveItemStackTo(source, 2, 3, false)) {
                 return ItemStack.EMPTY;
             }
         } else {

@@ -77,13 +77,15 @@ public abstract class AbstractThermalCentrifugeBlockEntity extends AbstractElect
         if (level == null || level.isClientSide()) {
             return;
         }
+        prepareProcessingTick();
         boolean changed = chargeFromDischargeSlot();
         changed |= updateHeat();
-        boolean active = process();
+        boolean active = processUpgraded(this::process);
         if (changed || active) {
             setChanged();
         }
         setMachineActive(active || heat > 0);
+        tickMachineUpgrades();
     }
 
     private boolean updateHeat() {
@@ -91,7 +93,8 @@ public abstract class AbstractThermalCentrifugeBlockEntity extends AbstractElect
         int previousWorkHeat = workHeat;
         LegacyMachineRecipeDefinition recipe = LegacyMachineRecipeRegistry.find(
                 MachineSpec.THERMAL_CENTRIFUGE, getItem(SLOT_INPUT));
-        int targetHeat = recipe == null ? 0 : Math.min(MAX_HEAT, recipe.heat());
+        boolean redstone = com.shipovskijkorp.ic2modernadapter.upgrade.MachineUpgrades.redstone(this, SLOT_UPGRADE_0, UPGRADE_SLOTS, level.getBestNeighborSignal(worldPosition)) > 0;
+        int targetHeat = redstone ? MAX_HEAT : recipe == null ? 0 : Math.min(MAX_HEAT, recipe.heat());
         workHeat = targetHeat <= 0 ? MAX_HEAT : targetHeat;
         if (targetHeat > 0) {
             if (heat > targetHeat) {
@@ -120,10 +123,10 @@ public abstract class AbstractThermalCentrifugeBlockEntity extends AbstractElect
             activeRecipeSource = recipe.source();
         }
         List<ItemStack> outputs = createOutputs(recipe);
-        if (!canOutputAll(outputs) || !useEnergy(spec().euPerTick())) {
+        if (!canOutputAll(outputs) || !useProcessingEnergy()) {
             return false;
         }
-        maxProgress = spec().operationTicks();
+        maxProgress = upgradeRates().ticks();
         progress++;
         if (progress >= maxProgress) {
             if (input.getCount() >= recipe.inputCount() && canOutputAll(outputs)) {
@@ -160,6 +163,8 @@ public abstract class AbstractThermalCentrifugeBlockEntity extends AbstractElect
                 machineMenuType(), containerId, inventory, this, menuData());
     }
 
+    @Override protected int[] upgradeOutputs() { return OUTPUT_SLOTS; }
+
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (stack.isEmpty()) {
@@ -167,8 +172,8 @@ public abstract class AbstractThermalCentrifugeBlockEntity extends AbstractElect
         }
         return switch (slot) {
             case SLOT_INPUT -> LegacyMachineRecipeRegistry.isInput(spec(), stack);
-            case SLOT_DISCHARGE -> com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageItemHooks.canDischarge(stack, spec().tier());
-            case SLOT_UPGRADE_0, SLOT_UPGRADE_0 + 1, SLOT_UPGRADE_0 + 2, SLOT_UPGRADE_0 + 3 -> isUpgradeStack(stack);
+            case SLOT_DISCHARGE -> com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageItemHooks.canDischarge(stack, getSinkTier());
+            case SLOT_UPGRADE_0, SLOT_UPGRADE_0 + 1, SLOT_UPGRADE_0 + 2, SLOT_UPGRADE_0 + 3 -> acceptsUpgrade(stack);
             default -> false;
         };
     }
@@ -186,7 +191,7 @@ public abstract class AbstractThermalCentrifugeBlockEntity extends AbstractElect
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-        return canPlaceItem(slot, stack)
+        return !isUpgradeSlot(slot) && canPlaceItem(slot, stack)
                 && Arrays.stream(getSlotsForFace(side == null ? Direction.NORTH : side)).anyMatch(value -> value == slot);
     }
 

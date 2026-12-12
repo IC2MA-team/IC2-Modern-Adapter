@@ -16,9 +16,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
+import com.shipovskijkorp.ic2modernadapter.upgrade.MachineTankView;
+import com.shipovskijkorp.ic2modernadapter.fluid.FluidReservoir;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 
 /** Loader-neutral implementation of IC2's Ore Washing Plant, including its water tank. */
-public abstract class AbstractOreWashingPlantBlockEntity extends AbstractElectricMachineBlockEntity {
+public abstract class AbstractOreWashingPlantBlockEntity extends AbstractElectricMachineBlockEntity implements com.shipovskijkorp.ic2modernadapter.upgrade.MachineFluidPorts {
     public static final int SLOT_FLUID = 7;
     public static final int SLOT_CELL = 8;
     public static final int SLOT_OUTPUT_1 = 9;
@@ -35,6 +39,10 @@ public abstract class AbstractOreWashingPlantBlockEntity extends AbstractElectri
 
     private int waterMb;
     private String activeRecipeSource = "";
+
+    private final MachineTankView waterPort = new MachineTankView(this,WATER_CAPACITY_MB,true,false,
+            () -> Fluids.WATER, () -> waterMb, (f,n) -> waterMb=clampWater(n), f -> f==Fluids.WATER);
+    @Override public java.util.List<FluidReservoir> fluidPorts() {return java.util.List.of(waterPort);}
 
     protected AbstractOreWashingPlantBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, MachineSpec.ORE_WASHING_PLANT, pos, state, ORE_WASHING_SLOT_COUNT);
@@ -70,13 +78,15 @@ public abstract class AbstractOreWashingPlantBlockEntity extends AbstractElectri
         if (level == null || level.isClientSide()) {
             return;
         }
+        prepareProcessingTick();
         boolean changed = chargeFromDischargeSlot();
         changed |= gainFluid();
-        boolean active = process();
+        boolean active = processUpgraded(this::process);
         if (changed || active) {
             setChanged();
         }
         setMachineActive(active);
+        tickMachineUpgrades();
     }
 
     private boolean gainFluid() {
@@ -114,10 +124,10 @@ public abstract class AbstractOreWashingPlantBlockEntity extends AbstractElectri
             activeRecipeSource = recipe.source();
         }
         List<ItemStack> outputs = createOutputs(recipe);
-        if (!canOutputAll(outputs) || !useEnergy(spec().euPerTick())) {
+        if (!canOutputAll(outputs) || !useProcessingEnergy()) {
             return false;
         }
-        maxProgress = spec().operationTicks();
+        maxProgress = upgradeRates().ticks();
         progress++;
         if (progress >= maxProgress) {
             if (input.getCount() >= recipe.inputCount() && waterMb >= recipe.fluidMb() && canOutputAll(outputs)) {
@@ -153,6 +163,9 @@ public abstract class AbstractOreWashingPlantBlockEntity extends AbstractElectri
                 machineMenuType(), containerId, inventory, this, menuData());
     }
 
+    @Override protected int[] upgradeInputs() { return TOP_SLOTS; }
+    @Override protected int[] upgradeOutputs() { return BOTTOM_SLOTS; }
+
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (stack.isEmpty()) {
@@ -161,8 +174,8 @@ public abstract class AbstractOreWashingPlantBlockEntity extends AbstractElectri
         return switch (slot) {
             case SLOT_INPUT -> LegacyMachineRecipeRegistry.isInput(MachineSpec.ORE_WASHING_PLANT, stack);
             case SLOT_FLUID -> isWaterContainer(stack);
-            case SLOT_DISCHARGE -> com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageItemHooks.canDischarge(stack, spec().tier());
-            case SLOT_UPGRADE_0, SLOT_UPGRADE_0 + 1, SLOT_UPGRADE_0 + 2, SLOT_UPGRADE_0 + 3 -> isUpgradeStack(stack);
+            case SLOT_DISCHARGE -> com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageItemHooks.canDischarge(stack, getSinkTier());
+            case SLOT_UPGRADE_0, SLOT_UPGRADE_0 + 1, SLOT_UPGRADE_0 + 2, SLOT_UPGRADE_0 + 3 -> acceptsUpgrade(stack);
             default -> false;
         };
     }
@@ -180,7 +193,7 @@ public abstract class AbstractOreWashingPlantBlockEntity extends AbstractElectri
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-        return canPlaceItem(slot, stack) && Arrays.stream(getSlotsForFace(side == null ? Direction.NORTH : side)).anyMatch(value -> value == slot);
+        return !isUpgradeSlot(slot) && canPlaceItem(slot, stack) && Arrays.stream(getSlotsForFace(side == null ? Direction.NORTH : side)).anyMatch(value -> value == slot);
     }
 
     @Override

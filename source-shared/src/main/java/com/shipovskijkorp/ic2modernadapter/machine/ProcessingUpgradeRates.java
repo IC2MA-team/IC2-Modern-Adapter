@@ -11,5 +11,9 @@ public record ProcessingUpgradeRates(int ticks, int operations, int demand, int 
         int capacity = saturate((double) baseCapacity + 10000.0 * Math.max(0, storage) + (double) ticks * demand);
         return new ProcessingUpgradeRates(ticks, operations, demand, capacity, baseTier + Math.max(0, transformers));
     }
+    public static int rescaleProgress(int progress, int previousTicks, int newTicks) {
+        return Math.max(0, Math.min(Math.max(1,newTicks)-1,
+                (int)Math.floor(Math.max(0,progress)*(double)Math.max(1,newTicks)/Math.max(1,previousTicks)+0.1)));
+    }
     private static int saturate(double value) { return (int)Math.min(Integer.MAX_VALUE, Math.max(0L, Math.round(value))); }
 }

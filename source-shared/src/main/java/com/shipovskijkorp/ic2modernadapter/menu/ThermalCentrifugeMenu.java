@@ -73,7 +73,7 @@ public final class ThermalCentrifugeMenu extends AbstractContainerMenu {
             addSlot(new Slot(container, index, 152, 8 + slot * 18) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return container.canPlaceItem(index, stack);
+                    return com.shipovskijkorp.ic2modernadapter.upgrade.MachineUpgrades.accepts("centrifuge",stack) && container.canPlaceItem(index, stack);
                 }
             });
         }
@@ -123,19 +123,14 @@ public final class ThermalCentrifugeMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(source, SLOT_COUNT, slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
+        } else if (slots.get(5).mayPlace(source)) {
+            if (!moveItemStackTo(source, 5, 5 + AbstractElectricMachineBlockEntity.UPGRADE_SLOTS, false)) return ItemStack.EMPTY;
         } else if (container.canPlaceItem(AbstractElectricMachineBlockEntity.SLOT_INPUT, source)) {
-            if (!moveItemStackTo(source, AbstractElectricMachineBlockEntity.SLOT_INPUT,
-                    AbstractElectricMachineBlockEntity.SLOT_INPUT + 1, false)) {
+            if (!moveItemStackTo(source, 0, 1, false)) {
                 return ItemStack.EMPTY;
             }
         } else if (container.canPlaceItem(AbstractElectricMachineBlockEntity.SLOT_DISCHARGE, source)) {
-            if (!moveItemStackTo(source, AbstractElectricMachineBlockEntity.SLOT_DISCHARGE,
-                    AbstractElectricMachineBlockEntity.SLOT_DISCHARGE + 1, false)) {
-                return ItemStack.EMPTY;
-            }
-        } else if (AbstractElectricMachineBlockEntity.isUpgradeStack(source)) {
-            if (!moveItemStackTo(source, AbstractElectricMachineBlockEntity.SLOT_UPGRADE_0,
-                    AbstractElectricMachineBlockEntity.SLOT_UPGRADE_0 + AbstractElectricMachineBlockEntity.UPGRADE_SLOTS, false)) {
+            if (!moveItemStackTo(source, 1, 2, false)) {
                 return ItemStack.EMPTY;
             }
         } else {

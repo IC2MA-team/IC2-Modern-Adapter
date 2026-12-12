@@ -102,7 +102,7 @@ public final class IronFenceBlock extends FenceBlock {
         }
         return result;
     }
-    private static boolean metalBoots(Player player) {
+    public static boolean metalBoots(Player player) {
         var stack = player.getItemBySlot(EquipmentSlot.FEET);
         return stack.is(Items.IRON_BOOTS) || stack.is(Items.GOLDEN_BOOTS) || stack.is(Items.CHAINMAIL_BOOTS)
                 || switch (ContentIdentity.itemPath(stack)) { case "bronze_boots","nano_boots","quantum_boots","static_boots" -> true; default -> false; };

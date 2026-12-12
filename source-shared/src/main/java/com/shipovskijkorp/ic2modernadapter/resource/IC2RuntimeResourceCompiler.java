@@ -1392,6 +1392,25 @@ public final class IC2RuntimeResourceCompiler {
                         model.addProperty("parent", "ic2:item/ic2ma_generated/fluid_cell/tinted");
                     }
                 }
+                if (root.equals("upgrade")) {
+                    var kind = com.shipovskijkorp.ic2modernadapter.upgrade.UpgradeKind.of(id);
+                    if (kind != null && kind.directional()) {
+                        String[] sides = {"down", "up", "north", "south", "west", "east"};
+                        String original = entry.originalKey();
+                        JsonArray directional = new JsonArray();
+                        for (int d = 0; d < sides.length; d++) {
+                            String target = original + "_" + sides[d];
+                            requireItemModel(output, target, id);
+                            JsonObject predicate = new JsonObject();
+                            predicate.addProperty("ic2ma:upgrade_direction", (d + 1) / 8.0F);
+                            JsonObject override = new JsonObject();
+                            override.add("predicate", predicate);
+                            override.addProperty("model", "ic2:item/" + target);
+                            directional.add(override);
+                        }
+                        model.add("overrides", directional);
+                    }
+                }
                 putJson(flat, "models/item/" + id + ".json", model);
             }
         }

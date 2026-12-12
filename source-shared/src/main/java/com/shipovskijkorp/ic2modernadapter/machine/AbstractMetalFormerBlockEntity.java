@@ -56,12 +56,14 @@ public abstract class AbstractMetalFormerBlockEntity extends AbstractElectricMac
         if (level == null || level.isClientSide()) {
             return;
         }
+        prepareProcessingTick();
         boolean changed = chargeFromDischargeSlot();
-        boolean active = process();
+        boolean active = processUpgraded(this::process);
         if (changed || active) {
             setChanged();
         }
         setMachineActive(active);
+        tickMachineUpgrades();
     }
 
     private boolean process() {
@@ -80,10 +82,10 @@ public abstract class AbstractMetalFormerBlockEntity extends AbstractElectricMac
             activeRecipeSource = recipe.source();
         }
         List<ItemStack> outputs = createOutputs(recipe);
-        if (!canOutputAll(outputs) || !useEnergy(spec().euPerTick())) {
+        if (!canOutputAll(outputs) || !useProcessingEnergy()) {
             return false;
         }
-        maxProgress = spec().operationTicks();
+        maxProgress = upgradeRates().ticks();
         progress++;
         if (progress >= maxProgress) {
             if (input.getCount() >= recipe.inputCount() && canOutputAll(outputs)) {

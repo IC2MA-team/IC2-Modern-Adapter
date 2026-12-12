@@ -156,11 +156,22 @@ class InDevContentTest {
     }
 
     @Test
+    void completedMagnetizerLeavesDevelopment() {
+        assertFalse(InDevContent.isItem("ic2ma", "magnetizer"));
+    }
+
+    @Test
+    void completedMachineUpgradeModulesLeaveDevelopment() {
+        for (String id : Set.of("overclocker_upgrade", "transformer_upgrade", "energy_storage_upgrade", "redstone_inverter_upgrade", "ejector_upgrade", "pulling_upgrade", "advanced_ejector_upgrade", "advanced_pulling_upgrade", "fluid_ejector_upgrade", "fluid_pulling_upgrade"))
+            assertFalse(InDevContent.isItem("ic2ma", id), id);
+    }
+
+    @Test
     void unfinishedFunctionalItemsRemainMarked() {
         for (String path : Set.of(
-                "scrap_box", "magnetizer", "debug_item",
+                "scrap_box", "debug_item",
                 "empty_cell", "water_cell", "lava_cell", "air_cell",
-                "overclocker_upgrade", "fluid_pulling_upgrade", "fluid_ejector_upgrade")) {
+                "remote_interface_upgrade")) {
             assertTrue(InDevContent.isItem("ic2ma", path), path + " still needs behavior");
         }
     }

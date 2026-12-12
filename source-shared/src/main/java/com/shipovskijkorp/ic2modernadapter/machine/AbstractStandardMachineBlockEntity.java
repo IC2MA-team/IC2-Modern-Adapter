@@ -28,12 +28,14 @@ public abstract class AbstractStandardMachineBlockEntity extends AbstractElectri
             return;
         }
 
+        prepareProcessingTick();
         boolean changed = chargeFromDischargeSlot();
-        boolean active = processStandardMachine();
+        boolean active = processUpgraded(this::processStandardMachine);
         if (changed || active) {
             setChanged();
         }
         setMachineActive(active);
+        tickMachineUpgrades();
     }
 
     private boolean processStandardMachine() {
@@ -52,11 +54,11 @@ public abstract class AbstractStandardMachineBlockEntity extends AbstractElectri
         }
 
         List<ItemStack> outputs = createOutputs(recipe);
-        if (!canOutputAll(outputs) || !useEnergy(spec().euPerTick())) {
+        if (!canOutputAll(outputs) || !useProcessingEnergy()) {
             return false;
         }
 
-        maxProgress = spec().operationTicks();
+        maxProgress = upgradeRates().ticks();
         progress++;
         if (progress >= maxProgress) {
             if (input.getCount() >= recipe.inputCount() && canOutputAll(outputs)) {

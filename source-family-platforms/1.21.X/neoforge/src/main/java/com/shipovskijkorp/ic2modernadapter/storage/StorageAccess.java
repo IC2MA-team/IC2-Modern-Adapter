@@ -12,9 +12,12 @@ public final class StorageAccess {
     private StorageAccess() {}
     public static void register(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, IC2ContentRegistries.blockEntityType("fluid_bottler").get(), (be,side) -> be instanceof com.shipovskijkorp.ic2modernadapter.machine.AbstractFluidBottlerBlockEntity b && !b.isRemoved() ? new StorageFluidHandler(b) : null);
-        for (String id : new String[]{"recycler","fluid_bottler"})
+        for(String id:new String[]{"canner","ore_washing_plant"})
+            event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,IC2ContentRegistries.blockEntityType(id).get(),(be,side) ->
+                    be instanceof com.shipovskijkorp.ic2modernadapter.upgrade.MachineFluidPorts machine && !be.isRemoved() ? new StorageFluidHandler(machine.fluidPorts()) : null);
+        for (String id : com.shipovskijkorp.ic2modernadapter.upgrade.MachineAutomation.PROCESSING_IDS)
             event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,IC2ContentRegistries.blockEntityType(id).get(),(be,side) ->
-                    be instanceof com.shipovskijkorp.ic2modernadapter.machine.AbstractContainerProcessingMachine machine && !machine.isRemoved()
+                    be instanceof net.minecraft.world.WorldlyContainer machine && !be.isRemoved()
                     ? new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(machine,side == null ? net.minecraft.core.Direction.DOWN : side) : null);
         for (StorageSpec spec:StorageSpec.values()) {
             var type=IC2ContentRegistries.blockEntityType(spec.id).get();

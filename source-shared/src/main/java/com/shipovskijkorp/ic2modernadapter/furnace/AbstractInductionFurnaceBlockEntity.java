@@ -7,6 +7,7 @@ import com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageItemHooks;
 import com.shipovskijkorp.ic2modernadapter.machine.AbstractElectricMachineBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.menu.InductionFurnaceMenu;
 import java.util.Arrays;
+import com.shipovskijkorp.ic2modernadapter.upgrade.MachineUpgrades;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -119,7 +120,7 @@ public abstract class AbstractInductionFurnaceBlockEntity extends BlockEntity
         }
 
         boolean canOperate = canOperateAny();
-        boolean redstone = level.hasNeighborSignal(worldPosition);
+        boolean redstone = MachineUpgrades.redstone(this,SLOT_UPGRADE_0,UPGRADE_SLOTS,level.getBestNeighborSignal(worldPosition))>0;
         if ((canOperate || redstone) && useEnergy(FurnaceSpec.INDUCTION_HEATUP_EU_PER_TICK)) {
             if (heat < FurnaceSpec.INDUCTION_MAX_HEAT) {
                 heat++;
@@ -163,6 +164,7 @@ public abstract class AbstractInductionFurnaceBlockEntity extends BlockEntity
         if (changed) {
             setChanged();
         }
+        MachineUpgrades.tick(this,this,"induction_furnace",SLOT_UPGRADE_0,UPGRADE_SLOTS,TOP_SLOTS,BOTTOM_SLOTS);
     }
 
     private boolean canOperateAny() {
@@ -326,7 +328,7 @@ public abstract class AbstractInductionFurnaceBlockEntity extends BlockEntity
         return switch (slot) {
             case SLOT_INPUT_A, SLOT_INPUT_B -> getLevel() == null || findSmeltingRecipe(stack) != null;
             case SLOT_DISCHARGE -> EuStorageItemHooks.canDischarge(stack, FurnaceSpec.INDUCTION.tier());
-            case SLOT_UPGRADE_0, SLOT_UPGRADE_0 + 1 -> AbstractElectricMachineBlockEntity.isUpgradeStack(stack);
+            case SLOT_UPGRADE_0, SLOT_UPGRADE_0 + 1 -> MachineUpgrades.accepts("induction_furnace",stack);
             default -> false;
         };
     }
@@ -344,7 +346,7 @@ public abstract class AbstractInductionFurnaceBlockEntity extends BlockEntity
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-        return canPlaceItem(slot, stack)
+        return slot < SLOT_UPGRADE_0 && canPlaceItem(slot, stack)
                 && Arrays.stream(getSlotsForFace(side == null ? Direction.NORTH : side)).anyMatch(value -> value == slot);
     }
 

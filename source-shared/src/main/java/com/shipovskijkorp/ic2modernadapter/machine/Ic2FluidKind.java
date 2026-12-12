@@ -65,6 +65,22 @@ public enum Ic2FluidKind {
         return builder.toString();
     }
 
+    public net.minecraft.world.level.material.Fluid nativeFluid() {
+        if (this == EMPTY) return net.minecraft.world.level.material.Fluids.EMPTY;
+        if (this == WATER) return net.minecraft.world.level.material.Fluids.WATER;
+        if (this == LAVA) return net.minecraft.world.level.material.Fluids.LAVA;
+        return net.minecraft.core.registries.BuiltInRegistries.FLUID.get(
+                net.minecraft.resources.ResourceLocation.tryParse("ic2ma:" + key));
+    }
+    public static Ic2FluidKind fromNative(net.minecraft.world.level.material.Fluid fluid) {
+        if (fluid == net.minecraft.world.level.material.Fluids.WATER) return WATER;
+        if (fluid == net.minecraft.world.level.material.Fluids.LAVA) return LAVA;
+        var id = net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fluid);
+        if (id == null || !"ic2ma".equals(id.getNamespace())) return EMPTY;
+        Ic2FluidKind kind=byKey(id.getPath());
+        return kind.nativeFluid()==fluid ? kind : EMPTY;
+    }
+
     public static Ic2FluidKind byId(int id) {
         return id >= 0 && id < VALUES.length ? VALUES[id] : EMPTY;
     }

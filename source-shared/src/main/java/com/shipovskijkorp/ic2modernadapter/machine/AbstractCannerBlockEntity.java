@@ -13,9 +13,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
+import com.shipovskijkorp.ic2modernadapter.upgrade.MachineTankView;
+import com.shipovskijkorp.ic2modernadapter.fluid.FluidReservoir;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 
 /** Loader-neutral implementation of IC2's Fluid/Solid Canning Machine. */
-public abstract class AbstractCannerBlockEntity extends AbstractElectricMachineBlockEntity {
+public abstract class AbstractCannerBlockEntity extends AbstractElectricMachineBlockEntity implements com.shipovskijkorp.ic2modernadapter.upgrade.MachineFluidPorts {
     public static final int SLOT_CAN_INPUT = AbstractElectricMachineBlockEntity.SLOT_COUNT;
     public static final int CANNER_SLOT_COUNT = SLOT_CAN_INPUT + 1;
     public static final int TANK_CAPACITY_MB = 8000;
@@ -36,6 +40,17 @@ public abstract class AbstractCannerBlockEntity extends AbstractElectricMachineB
     private Ic2FluidKind outputFluid = Ic2FluidKind.EMPTY;
     private int outputAmountMb;
     private String activeRecipeId = "";
+
+    private final MachineTankView inputPort = new MachineTankView(this,TANK_CAPACITY_MB,true,false,
+            () -> inputFluid.nativeFluid(), () -> inputAmountMb,
+            (f,n) -> {inputFluid=Ic2FluidKind.fromNative(f);inputAmountMb=n;sanitizeTanks();},
+            f -> !Ic2FluidKind.fromNative(f).isEmpty());
+    private final MachineTankView outputPort = new MachineTankView(this,TANK_CAPACITY_MB,false,true,
+            () -> outputFluid.nativeFluid(), () -> outputAmountMb,
+            (f,n) -> {outputFluid=Ic2FluidKind.fromNative(f);outputAmountMb=n;sanitizeTanks();},
+            f -> !Ic2FluidKind.fromNative(f).isEmpty());
+    @Override public java.util.List<FluidReservoir> fluidPorts() {return java.util.List.of(inputPort,outputPort);}
+    @Override public void recoverOutput(Fluid f,int n){outputPort.recover(f,n);}
 
     protected AbstractCannerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, MachineSpec.CANNER, pos, state, CANNER_SLOT_COUNT);
@@ -124,17 +139,19 @@ public abstract class AbstractCannerBlockEntity extends AbstractElectricMachineB
         if (level == null || level.isClientSide()) {
             return;
         }
+        prepareProcessingTick();
         boolean changed = chargeFromDischargeSlot();
-        boolean active = switch (mode) {
+        boolean active = processUpgraded(() -> switch (mode) {
             case BOTTLE_SOLID -> processBottleSolid();
             case EMPTY_LIQUID -> processEmptyLiquid();
             case BOTTLE_LIQUID -> processBottleLiquid();
             case ENRICH_LIQUID -> processEnrichLiquid();
-        };
+        });
         if (changed || active) {
             setChanged();
         }
         setMachineActive(active);
+        tickMachineUpgrades();
     }
 
     private boolean processBottleSolid() {
@@ -153,10 +170,10 @@ public abstract class AbstractCannerBlockEntity extends AbstractElectricMachineB
             activeRecipeId = recipe.id();
         }
         ItemStack output = recipe.createOutput();
-        if (!canOutput(output) || !useEnergy(spec().euPerTick())) {
+        if (!canOutput(output) || !useProcessingEnergy()) {
             return false;
         }
-        maxProgress = spec().operationTicks();
+        maxProgress = upgradeRates().ticks();
         progress++;
         if (progress >= maxProgress) {
             if (container.getCount() >= recipe.containerCount()
@@ -178,7 +195,7 @@ public abstract class AbstractCannerBlockEntity extends AbstractElectricMachineB
             resetIfProgressing();
             return false;
         }
-        if (!useEnergy(spec().euPerTick())) {
+        if (!useProcessingEnergy()) {
             return false;
         }
         progressTowardsOperation();
@@ -198,7 +215,7 @@ public abstract class AbstractCannerBlockEntity extends AbstractElectricMachineB
             resetIfProgressing();
             return false;
         }
-        if (!useEnergy(spec().euPerTick())) {
+        if (!useProcessingEnergy()) {
             return false;
         }
         progressTowardsOperation();
@@ -223,10 +240,10 @@ public abstract class AbstractCannerBlockEntity extends AbstractElectricMachineB
             resetProgress();
             activeRecipeId = recipe.id();
         }
-        if (!useEnergy(spec().euPerTick())) {
+        if (!useProcessingEnergy()) {
             return false;
         }
-        maxProgress = spec().operationTicks();
+        maxProgress = upgradeRates().ticks();
         progress++;
         if (progress >= maxProgress) {
             additive.shrink(recipe.additiveCount());
@@ -266,7 +283,7 @@ public abstract class AbstractCannerBlockEntity extends AbstractElectricMachineB
 
     private void progressTowardsOperation() {
         activeRecipeId = mode.name();
-        maxProgress = spec().operationTicks();
+        maxProgress = upgradeRates().ticks();
         progress++;
     }
 
@@ -309,6 +326,8 @@ public abstract class AbstractCannerBlockEntity extends AbstractElectricMachineB
                 machineMenuType(), containerId, inventory, this, menuData());
     }
 
+    @Override protected int[] upgradeInputs() { return new int[]{SLOT_INPUT, SLOT_CAN_INPUT}; }
+
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (stack.isEmpty()) {
@@ -319,8 +338,8 @@ public abstract class AbstractCannerBlockEntity extends AbstractElectricMachineB
                     ? CannerRecipeRegistry.acceptsEnrichAdditive(stack, inputFluid, inputAmountMb)
                     : CannerRecipeRegistry.acceptsBottleFill(stack, getItem(SLOT_CAN_INPUT));
             case SLOT_CAN_INPUT -> acceptsCannerContainer(stack);
-            case SLOT_DISCHARGE -> EuStorageItemHooks.canDischarge(stack, spec().tier());
-            case SLOT_UPGRADE_0, SLOT_UPGRADE_0 + 1, SLOT_UPGRADE_0 + 2, SLOT_UPGRADE_0 + 3 -> isUpgradeStack(stack);
+            case SLOT_DISCHARGE -> EuStorageItemHooks.canDischarge(stack, getSinkTier());
+            case SLOT_UPGRADE_0, SLOT_UPGRADE_0 + 1, SLOT_UPGRADE_0 + 2, SLOT_UPGRADE_0 + 3 -> acceptsUpgrade(stack);
             default -> false;
         };
     }
@@ -347,7 +366,7 @@ public abstract class AbstractCannerBlockEntity extends AbstractElectricMachineB
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-        return canPlaceItem(slot, stack) && Arrays.stream(getSlotsForFace(side == null ? Direction.NORTH : side)).anyMatch(value -> value == slot);
+        return !isUpgradeSlot(slot) && canPlaceItem(slot, stack) && Arrays.stream(getSlotsForFace(side == null ? Direction.NORTH : side)).anyMatch(value -> value == slot);
     }
 
     @Override

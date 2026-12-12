@@ -24,11 +24,28 @@ public final class StorageAccess {
         if (tank==null) {tank=new FabricTankStorage(be); TANKS.put(be,new WeakReference<>(tank));}
         return tank;
     }
+    private static Storage<FluidVariant> ports(com.shipovskijkorp.ic2modernadapter.upgrade.MachineFluidPorts machine) {
+        var views=machine.fluidPorts().stream().map(StorageAccess::tank).toList();
+        return new Storage<FluidVariant>() {
+            @Override public long insert(FluidVariant resource,long max,net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext tx) {
+                long moved=0; for(var view:views){moved+=view.insert(resource,max-moved,tx);if(moved>=max)break;} return moved;
+            }
+            @Override public long extract(FluidVariant resource,long max,net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext tx) {
+                long moved=0; for(var view:views){moved+=view.extract(resource,max-moved,tx);if(moved>=max)break;}return moved;
+            }
+            @Override public java.util.Iterator<net.fabricmc.fabric.api.transfer.v1.storage.StorageView<FluidVariant>> iterator(){
+                var result=new java.util.ArrayList<net.fabricmc.fabric.api.transfer.v1.storage.StorageView<FluidVariant>>();
+                for(var view:views)view.forEach(result::add);return result.iterator();
+            }
+        };
+    }
     public static void register() {
         FluidStorage.SIDED.registerForBlockEntity((be,side) -> be instanceof com.shipovskijkorp.ic2modernadapter.machine.AbstractFluidBottlerBlockEntity b && !b.isRemoved() ? tank(b) : null, IC2ContentRegistries.blockEntityType("fluid_bottler").get());
-        for (String id : new String[]{"recycler","fluid_bottler"})
+        for (String id : new String[]{"canner","ore_washing_plant"})
+            FluidStorage.SIDED.registerForBlockEntity((be,side) -> be instanceof com.shipovskijkorp.ic2modernadapter.upgrade.MachineFluidPorts machine && !be.isRemoved() ? ports(machine) : null, IC2ContentRegistries.blockEntityType(id).get());
+        for (String id : com.shipovskijkorp.ic2modernadapter.upgrade.MachineAutomation.PROCESSING_IDS)
             ItemStorage.SIDED.registerForBlockEntity((be,side) ->
-                    be instanceof com.shipovskijkorp.ic2modernadapter.machine.AbstractContainerProcessingMachine machine && !machine.isRemoved()
+                    be instanceof net.minecraft.world.WorldlyContainer machine && !be.isRemoved()
                     ? InventoryStorage.of(machine,side == null ? net.minecraft.core.Direction.DOWN : side) : null, IC2ContentRegistries.blockEntityType(id).get());
         for (StorageSpec spec:StorageSpec.values()) {
             var type=IC2ContentRegistries.blockEntityType(spec.id).get();

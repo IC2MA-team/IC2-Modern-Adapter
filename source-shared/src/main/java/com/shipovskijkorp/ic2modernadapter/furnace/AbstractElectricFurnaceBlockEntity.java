@@ -7,6 +7,8 @@ import com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageItemHooks;
 import com.shipovskijkorp.ic2modernadapter.machine.AbstractElectricMachineBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.menu.ElectricFurnaceMenu;
 import java.util.Arrays;
+import com.shipovskijkorp.ic2modernadapter.upgrade.MachineUpgrades;
+import com.shipovskijkorp.ic2modernadapter.machine.ProcessingUpgradeRates;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -53,6 +55,7 @@ public abstract class AbstractElectricFurnaceBlockEntity extends BlockEntity
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private long energy;
     private int progress;
+    private int operationTicks = FurnaceSpec.ELECTRIC.operationTicks();
     private double storedXp;
 
     private final ContainerData menuData = new ContainerData() {
@@ -60,9 +63,9 @@ public abstract class AbstractElectricFurnaceBlockEntity extends BlockEntity
         public int get(int index) {
             return switch (index) {
                 case DATA_ENERGY -> (int) Math.min(Integer.MAX_VALUE, AbstractElectricFurnaceBlockEntity.this.energy);
-                case DATA_CAPACITY -> (int) Math.min(Integer.MAX_VALUE, FurnaceSpec.ELECTRIC.capacityEu());
+                case DATA_CAPACITY -> (int) getEuCapacity();
                 case DATA_PROGRESS -> AbstractElectricFurnaceBlockEntity.this.progress;
-                case DATA_MAX_PROGRESS -> FurnaceSpec.ELECTRIC.operationTicks();
+                case DATA_MAX_PROGRESS -> operationTicks;
                 case DATA_STORED_XP -> (int) Math.min(Integer.MAX_VALUE, Math.floor(AbstractElectricFurnaceBlockEntity.this.storedXp));
                 default -> 0;
             };
@@ -71,8 +74,9 @@ public abstract class AbstractElectricFurnaceBlockEntity extends BlockEntity
         @Override
         public void set(int index, int value) {
             switch (index) {
-                case DATA_ENERGY -> AbstractElectricFurnaceBlockEntity.this.energy = EuStorageBounds.clamp(value, FurnaceSpec.ELECTRIC.capacityEu());
+                case DATA_ENERGY -> AbstractElectricFurnaceBlockEntity.this.energy = Math.max(0,value);
                 case DATA_PROGRESS -> AbstractElectricFurnaceBlockEntity.this.progress = Math.max(0, value);
+                case DATA_MAX_PROGRESS -> operationTicks = Math.max(1,value);
                 case DATA_STORED_XP -> AbstractElectricFurnaceBlockEntity.this.storedXp = Math.max(0, value);
                 default -> {
                 }
@@ -103,15 +107,21 @@ public abstract class AbstractElectricFurnaceBlockEntity extends BlockEntity
             return;
         }
 
+        ProcessingUpgradeRates rates = upgradeRates();
+        if (operationTicks != rates.ticks()) {
+            progress = ProcessingUpgradeRates.rescaleProgress(progress, operationTicks, rates.ticks());
+            operationTicks = rates.ticks(); setChanged();
+        }
         boolean changed = chargeFromDischargeSlot();
-        boolean active = process();
+        boolean active = process(rates);
         if (changed || active) {
             setChanged();
         }
         setActive(active);
+        MachineUpgrades.tick(this,this,"electric_furnace",SLOT_UPGRADE_0,UPGRADE_SLOTS,TOP_SLOTS,BOTTOM_SLOTS);
     }
 
-    private boolean process() {
+    private boolean process(ProcessingUpgradeRates rates) {
         ItemStack input = items.get(SLOT_INPUT);
         SmeltingRecipeMatch match = findSmeltingRecipe(input);
         if (match == null || match.isEmpty()) {
@@ -121,17 +131,20 @@ public abstract class AbstractElectricFurnaceBlockEntity extends BlockEntity
             }
             return false;
         }
-        if (!FurnaceInventoryUtil.canOutput(items.get(SLOT_OUTPUT), match.output()) || !useEnergy(FurnaceSpec.ELECTRIC.euPerTick())) {
+        if (!FurnaceInventoryUtil.canOutput(items.get(SLOT_OUTPUT), match.output()) || !useEnergy(rates.demand())) {
             return false;
         }
         progress++;
-        if (progress >= FurnaceSpec.ELECTRIC.operationTicks()) {
-            if (!input.isEmpty() && FurnaceInventoryUtil.canOutput(items.get(SLOT_OUTPUT), match.output())) {
+        if (progress >= operationTicks) {
+            for (int n=0;n<Math.min(8192,rates.operations());n++) {
+                if (input.isEmpty() || match==null || match.isEmpty() || !FurnaceInventoryUtil.canOutput(items.get(SLOT_OUTPUT),match.output())) break;
                 input.shrink(1);
-                FurnaceInventoryUtil.insertOutput(items, SLOT_OUTPUT, match.output());
-                storedXp += Math.max(0.0F, match.experience());
+                FurnaceInventoryUtil.insertOutput(items,SLOT_OUTPUT,match.output());
+                storedXp+=Math.max(0.0F,match.experience());
+                input=items.get(SLOT_INPUT);
+                match=findSmeltingRecipe(input);
             }
-            progress = 0;
+            progress=0;
         }
         return true;
     }
@@ -145,7 +158,7 @@ public abstract class AbstractElectricFurnaceBlockEntity extends BlockEntity
             return false;
         }
         long free = getEuFree();
-        long extracted = EuStorageItemHooks.dischargeIntoStorage(stack, free, FurnaceSpec.ELECTRIC.tier(), false);
+        long extracted = EuStorageItemHooks.dischargeIntoStorage(stack, free, getSinkTier(), false);
         long accepted = Math.min(free, Math.max(0L, extracted));
         if (accepted <= 0L) {
             return false;
@@ -188,14 +201,16 @@ public abstract class AbstractElectricFurnaceBlockEntity extends BlockEntity
     }
 
     protected final void saveElectricFurnaceState(CompoundTag tag) {
-        tag.putLong("energy", EuStorageBounds.clamp(energy, FurnaceSpec.ELECTRIC.capacityEu()));
+        tag.putLong("energy", Math.max(0L, energy));
         tag.putInt("progress", Math.max(0, progress));
+        tag.putInt("operationTicks",operationTicks);
         tag.putDouble("xp", Math.max(0.0D, storedXp));
     }
 
     protected final void loadElectricFurnaceState(CompoundTag tag) {
-        energy = EuStorageBounds.clamp(tag.getLong("energy"), FurnaceSpec.ELECTRIC.capacityEu());
+        energy = Math.max(0L, tag.getLong("energy"));
         progress = Math.max(0, tag.getInt("progress"));
+        operationTicks = tag.contains("operationTicks") ? Math.max(1,tag.getInt("operationTicks")) : FurnaceSpec.ELECTRIC.operationTicks();
         storedXp = Math.max(0.0D, tag.getDouble("xp"));
     }
 
@@ -283,9 +298,9 @@ public abstract class AbstractElectricFurnaceBlockEntity extends BlockEntity
         }
         return switch (slot) {
             case SLOT_INPUT -> getLevel() == null || findSmeltingRecipe(stack) != null;
-            case SLOT_DISCHARGE -> EuStorageItemHooks.canDischarge(stack, FurnaceSpec.ELECTRIC.tier());
+            case SLOT_DISCHARGE -> EuStorageItemHooks.canDischarge(stack, getSinkTier());
             case SLOT_UPGRADE_0, SLOT_UPGRADE_0 + 1, SLOT_UPGRADE_0 + 2, SLOT_UPGRADE_0 + 3 ->
-                    AbstractElectricMachineBlockEntity.isUpgradeStack(stack);
+                    MachineUpgrades.accepts("electric_furnace",stack);
             default -> false;
         };
     }
@@ -303,7 +318,7 @@ public abstract class AbstractElectricFurnaceBlockEntity extends BlockEntity
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-        return canPlaceItem(slot, stack)
+        return slot < SLOT_UPGRADE_0 && canPlaceItem(slot, stack)
                 && Arrays.stream(getSlotsForFace(side == null ? Direction.NORTH : side)).anyMatch(value -> value == slot);
     }
 
@@ -317,14 +332,18 @@ public abstract class AbstractElectricFurnaceBlockEntity extends BlockEntity
         return energy;
     }
 
+    private ProcessingUpgradeRates upgradeRates() {
+        FurnaceSpec spec=FurnaceSpec.ELECTRIC;
+        return MachineUpgrades.rates(this,spec.contentPath(),SLOT_UPGRADE_0,UPGRADE_SLOTS,spec.operationTicks(),spec.euPerTick(),spec.capacityEu(),spec.tier());
+    }
     @Override
     public long getEuCapacity() {
-        return FurnaceSpec.ELECTRIC.capacityEu();
+        return upgradeRates().capacity();
     }
 
     @Override
     public int getSinkTier() {
-        return FurnaceSpec.ELECTRIC.tier();
+        return upgradeRates().tier();
     }
 
     @Override
@@ -337,7 +356,7 @@ public abstract class AbstractElectricFurnaceBlockEntity extends BlockEntity
         if (amount <= 0L || from == null) {
             return 0L;
         }
-        long accepted = EuStorageBounds.accept(energy, FurnaceSpec.ELECTRIC.capacityEu(), amount);
+        long accepted = EuStorageBounds.accept(energy, getEuCapacity(), amount);
         if (accepted <= 0L) {
             return 0L;
         }
@@ -364,7 +383,7 @@ public abstract class AbstractElectricFurnaceBlockEntity extends BlockEntity
     }
 
     private long getEuFree() {
-        return EuStorageBounds.free(energy, FurnaceSpec.ELECTRIC.capacityEu());
+        return EuStorageBounds.free(energy, getEuCapacity());
     }
 
     private void setActive(boolean active) {

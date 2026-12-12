@@ -7,7 +7,7 @@ final class FurnaceInventoryUtil {
         if (left.isEmpty() || right.isEmpty() || left.getItem() != right.getItem()) {
             return false;
         }
-        return left.getDamageValue() == right.getDamageValue();
+        return com.shipovskijkorp.ic2modernadapter.content.item.armor.ArmorVersionSupport.same(left, right);
     }
 
     static boolean canOutput(ItemStack current, ItemStack stack) {

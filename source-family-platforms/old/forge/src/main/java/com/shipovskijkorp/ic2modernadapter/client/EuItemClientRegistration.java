@@ -12,6 +12,13 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 public final class EuItemClientRegistration {
     @SubscribeEvent public static void setup(FMLClientSetupEvent event) { event.enqueueWork(EuItemClientRegistration::register); }
     public static void register() {
+        for (var kind : com.shipovskijkorp.ic2modernadapter.upgrade.UpgradeKind.values()) {
+            if (kind.directional()) ItemProperties.register(IC2ContentRegistries.item(kind.id).get(), new ResourceLocation("ic2ma", "upgrade_direction"),
+                    (stack, level, entity, seed) -> {
+                        int dir = com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks.electricData(stack).getByte("dir");
+                        return dir >= 1 && dir <= 6 ? dir / 8.0F : 0F;
+                    });
+        }
         ItemProperties.register(IC2ContentRegistries.item("filled_fluid_cell").get(), new ResourceLocation("ic2ma", "fluid"),
                 (stack, level, entity, seed) -> com.shipovskijkorp.ic2modernadapter.fluid.FluidCellModelPredicate.value(stack));
         ItemProperties.register(IC2ContentRegistries.item("nano_saber").get(), new ResourceLocation("ic2ma", "saber_active"), (stack, level, entity, seed) ->

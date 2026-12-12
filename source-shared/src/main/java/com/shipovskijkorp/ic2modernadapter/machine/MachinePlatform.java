@@ -15,6 +15,14 @@ import net.minecraft.world.inventory.MenuType;
 /** Common menu registration and interaction rules. */
 public final class MachinePlatform {
     private static final MenuRegistrar MENUS = new MenuRegistrar();
+    private static final Supplier<MenuType<com.shipovskijkorp.ic2modernadapter.menu.MagnetizerMenu>> MAGNETIZER_MENU = MENUS.register(
+            "magnetizer", (id, inv) -> new com.shipovskijkorp.ic2modernadapter.menu.MagnetizerMenu(magnetizerMenuType(), id, inv));
+    public static MenuType<com.shipovskijkorp.ic2modernadapter.menu.MagnetizerMenu> magnetizerMenuType() {
+        return MAGNETIZER_MENU.get();
+    }
+    private static final Supplier<MenuType<com.shipovskijkorp.ic2modernadapter.upgrade.UpgradeFilterMenu>> FILTER_MENU = MENUS.register(
+            "upgrade_filter", com.shipovskijkorp.ic2modernadapter.upgrade.UpgradeFilterMenu::new);
+    public static MenuType<com.shipovskijkorp.ic2modernadapter.upgrade.UpgradeFilterMenu> upgradeFilterMenuType(){return FILTER_MENU.get();}
     private static final Supplier<MenuType<MachineMenu>> MACERATOR_MENU = registerStandardMenu(MachineSpec.MACERATOR);
     private static final Supplier<MenuType<MachineMenu>> COMPRESSOR_MENU = registerStandardMenu(MachineSpec.COMPRESSOR);
     private static final Supplier<MenuType<MachineMenu>> EXTRACTOR_MENU = registerStandardMenu(MachineSpec.EXTRACTOR);
@@ -39,7 +47,8 @@ public final class MachinePlatform {
 
     public static void register(RegistryBinder binder) {
         MENUS.bind(binder);
-        PlatformEvents.onBlockMenu(be -> be instanceof AbstractElectricMachineBlockEntity machine ? machine : null);
+        PlatformEvents.onBlockMenu(be -> be instanceof AbstractElectricMachineBlockEntity machine ? machine
+                : be instanceof com.shipovskijkorp.ic2modernadapter.magnetizer.AbstractMagnetizerBlockEntity magnetizer ? magnetizer : null);
     }
 
     @SuppressWarnings("unchecked")

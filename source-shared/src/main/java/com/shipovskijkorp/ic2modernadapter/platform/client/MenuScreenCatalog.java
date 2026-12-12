@@ -52,6 +52,8 @@ public final class MenuScreenCatalog {
                     com.shipovskijkorp.ic2modernadapter.client.screen.StorageScreen::new);
     }
     public static void machines(ScreenRegistrar registrar) {
+        registrar.register(MachinePlatform.upgradeFilterMenuType(), com.shipovskijkorp.ic2modernadapter.client.screen.UpgradeFilterScreen::new);
+        registrar.register(MachinePlatform.magnetizerMenuType(), com.shipovskijkorp.ic2modernadapter.client.screen.MagnetizerScreen::new);
         registrar.register(MachinePlatform.<MachineMenu>menuType(MachineSpec.MACERATOR), MaceratorScreen::new);
         registrar.register(MachinePlatform.<MachineMenu>menuType(MachineSpec.COMPRESSOR), CompressorScreen::new);
         registrar.register(MachinePlatform.<MachineMenu>menuType(MachineSpec.EXTRACTOR), ExtractorScreen::new);

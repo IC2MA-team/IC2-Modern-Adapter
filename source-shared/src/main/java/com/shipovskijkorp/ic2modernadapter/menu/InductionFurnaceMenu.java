@@ -74,7 +74,7 @@ public final class InductionFurnaceMenu extends AbstractContainerMenu {
             addSlot(new Slot(container, index, 152, 26 + slot * 18) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return container.canPlaceItem(index, stack);
+                    return com.shipovskijkorp.ic2modernadapter.upgrade.MachineUpgrades.accepts("induction_furnace",stack) && container.canPlaceItem(index, stack);
                 }
             });
         }
@@ -121,6 +121,8 @@ public final class InductionFurnaceMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(source, SLOT_COUNT, slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
+        } else if (slots.get(5).mayPlace(source)) {
+            if (!moveItemStackTo(source, 5, SLOT_COUNT, false)) return ItemStack.EMPTY;
         } else if (container.canPlaceItem(AbstractInductionFurnaceBlockEntity.SLOT_INPUT_A, source)) {
             if (!moveItemStackTo(source, AbstractInductionFurnaceBlockEntity.SLOT_INPUT_A,
                     AbstractInductionFurnaceBlockEntity.SLOT_INPUT_B + 1, false)) {
@@ -129,11 +131,6 @@ public final class InductionFurnaceMenu extends AbstractContainerMenu {
         } else if (container.canPlaceItem(AbstractInductionFurnaceBlockEntity.SLOT_DISCHARGE, source)) {
             if (!moveItemStackTo(source, AbstractInductionFurnaceBlockEntity.SLOT_DISCHARGE,
                     AbstractInductionFurnaceBlockEntity.SLOT_DISCHARGE + 1, false)) {
-                return ItemStack.EMPTY;
-            }
-        } else if (AbstractElectricMachineBlockEntity.isUpgradeStack(source)) {
-            if (!moveItemStackTo(source, AbstractInductionFurnaceBlockEntity.SLOT_UPGRADE_0,
-                    AbstractInductionFurnaceBlockEntity.SLOT_UPGRADE_0 + AbstractInductionFurnaceBlockEntity.UPGRADE_SLOTS, false)) {
                 return ItemStack.EMPTY;
             }
         } else {

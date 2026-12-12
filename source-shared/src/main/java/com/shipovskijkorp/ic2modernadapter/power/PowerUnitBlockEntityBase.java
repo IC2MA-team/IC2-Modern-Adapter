@@ -437,9 +437,9 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
             return switch(spec) {
                 case WIND_KU, WATER_KU -> {var rotor=com.shipovskijkorp.ic2modernadapter.kinetic.RotorSpec.of(stack);yield slot==0 && rotor!=null && (spec==PowerUnitSpec.WIND_KU || rotor.acceptsWater());}
                 case ELECTRIC_KU, ELECTRIC_HEAT -> slot==0? EuItemManager.discharge(stack,Long.MAX_VALUE,4,true,true,true)>0 : id.equals(spec==PowerUnitSpec.ELECTRIC_KU?"electric_motor":"coil");
-                case STEAM_KU -> slot==0?"steam_turbine".equals(id):isFluidUpgrade(id)||"pulling_upgrade".equals(id);
-                case STIRLING_KU -> slot==0?containerFuel(stack)!=null && KineticUnit.huPerMb(containerFuel(stack).fluid())>0:slot==2?CannerFluidContainers.isEmptyContainer(stack):slot>=4 && isTransferUpgrade(id);
-                case CONDENSER -> slot==0?EuItemManager.discharge(stack,Long.MAX_VALUE,14,true,true,true)>0:slot==1?CannerFluidContainers.isEmptyContainer(stack):slot==3?isTransferUpgrade(id)||"transformer_upgrade".equals(id):slot>=4 && "heat_vent".equals(id);
+                case STEAM_KU -> slot==0?"steam_turbine".equals(id):com.shipovskijkorp.ic2modernadapter.upgrade.UpgradeProfiles.accepts(spec.id,id);
+                case STIRLING_KU -> slot==0?containerFuel(stack)!=null && KineticUnit.huPerMb(containerFuel(stack).fluid())>0:slot==2?CannerFluidContainers.isEmptyContainer(stack):slot>=4 && com.shipovskijkorp.ic2modernadapter.upgrade.UpgradeProfiles.accepts(spec.id,id);
+                case CONDENSER -> slot==0?EuItemManager.discharge(stack,Long.MAX_VALUE,14,true,true,true)>0:slot==1?CannerFluidContainers.isEmptyContainer(stack):slot==3?com.shipovskijkorp.ic2modernadapter.upgrade.UpgradeProfiles.accepts(spec.id,id):slot>=4 && "heat_vent".equals(id);
                 default -> false;
             };
         }
@@ -450,8 +450,6 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
         if (fuel == null) return false;
         return spec == PowerUnitSpec.WATER ? fuel.fluid == Fluids.WATER && fuel.amount > 0 : PowerFuel.forFluid(spec, fuel.fluid) != null;
     }
-    private static boolean isTransferUpgrade(String id) {return isFluidUpgrade(id)||"pulling_upgrade".equals(id)||"ejector_upgrade".equals(id);}
-    private static boolean isFluidUpgrade(String id) {return "fluid_ejector_upgrade".equals(id)||"fluid_pulling_upgrade".equals(id);}
     public static int slotLimit(PowerUnitSpec spec,int slot) {
         if(spec.kineticBranch()) return switch(spec) {
             case STIRLING_KU -> 64;

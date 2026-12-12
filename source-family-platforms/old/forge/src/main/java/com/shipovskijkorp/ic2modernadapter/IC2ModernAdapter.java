@@ -41,6 +41,7 @@ public final class IC2ModernAdapter {
         IC2CreativeTab.register(modEventBus);
         modEventBus.addListener(IC2RuntimeResources::onAddPackFinders);
         MinecraftForge.EVENT_BUS.addListener(InDevTooltips::onItemTooltip);
+        MinecraftForge.EVENT_BUS.addGenericListener(net.minecraft.world.level.block.entity.BlockEntity.class, com.shipovskijkorp.ic2modernadapter.upgrade.ForgeMachineStorage::attach);
         PlatformEvents.onServerLevelTickEnd(EuNetwork::onLevelTickEnd);
         PlatformEvents.onServerLevelTickEnd(com.shipovskijkorp.ic2modernadapter.power.WindField::tick);
         com.shipovskijkorp.ic2modernadapter.network.ToolModeNetworking.register();

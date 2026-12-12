@@ -25,7 +25,6 @@ public abstract class AbstractFluidBottlerBlockEntity extends AbstractContainerP
     protected AbstractFluidBottlerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, MachineSpec.FLUID_BOTTLER, pos, state, BOTTLER_SLOT_COUNT);
     }
-    @Override protected boolean supportsFluidUpgrades() { return true; }
     @Override protected int[] processingInputs() { return new int[]{SLOT_DRAIN, SLOT_FILL}; }
     @Override public Fluid fluid() { return fluid; }
     @Override public CompoundTag variant() { return variant.copy(); }

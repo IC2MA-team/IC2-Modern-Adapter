@@ -285,6 +285,10 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
                 && level.getBlockEntity(pos) instanceof PowerUnitBlockEntityBase power) {
             Containers.dropContents(level, pos, power);
         }
+        if ("magnetizer".equals(path(state)) && (!newState.is(this) || !"magnetizer".equals(path(newState)))
+                && !level.isClientSide() && level.getBlockEntity(pos) instanceof com.shipovskijkorp.ic2modernadapter.magnetizer.AbstractMagnetizerBlockEntity magnetizer) {
+            Containers.dropContents(level, pos, magnetizer);
+        }
         boolean removePort = ReactorStructure.kind(state) == ReactorStructure.Kind.FLUID_PORT && (!newState.is(this) || ReactorStructure.kind(newState) != ReactorStructure.Kind.FLUID_PORT);
         if (removePort && !level.isClientSide() && level.getBlockEntity(pos) instanceof ReactorPartBlockEntity part) Containers.dropContents(level, pos, part.upgrades());
         boolean removeReactor = ReactorStructure.isCore(state) && (!newState.is(this) || !ReactorStructure.isCore(newState));
@@ -352,13 +356,14 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
 
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {
-        return AbstractLuminatorBlockEntity.isLuminator(state) || isEuStorage(state) || FurnaceSpec.fromBlockState(state) == FurnaceSpec.INDUCTION
+        return "magnetizer".equals(path(state)) || AbstractLuminatorBlockEntity.isLuminator(state) || isEuStorage(state) || FurnaceSpec.fromBlockState(state) == FurnaceSpec.INDUCTION
                 || MachineSpec.fromBlockState(state) == MachineSpec.RECYCLER || MachineSpec.fromBlockState(state) == MachineSpec.FLUID_BOTTLER;
     }
 
     @Override
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof com.shipovskijkorp.ic2modernadapter.magnetizer.AbstractMagnetizerBlockEntity magnetizer) return magnetizer.comparatorLevel();
         if (blockEntity instanceof AbstractLuminatorBlockEntity lamp) return lamp.comparatorLevel();
         if (blockEntity instanceof com.shipovskijkorp.ic2modernadapter.machine.AbstractContainerProcessingMachine machine) return machine.comparatorLevel();
         if (blockEntity instanceof AbstractEuStorageBlockEntity storage) {

@@ -35,5 +35,21 @@
   "ic2ma.storage.amount": "Количество: %s мБ",
   "ic2ma.storage.gas": "Тип: газ",
   "ic2ma.storage.liquid": "Тип: жидкость",
-  "ic2ma.storage.empty": "Пусто"
+  "ic2ma.storage.empty": "Пусто",
+  "ic2ma.upgrade.filter.samples": "Образцы (ПКМ — очистить)",
+  "ic2ma.upgrade.filter.damage": "Износ",
+  "ic2ma.upgrade.filter.energy": "Энергия",
+  "ic2ma.upgrade.filter.data": "Данные",
+  "ic2ma.upgrade.filter.apply": "Применить",
+  "ic2ma.upgrade.filter.value.a": "Минимум / значение",
+  "ic2ma.upgrade.filter.value.b": "Максимум",
+  "ic2ma.upgrade.filter.mode.0": "Любой",
+  "ic2ma.upgrade.filter.mode.1": "Образец",
+  "ic2ma.upgrade.filter.mode.2": "Не менее",
+  "ic2ma.upgrade.filter.mode.3": "Не более",
+  "ic2ma.upgrade.filter.mode.4": "Диапазон",
+  "ic2ma.upgrade.filter.mode.5": "Равно",
+  "ic2ma.upgrade.filter.data.0": "Любые",
+  "ic2ma.upgrade.filter.data.1": "Часть",
+  "ic2ma.upgrade.filter.data.2": "Точно"
 }

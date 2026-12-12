@@ -171,10 +171,12 @@ final class KineticUnit {
         for(int i=first;i<end;i++) {
             var stack=item(i);
             if(stack.isEmpty()) continue;
+            var kind=com.shipovskijkorp.ic2modernadapter.upgrade.UpgradeKind.of(path(stack));
+            if(!com.shipovskijkorp.ic2modernadapter.upgrade.UpgradeProfiles.accepts(spec().id,kind))continue;
             var upgrade=com.shipovskijkorp.ic2modernadapter.reactor.ReactorPortUpgrade.of(path(stack),stack.getCount(),
                     com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks.electricData(stack).getByte("dir"));
             if(upgrade==null) {
-                if("pulling_upgrade".equals(path(stack))||"ejector_upgrade".equals(path(stack))) itemUpgrade(stack);
+                if(kind.directional()&&!kind.fluid()) itemUpgrade(stack,kind);
                 continue;
             }
             for(Direction side:Direction.values()) {
@@ -189,8 +191,9 @@ final class KineticUnit {
             }
         }
     }
-    private void itemUpgrade(ItemStack upgrade) {
-        boolean pulling="pulling_upgrade".equals(path(upgrade));
+    private void itemUpgrade(ItemStack upgrade,com.shipovskijkorp.ic2modernadapter.upgrade.UpgradeKind kind) {
+        boolean pulling=kind.pulling();
+        java.util.function.Predicate<ItemStack> filter=kind.advanced()?com.shipovskijkorp.ic2modernadapter.upgrade.UpgradeFilter.predicate(upgrade,level().registryAccess()):s->true;
         int dir=com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks.electricData(upgrade).getByte("dir");
         int budget=1 << (2*Math.min(4,upgrade.getCount()-1));
         for(Direction side:Direction.values()) {
@@ -201,6 +204,7 @@ final class KineticUnit {
             if(pulling) {
                 for(var resource:remote.resources()) {
                     if(remaining<=0) break;
+                    if(!filter.test(resource))continue;
                     for(int slot:unit.getSlotsForFace(side)) {
                         if(remaining<=0) break;
                         if(!unit.canPlaceItemThroughFace(slot,resource,side)) continue;
@@ -219,7 +223,7 @@ final class KineticUnit {
                 for(int slot:unit.getSlotsForFace(side)) {
                     if(remaining<=0) break;
                     var current=item(slot);
-                    if(current.isEmpty()||!unit.canTakeItemThroughFace(slot,current,side)) continue;
+                    if(current.isEmpty()||!filter.test(current)||!unit.canTakeItemThroughFace(slot,current,side)) continue;
                     int count=Math.min(remaining,current.getCount());
                     var rest=remote.insert(current.copyWithCount(count),false);
                     int moved=count-rest.getCount();
