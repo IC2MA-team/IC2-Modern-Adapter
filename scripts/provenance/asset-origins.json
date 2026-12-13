@@ -1,0 +1,47 @@
+{
+  "assets/ic2ma/textures/block/deepslate_lead_ore.png": {
+    "origin": "Maintainer-authored IC2MA asset, reused from earlier unpublished development (maintainer declaration)",
+    "rights_status": "not independently verified",
+    "sha256": "3c9839e626db2513cdebe843337de957be55c247bb2c47b305457e800b959659"
+  },
+  "assets/ic2ma/textures/block/deepslate_silver_ore.png": {
+    "origin": "Maintainer-authored IC2MA asset, reused from earlier unpublished development (maintainer declaration)",
+    "rights_status": "not independently verified",
+    "sha256": "1eee103ff62416583f1cbe62108398f2f2512ac45a0fedfa8fa7c9ffd515df7a"
+  },
+  "assets/ic2ma/textures/block/deepslate_tin_ore.png": {
+    "origin": "Maintainer-authored IC2MA asset, reused from earlier unpublished development (maintainer declaration)",
+    "rights_status": "not independently verified",
+    "sha256": "4441ffdd16db000922ff59eea35440daf09c2987e99836c749927201abca5b6f"
+  },
+  "assets/ic2ma/textures/block/deepslate_uranium_ore.png": {
+    "origin": "Maintainer-authored IC2MA asset, reused from earlier unpublished development (maintainer declaration)",
+    "rights_status": "not independently verified",
+    "sha256": "6f4ce36d2c40dcb393d7c08de6cca87241223ac72a3fd116fc76cd68a427e5e1"
+  },
+  "assets/ic2ma/textures/block/silver_ore.png": {
+    "origin": "Maintainer-authored IC2MA asset, reused from earlier unpublished development (maintainer declaration)",
+    "rights_status": "not independently verified",
+    "sha256": "13f3037d2ec8234bf810b0b94870edd814afdeb7bfa31b4718d1c1a369cf4cb6"
+  },
+  "assets/ic2ma/textures/gui/button.png": {
+    "origin": "Maintainer-authored IC2MA asset, reused from earlier unpublished development (maintainer declaration)",
+    "rights_status": "not independently verified",
+    "sha256": "c7ca9e7a589a95eaa48aeef61d62776306df56d4f54c7b78c960484001e117cb"
+  },
+  "assets/ic2ma/textures/gui/button_enabled.png": {
+    "origin": "Maintainer-authored IC2MA asset, reused from earlier unpublished development (maintainer declaration)",
+    "rights_status": "not independently verified",
+    "sha256": "01038be425996e4a87d2afc1d9a618c9ac287a659fde14ce3e4abab1cbac4ff6"
+  },
+  "assets/ic2ma/textures/mob_effect/radiation.png": {
+    "origin": "AI-generated, maintainer declaration",
+    "rights_status": "not independently verified",
+    "sha256": "b6bec5609dbbfece9c1f6a9718233ce1b21580b2e7d1af645fd928de0f2ff6c7"
+  },
+  "assets/ic2ma/textures/particle/chargepad.png": {
+    "origin": "Maintainer-authored IC2MA asset, reused from earlier unpublished development (maintainer declaration)",
+    "rights_status": "not independently verified",
+    "sha256": "9c936619dd1a1692163c86ea2f11227dea8504a97a4a5e273ebdd3f7b1425425"
+  }
+}
