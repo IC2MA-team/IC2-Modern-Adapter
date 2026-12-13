@@ -166,6 +166,17 @@ def check_artifact(path, common, targets, target, ref):
         # Main resources must be traceable to the selected source layers. Loader-generated metadata
         # is deliberately limited to known files. Never permit a generated runtime pack in the JAR.
         allowed_generated={'META-INF/MANIFEST.MF','LICENSE_ic2ma','NOTICE_ic2ma','ic2ma.forge.refmap.json','ic2ma.fabric.refmap.json','ic2ma.family.refmap.json','ic2ma.neoforge.refmap.json'}
+        # Loom 1.8 generates this archive-name-based Mixin refmap for legacy Fabric.
+        # Do not broaden the allowlist to arbitrary JSON or refmap files.
+        if target == '1.20.1-fabric':
+            loom_refmap = common['common.mod.archive_name'] + '-refmap.json'
+            allowed_generated.add(loom_refmap)
+            if loom_refmap in entries:
+                refmap = json.loads(entries[loom_refmap])
+                if (not isinstance(refmap, dict) or not isinstance(refmap.get('mappings'), dict)
+                        or not isinstance(refmap.get('data'), dict)
+                        or set(refmap) - {'mappings', 'data'}):
+                    errors.append('Invalid Loom Mixin refmap: ' + loom_refmap)
         for name, source in expected.items():
             if name=='.gitkeep': continue
             if name not in entries: errors.append('Missing source resource: '+name);continue

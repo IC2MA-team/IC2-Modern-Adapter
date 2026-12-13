@@ -46,6 +46,18 @@ class ReleaseChecks(unittest.TestCase):
                 for changes in tests:
                     with self.subTest(target=target,changes=list(changes)):
                         self.assertTrue(art.check_artifact(write(entries|changes),common,targets,target,None)['errors'])
+                # Legacy Loom's generated refmap is allowed only on the matching target.
+                loom_refmap=common['common.mod.archive_name']+'-refmap.json'
+                refmap=b'{"mappings":{},"data":{}}'
+                result=art.check_artifact(write(entries|{loom_refmap:refmap}),common,targets,target,None)
+                if target=='1.20.1-fabric':
+                    self.assertEqual(result['errors'],[])
+                    for invalid in (b'not json',b'[]',b'{}',b'{"mappings":[],"data":{}}',b'{"mappings":{},"data":{},"payload":"unexpected"}'):
+                        self.assertTrue(art.check_artifact(write(entries|{loom_refmap:invalid}),common,targets,target,None)['errors'])
+                    self.assertTrue(art.check_artifact(write(entries|{loom_refmap:refmap}),common,targets,target,{art.sha(refmap)})['errors'])
+                else:
+                    self.assertIn('Unreviewed release entry: '+loom_refmap,result['errors'])
+                self.assertIn('Unreviewed release entry: unexpected-refmap.json',art.check_artifact(write(entries|{'unexpected-refmap.json':refmap}),common,targets,target,None)['errors'])
                 # A source-listed file still cannot pass if it is an exact known original entry.
                 self.assertTrue(art.check_artifact(write(entries),common,targets,target,{art.sha(entries['NOTICE_ic2ma'])})['errors'])
                 meta=next(n for n in entries if n in ('fabric.mod.json','META-INF/mods.toml','META-INF/neoforge.mods.toml'))
