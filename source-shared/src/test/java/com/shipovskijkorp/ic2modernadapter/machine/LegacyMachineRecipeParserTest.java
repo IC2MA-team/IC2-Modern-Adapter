@@ -56,7 +56,7 @@ class LegacyMachineRecipeParserTest {
 
         assertEquals(MachineSpec.EXTRACTOR, recipe.machine());
         assertEquals("tag:minecraft:wool", recipe.input());
-        assertEquals(List.of(new LegacyMachineRecipeDefinition.Output("legacy:wool/0", 1)), recipe.outputs());
+        assertEquals(List.of(new LegacyMachineRecipeDefinition.Output("item:minecraft:white_wool", 1)), recipe.outputs());
     }
 
     @Test

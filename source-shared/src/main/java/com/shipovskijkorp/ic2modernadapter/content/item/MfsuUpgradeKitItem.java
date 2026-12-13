@@ -5,6 +5,7 @@ import com.shipovskijkorp.ic2modernadapter.content.item.tool.ToolInteractionPlat
 import com.shipovskijkorp.ic2modernadapter.energy.net.EuNetwork;
 import com.shipovskijkorp.ic2modernadapter.energy.storage.AbstractEuStorageBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageSpec;
+import com.shipovskijkorp.ic2modernadapter.energy.storage.MfsuUpgradeRules;
 import com.shipovskijkorp.ic2modernadapter.registry.IC2ContentRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -16,8 +17,7 @@ import net.minecraft.world.level.block.Block;
 public final class MfsuUpgradeKitItem extends LegacyTranslatedItem {
     public MfsuUpgradeKitItem(Properties properties) { super("mfsu_upgrade_kit",properties); }
     public static EuStorageSpec target(EuStorageSpec source) {
-        return source == null ? null : EuStorageSpec.fromBlockEntityPath(
-                com.shipovskijkorp.ic2modernadapter.energy.storage.MfsuUpgradeRules.targetPath(source.contentPath()));
+        return MfsuUpgradeRules.target(source);
     }
     @Override public InteractionResult useOn(UseOnContext context) {
         var level = context.getLevel(); var pos = context.getClickedPos(); var player = context.getPlayer();
