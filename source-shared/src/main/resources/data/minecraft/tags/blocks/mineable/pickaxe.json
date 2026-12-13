@@ -1,0 +1,31 @@
+{
+  "replace": false,
+  "values": [
+    "ic2ma:lead_ore",
+    "ic2ma:tin_ore",
+    "ic2ma:uranium_ore",
+    "ic2ma:bronze_block",
+    "ic2ma:lead_block",
+    "ic2ma:steel_block",
+    "ic2ma:tin_block",
+    "ic2ma:uranium_block",
+    "ic2ma:reinforced_stone",
+    "ic2ma:machine_casing",
+    "ic2ma:advanced_machine_casing",
+    "ic2ma:reactor_vessel",
+    "ic2ma:iron_fence",
+    "ic2ma:silver_block",
+    "ic2ma:silver_ore",
+    "ic2ma:manual_kinetic_generator",
+    "ic2ma:iron_storage_box",
+    "ic2ma:bronze_storage_box",
+    "ic2ma:steel_storage_box",
+    "ic2ma:iridium_storage_box",
+    "ic2ma:bronze_tank",
+    "ic2ma:iron_tank",
+    "ic2ma:steel_tank",
+    "ic2ma:iridium_tank",
+    "ic2ma:tank",
+    "ic2ma:reinforced_door"
+  ]
+}

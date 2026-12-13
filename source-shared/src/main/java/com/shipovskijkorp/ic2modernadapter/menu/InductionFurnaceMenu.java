@@ -1,0 +1,153 @@
+package com.shipovskijkorp.ic2modernadapter.menu;
+
+import com.shipovskijkorp.ic2modernadapter.furnace.AbstractInductionFurnaceBlockEntity;
+import com.shipovskijkorp.ic2modernadapter.furnace.FurnaceSpec;
+import com.shipovskijkorp.ic2modernadapter.machine.AbstractElectricMachineBlockEntity;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+
+/** IC2 Induction Furnace menu using the original dual-input/dual-output layout. */
+public final class InductionFurnaceMenu extends AbstractContainerMenu {
+    public static final int SLOT_COUNT = AbstractInductionFurnaceBlockEntity.SLOT_COUNT;
+    public static final int DATA_COUNT = AbstractInductionFurnaceBlockEntity.DATA_COUNT;
+
+    private final Container container;
+    private final ContainerData data;
+
+    public InductionFurnaceMenu(MenuType<?> type, int containerId, Inventory playerInventory) {
+        this(type, containerId, playerInventory, new SimpleContainer(SLOT_COUNT), defaultClientData());
+    }
+
+    public InductionFurnaceMenu(
+            MenuType<?> type,
+            int containerId,
+            Inventory playerInventory,
+            Container container,
+            ContainerData data) {
+        super(type, containerId);
+        checkContainerSize(container, SLOT_COUNT);
+        checkContainerDataCount(data, DATA_COUNT);
+        this.container = container;
+        this.data = data;
+        container.startOpen(playerInventory.player);
+
+        addSlot(new Slot(container, AbstractInductionFurnaceBlockEntity.SLOT_INPUT_A, 43, 17) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return container.canPlaceItem(AbstractInductionFurnaceBlockEntity.SLOT_INPUT_A, stack);
+            }
+        });
+        addSlot(new Slot(container, AbstractInductionFurnaceBlockEntity.SLOT_INPUT_B, 59, 17) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return container.canPlaceItem(AbstractInductionFurnaceBlockEntity.SLOT_INPUT_B, stack);
+            }
+        });
+        addSlot(new Slot(container, AbstractInductionFurnaceBlockEntity.SLOT_OUTPUT_A, 113, 35) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return false;
+            }
+        });
+        addSlot(new Slot(container, AbstractInductionFurnaceBlockEntity.SLOT_OUTPUT_B, 129, 35) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return false;
+            }
+        });
+        addSlot(new Slot(container, AbstractInductionFurnaceBlockEntity.SLOT_DISCHARGE, 51, 53) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return container.canPlaceItem(AbstractInductionFurnaceBlockEntity.SLOT_DISCHARGE, stack);
+            }
+        });
+        for (int slot = 0; slot < AbstractInductionFurnaceBlockEntity.UPGRADE_SLOTS; slot++) {
+            int index = AbstractInductionFurnaceBlockEntity.SLOT_UPGRADE_0 + slot;
+            addSlot(new Slot(container, index, 152, 26 + slot * 18) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return com.shipovskijkorp.ic2modernadapter.upgrade.MachineUpgrades.accepts("induction_furnace",stack) && container.canPlaceItem(index, stack);
+                }
+            });
+        }
+
+        PlayerInventoryLayout.visit(8, 84,
+                (slot, x, y) -> addSlot(new Slot(playerInventory, slot, x, y)));
+        addDataSlots(new WideContainerData(data));
+    }
+
+    private static ContainerData defaultClientData() {
+        SimpleContainerData data = new SimpleContainerData(DATA_COUNT);
+        data.set(AbstractInductionFurnaceBlockEntity.DATA_CAPACITY, (int) FurnaceSpec.INDUCTION.capacityEu());
+        data.set(AbstractInductionFurnaceBlockEntity.DATA_MAX_HEAT, FurnaceSpec.INDUCTION_MAX_HEAT);
+        data.set(AbstractInductionFurnaceBlockEntity.DATA_MAX_PROGRESS, FurnaceSpec.INDUCTION.operationTicks());
+        return data;
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return container.stillValid(player);
+    }
+
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        if (index < 0 || index >= slots.size()) {
+            return ItemStack.EMPTY;
+        }
+        Slot slot = slots.get(index);
+        if (!slot.hasItem()) {
+            return ItemStack.EMPTY;
+        }
+        return MenuTransfer.execute(player, slot, MenuTransfer.Completion.UPDATE_THEN_CHECK, source -> {
+            if (index < SLOT_COUNT) return moveItemStackTo(source, SLOT_COUNT, slots.size(), true);
+            return TransferRoutes.firstMatch(source, this::moveItemStackTo,
+                    TransferRoutes.into(s -> slots.get(5).mayPlace(s), 5, SLOT_COUNT),
+                    TransferRoutes.into(s -> container.canPlaceItem(AbstractInductionFurnaceBlockEntity.SLOT_INPUT_A, s),
+                            AbstractInductionFurnaceBlockEntity.SLOT_INPUT_A, AbstractInductionFurnaceBlockEntity.SLOT_INPUT_B + 1),
+                    TransferRoutes.into(s -> container.canPlaceItem(AbstractInductionFurnaceBlockEntity.SLOT_DISCHARGE, s),
+                            AbstractInductionFurnaceBlockEntity.SLOT_DISCHARGE, AbstractInductionFurnaceBlockEntity.SLOT_DISCHARGE + 1));
+        });
+    }
+
+    @Override
+    public void removed(Player player) {
+        super.removed(player);
+        container.stopOpen(player);
+    }
+
+    public int getEuStored() {
+        return data.get(AbstractInductionFurnaceBlockEntity.DATA_ENERGY);
+    }
+
+    public int getEuCapacity() {
+        return data.get(AbstractInductionFurnaceBlockEntity.DATA_CAPACITY);
+    }
+
+    public int getHeat() {
+        return data.get(AbstractInductionFurnaceBlockEntity.DATA_HEAT);
+    }
+
+    public int getMaxHeat() {
+        return Math.max(1, data.get(AbstractInductionFurnaceBlockEntity.DATA_MAX_HEAT));
+    }
+
+    public int getHeatPercent() {
+        return getHeat() * 100 / getMaxHeat();
+    }
+
+    public int getProgress() {
+        return data.get(AbstractInductionFurnaceBlockEntity.DATA_PROGRESS);
+    }
+
+    public int getMaxProgress() {
+        return Math.max(1, data.get(AbstractInductionFurnaceBlockEntity.DATA_MAX_PROGRESS));
+    }
+}

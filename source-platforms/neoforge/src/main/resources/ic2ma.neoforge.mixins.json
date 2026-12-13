@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.shipovskijkorp.ic2modernadapter.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "Ic2GasImmersionMixin",
+    "MilkRadiationMixin",
+    "SuitArmorDamageMixin",
+    "QuantumFlightConnectionAccessor",
+    "QuantumPlayerTickMixin",
+    "IndustrialBoatMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "QuantumHudMixin",
+    "AttachedJetpackPlayerRendererMixin"
+  ]
+}

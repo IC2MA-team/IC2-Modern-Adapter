@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "ic2ma:quantum_helmet",
+    "ic2ma:quantum_chestplate",
+    "ic2ma:quantum_leggings",
+    "ic2ma:quantum_boots"
+  ]
+}

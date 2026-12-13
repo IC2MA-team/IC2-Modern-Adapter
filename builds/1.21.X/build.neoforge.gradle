@@ -1,0 +1,34 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.143'
+}
+apply from: rootProject.file('../../build-logic/common-target.gradle')
+
+def cfg = project.ext.ic2Target
+neoForge {
+    version = cfg.targetProperty.call('neo_version')
+    mods {
+        create(cfg.modId) { sourceSet(sourceSets.main) }
+    }
+    runs {
+        client {
+            client()
+            gameDirectory = cfg.runDirectory
+            jvmArgument '-Xmx4G'
+        }
+    }
+    unitTest {
+        enable()
+        testedMod = mods[cfg.modId]
+    }
+}
+repositories {
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+dependencies {
+    compileOnly cfg.jei
+    runtimeOnly cfg.jei
+}

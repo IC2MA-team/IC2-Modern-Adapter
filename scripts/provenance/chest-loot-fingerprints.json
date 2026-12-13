@@ -1,0 +1,14 @@
+{
+  "loot_tables/chests/abandoned_mineshaft.json": "2be9e201c613aa7dc320718b700af1ad22396bfb89abdc8eb7ddc33dd1c89efd",
+  "loot_tables/chests/desert_pyramid.json": "1e08033d7c19c8cc19353de5ef1d2f6ab75150714824e6d7fc6354c848a25eb2",
+  "loot_tables/chests/end_city_treasure.json": "1e08033d7c19c8cc19353de5ef1d2f6ab75150714824e6d7fc6354c848a25eb2",
+  "loot_tables/chests/igloo_chest.json": "1e08033d7c19c8cc19353de5ef1d2f6ab75150714824e6d7fc6354c848a25eb2",
+  "loot_tables/chests/jungle_temple.json": "1e08033d7c19c8cc19353de5ef1d2f6ab75150714824e6d7fc6354c848a25eb2",
+  "loot_tables/chests/nether_bridge.json": "2be9e201c613aa7dc320718b700af1ad22396bfb89abdc8eb7ddc33dd1c89efd",
+  "loot_tables/chests/simple_dungeon.json": "dd8bae31dfefa9cde7dfe7f3b5ae58314ad4e93ebeb2bfc207a51eaceba59873",
+  "loot_tables/chests/spawn_bonus_chest.json": "81729b3627ae9129559e08157e32a3c01942d920bf7efab362079706d3ec2a4b",
+  "loot_tables/chests/stronghold_corridor.json": "55edf02316e9d3cf60f6488c4d48f970de4b6ccfa679b16dc2321b6dd49acb83",
+  "loot_tables/chests/stronghold_crossing.json": "5fa7e915949690d17db9dd621f850173d50ad194385f0dc7d10d73bba121e175",
+  "loot_tables/chests/stronghold_library.json": "5fa7e915949690d17db9dd621f850173d50ad194385f0dc7d10d73bba121e175",
+  "loot_tables/chests/village/village_weaponsmith.json": "7fc717ff678548874eb232f93b920d24977d2fa32dc3568736626454a1852671"
+}

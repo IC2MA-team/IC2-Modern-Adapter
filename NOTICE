@@ -1,0 +1,26 @@
+IC2 Modern Adapter - third-party notices
+
+IC2 Modern Adapter is an unofficial project. Its own eligible implementation is
+licensed under Mozilla Public License 2.0; see LICENSE. Obtain the corresponding
+source for a distributed version from its release's source repository and commit.
+
+PaintBlockSupport.java contains material adapted from BuildCraft Community Edition
+(CustomPaintHelper and ItemPaintbrush_BC8). Copyright (c) 2016 SpaceToad and the
+BuildCraft team; MPL-2.0, as recorded in that source file. Reference revision:
+https://github.com/BCCE-team/BuildCraft/tree/4617cd1e089b2cf001f10914fc9f9328d6b2a31c
+The adapted file and its original notices remain available with the source.
+
+IndustrialCraft 2 Experimental and its original materials belong to their
+respective authors. The original JAR is a separately obtained local input, not
+licensed under IC2MA's MPL-2.0 or intended for distribution with IC2MA. Attribution
+is not an assertion of permission, endorsement, or legal clearance.
+
+The bundled radiation effect icon is AI-generated. Generative AI was used for
+substantial development work, including code, tests, refactoring, technical
+research, and documentation. No claim of clean-room development is made.
+
+Minecraft and the loader APIs are external prerequisites. JEI integration is
+optional. This notice does not relicense those projects or their dependencies.
+The configured components, distribution boundaries and remaining review decisions
+are documented in COMPLIANCE.md. Verify the actual resolved components and final
+release artifacts before distribution.

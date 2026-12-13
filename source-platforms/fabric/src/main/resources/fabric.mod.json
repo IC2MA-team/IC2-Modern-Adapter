@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": ["${mod_authors}"],
+  "license": "${mod_license}",
+  "environment": "*",
+  "mixins": [
+    "ic2ma.fabric.mixins.json",
+    "ic2ma.family.mixins.json"
+  ],
+  "entrypoints": {
+    "main": [
+      "com.shipovskijkorp.ic2modernadapter.IC2ModernAdapter"
+    ],
+    "client": [
+      "com.shipovskijkorp.ic2modernadapter.client.IC2ModernAdapterClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_dependency}",
+    "java": ">=${java_version}",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,6 @@
+plugins {
+    id 'java-library'
+    id 'fabric-loom' version '1.8.13'
+}
+apply from: rootProject.file('../../build-logic/common-target.gradle')
+apply from: rootProject.file('../../build-logic/fabric-target.gradle')

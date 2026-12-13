@@ -1,0 +1,35 @@
+name: Compliance verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+      - name: Local source and synthetic checks (no proprietary input)
+        run: python scripts/check-compliance.py
+      - name: Build and collect the four targets
+        run: |
+          chmod +x builds/old/gradlew builds/1.21.X/gradlew
+          sh build-all.sh
+      - name: Resolved dependency inventory
+        run: |
+          (cd builds/old && ./gradlew :1.20.1-forge:complianceDependencyInventory :1.20.1-fabric:complianceDependencyInventory --no-daemon)
+          (cd builds/1.21.X && ./gradlew :1.21.1-neoforge:complianceDependencyInventory :1.21.1-fabric:complianceDependencyInventory --no-daemon)
+          python scripts/check-dependencies.py --require-resolved
+      - name: Inspect collected release candidates (no publish or upload)
+        run: python scripts/check-release-artifacts.py

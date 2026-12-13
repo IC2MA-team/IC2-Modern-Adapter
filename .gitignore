@@ -1,0 +1,19 @@
+.idea/
+*.iml
+.gradle/
+**/.gradle/
+**/build/
+**/run/
+**/runs/
+**/out/
+
+# Stonecutter-generated target workspaces (sources live in the repository layers).
+builds/*/versions/
+builds/*/src/
+# Locally supplied IC2 archives and extracted resources must not enter the repository.
+**/ic2-original/
+
+# Local compliance results, reference inputs and approval evidence (not distributed).
+__pycache__/
+*.pyc
+/compliance-local/

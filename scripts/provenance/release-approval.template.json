@@ -1,0 +1,19 @@
+{
+  "commit": "",
+  "reference_sha256": "f96b1886b6d060b308fb811029d5c5cc76deb17b835aa368dcb6071f2de290d4",
+  "platform": "",
+  "reviewer": "",
+  "review_date": "",
+  "artifact_sha256": {},
+  "decisions": {
+    "original_terms_and_local_use": {"status": "PENDING", "evidence": ""},
+    "source_and_history_provenance": {"status": "PENDING", "evidence": ""},
+    "asset_and_data_rights": {"status": "PENDING", "evidence": ""},
+    "dependency_licences_and_source_availability": {"status": "PENDING", "evidence": ""},
+    "ai_eligibility_and_disclosure": {"status": "PENDING", "evidence": ""},
+    "page_media_and_external_archive_workflow": {"status": "PENDING", "evidence": ""},
+    "all_target_builds_and_gameplay": {"status": "PENDING", "evidence": ""},
+    "loader_reload_sandbox_and_runtime_traces": {"status": "PENDING", "evidence": ""},
+    "final_artifact_and_reference_comparison": {"status": "PENDING", "evidence": ""}
+  }
+}
