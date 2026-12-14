@@ -1,0 +1,97 @@
+name: publish
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and verify release candidates
+    uses: ./.github/workflows/compliance.yml
+    with:
+      release_tag: ${{ github.event.release.tag_name }}
+
+  publish:
+    name: Publish reviewed release sequentially
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # Configure required reviewers and an explicit opt-in in this environment.
+    # The reviewer must inspect the exact candidate hashes and local approval records.
+    environment: release-publication
+    permissions:
+      contents: write
+    steps:
+      - name: Require publication opt-in and tokens
+        env:
+          PUBLICATION_ENABLED: ${{ vars.IC2MA_PUBLICATION_ENABLED }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$PUBLICATION_ENABLED" != true ]; then
+            echo '::error::Configure the release-publication environment and set IC2MA_PUBLICATION_ENABLED=true after review setup.'
+            exit 1
+          fi
+          for secret in MODRINTH_TOKEN CURSEFORGE_TOKEN; do
+            if [ -z "${!secret}" ]; then
+              echo "::error::Missing Actions secret $secret."
+              exit 1
+            fi
+          done
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download verified release candidates
+        uses: actions/download-artifact@v4
+        with:
+          name: ic2ma-release-candidates
+          path: candidate
+      - name: Verify the exact audited JARs and generate publication action
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mv candidate/libs release
+          python scripts/release_plan.py verify --tag "$RELEASE_TAG" --directory release --report candidate/compliance/artifacts.json --output ic2ma-release-manifest.json
+          python scripts/check-release-artifacts.py --artifact-dir release --report build/compliance/publish-artifacts.json
+          python scripts/release_plan.py publish-action --tag "$RELEASE_TAG" --output build/generated-publish-action/action.yml
+      - name: Publish all configured targets sequentially
+        uses: ./build/generated-publish-action
+        with:
+          tag: ${{ github.event.release.tag_name }}
+          changelog: ${{ github.event.release.body }}
+          modrinth_token: ${{ secrets.MODRINTH_TOKEN }}
+          curseforge_token: ${{ secrets.CURSEFORGE_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify GitHub release assets and attach manifest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets > build/release-assets.json
+          python - <<'PYCODE'
+          import json, pathlib
+          manifest = json.loads(pathlib.Path('ic2ma-release-manifest.json').read_text())
+          assets = json.loads(pathlib.Path('build/release-assets.json').read_text())['assets']
+          expected = {row['file'] for row in manifest['artifacts']}
+          jars = [row['name'] for row in assets if row['name'].endswith('.jar')]
+          if set(jars) != expected or len(jars) != len(expected):
+              raise SystemExit(f'GitHub release assets mismatch: expected {sorted(expected)}, got {sorted(jars)}')
+          PYCODE
+          gh release upload "$RELEASE_TAG" ic2ma-release-manifest.json --repo "$GITHUB_REPOSITORY" --clobber

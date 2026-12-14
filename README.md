@@ -36,7 +36,7 @@ Optional read-only preflight (requires Python 3.11+): `python scripts/check-inst
 
 **[Compliance — legal basis, source and asset provenance, archive security, and platform rules](COMPLIANCE.md)** is the single reviewer-facing document. Start with its executive summary; detailed evidence, legal authorities, counterarguments and remaining release gates are in the same file. It distinguishes verified technical results from open legal and release questions.
 
-For development, see [Source families](SOURCE_FAMILIES.md). Build using `./build-all.sh` or `./build-all.ps1` from the repository root. Run `python scripts/check-compliance.py` for local checks (JDK 21, Python 3.11+); add `--reference /path/to/original.jar` for the private reference comparison. See the release checklist for final artifact checks. The [maintainer release checklist](docs/RELEASE.md) is not part of the reviewer briefing.
+For development, see [Source families](SOURCE_FAMILIES.md). Build using `./build-all.sh` or `./build-all.ps1` from the repository root. Run `python scripts/check-compliance.py` for local checks (JDK 21, Python 3.11+); add `--reference /path/to/original.jar` for the private reference comparison. See the release checklist for final artifact checks. The [maintainer release checklist](docs/RELEASE.md) is not part of the reviewer briefing. GitHub Release publication is configured in `build-config/publication.properties` and requires the protected `release-publication` environment and maintainer approval described in that checklist.
 
 ## Attribution and licence
 

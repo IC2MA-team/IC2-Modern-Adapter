@@ -1,16 +1,27 @@
 name: Compliance verification
 on:
   push:
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release_tag:
+        description: Exact GitHub Release tag; empty for verification only
+        type: string
+        required: false
+        default: ""
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -20,6 +31,13 @@ jobs:
           java-version: |
             17
             21
+      - name: Validate release tag and publication plan
+        if: inputs.release_tag != ''
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: python scripts/release_plan.py validate --tag "$RELEASE_TAG"
+      - name: Test release planning
+        run: python -m unittest discover -s scripts/tests -p test_release_plan.py -v
       - name: Local source and synthetic checks (no proprietary input)
         run: python scripts/check-compliance.py
       - name: Build and collect the four targets
@@ -33,3 +51,17 @@ jobs:
           python scripts/check-dependencies.py --require-resolved
       - name: Inspect collected release candidates (no publish or upload)
         run: python scripts/check-release-artifacts.py
+      - name: Upload audited release candidates for maintainer review
+        if: inputs.release_tag != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ic2ma-release-candidates
+          path: |
+            build/libs/*.jar
+            build/compliance/artifacts.json
+            build/compliance/dependencies.json
+            build/compliance/sbom-*.json
+            build/compliance/summary.json
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true

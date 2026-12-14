@@ -17,7 +17,7 @@ Internal working document for the maintainer, not a second legal dossier. The si
 | 8. Third-party notices | NOTICE and inventory task implemented | Resolve all four classpaths, inspect per-target SBOM, verify transitive licences and actual final JAR contents. No resolution result is assumed. |
 | 9. AI eligibility | Honest disclosures prepared; public eligibility open | Disclose substantial code/text assistance and generated radiation asset. Establish actual human creative contribution; use independently human-created page images. Do not submit publicly to Modrinth if ineligible. |
 | 10. Installation | Preflight and diagnostics implemented | Read-only check of placement/bytes; missing/incorrect and misplaced archives covered. Maintainer reports successful startup and apparent operation after compile fixes (13 December 2026); targets and test coverage not specified. Actual four-loader clean startup, multiplayer, sandbox and failure UX remain open. |
-| 11. CI and distribution | Implemented; synthetic verification passed | Aggregate checks, four-target CI, dependency inventory, strict final artifact validation, manual release-record completeness check. CI and real build artifacts still require execution. |
+| 11. CI and distribution | Implemented; synthetic verification passed | Aggregate checks, four-target CI, dependency inventory, strict final artifact validation, manual release-record completeness check and an opt-in publication workflow. CI and real build artifacts still require execution. |
 | 12. Reviewer dossier | Consolidated and updated | COMPLIANCE.md remains the sole reviewer briefing; fill actual release evidence and rights decisions, without creating per-stage Markdown files. |
 | 13. Release candidate | Open | Full builds, client/server, gameplay, resource/loot parity, multiplayer, reload, sandbox and final JAR audits. |
 | 14. Submission | Open | Submit only supported, rights-cleared files, with true disclosures and required platform handling. |
@@ -51,7 +51,7 @@ Requires JDK 21 and the exact supported original JAR for the second command. For
 
 ### Release evidence and CI
 
-Use `build-all.sh` / `build-all.ps1` without skipping tests. The GitHub Actions workflow runs synthetic/source checks, all four builds, dependency inventory and final artifact verification; it does not fetch the original archive or publish releases.
+Use `build-all.sh` / `build-all.ps1` without skipping tests. The ordinary compliance workflow runs synthetic/source checks, all four builds, dependency inventory and final artifact verification; it does not fetch the original archive or publish releases. The separate `publish.yml` workflow reuses these checks on the exact GitHub Release commit, then stages audited candidates for approval before distribution.
 
 ```text
 python scripts/check-compliance.py --reference /path/to/original.jar
@@ -75,7 +75,23 @@ python scripts/check-compliance.py --reference /path/to/original.jar --artifact-
 
 The ignored `build/compliance/` directory contains the local summary, detailed data/source comparison, dependency inventory, resolved SBOMs (if available) and actual artifact hashes. No report is a licence or public eligibility determination. Missing original/reference comparisons and final JARs are explicitly NOT RUN. A strict artifact rejection requires investigation and a substantiated policy change if a legitimate loader-generated entry is missing from the allowlist. Do not loosen the rules just to pass.
 
-Copy `scripts/provenance/release-approval.template.json` to an ignored local directory such as `compliance-local/approval.json`. Fill real evidence for each decision, commit, artifact hashes and intended platform only when verified. Run `python scripts/check-release-approval.py --approval compliance-local/approval.json` on the clean reviewed commit after actual artifact inspection with the reference. The script checks record completeness, not truth. No publication is automated.
+Copy `scripts/provenance/release-approval.template.json` to an ignored local directory such as `compliance-local/approval.json`. Fill real evidence for each decision, commit, artifact hashes and intended platform only when verified. Run `python scripts/check-release-approval.py --approval compliance-local/approval.json` on the clean reviewed commit after actual artifact inspection with the reference. The script checks record completeness, not truth. The publication workflow automates distribution only after the maintainer's release review; it does not determine legal clearance or platform eligibility.
+
+### Automated publication (GitHub Actions)
+
+One-time repository setup:
+
+1. In **Settings → Environments**, create `release-publication`. Configure **Required reviewers** and restrict deployments to trusted release tags/branches as appropriate. Prevent self-review if another qualified reviewer is available. If required reviewers are unavailable on the repository's plan, keep publication disabled until an equivalent human approval process is established.
+2. Add `MODRINTH_TOKEN` (token with permission to create versions on the IC2MA project) and `CURSEFORGE_TOKEN` (CurseForge API token) as Actions secrets, preferably scoped to that environment. `GITHUB_TOKEN` is supplied by GitHub Actions. Never commit tokens.
+3. Set the environment variable `IC2MA_PUBLICATION_ENABLED` to `true` only after configuring the reviewer protection. Missing opt-in or credentials fails closed. This flag is not an approval record.
+
+For each release:
+
+- Ensure the workflow changes are present on the default branch and the exact release commit. Set `common.mod.version` in `build-config/common.properties` and confirm `publication.version_type` in `build-config/publication.properties` (`alpha` initially). Create and publish a GitHub Release using the exact tag `2.8.223` for the currently configured version, without a `v` prefix. Its body is the Modrinth/CurseForge changelog. Use GitHub's pre-release flag for alpha/beta releases.
+- The release event runs the existing full compliance/build workflow on that commit. It verifies all four JARs, resolves dependency inventories and stages `ic2ma-release-candidates` (JARs, technical audit and SBOMs). Ordinary branch CI does not publish; pushing a tag alone does not publish. Actions artifacts may be accessible to users with repository read access; keep the original archive and restricted evidence local.
+- Before approving the `release-publication` environment, download those exact candidates, check out their commit in a clean local tree, put the candidate JARs in `build/libs`, and run `python scripts/check-release-artifacts.py --reference /path/to/original.jar`. Complete the local release approval record for **each** platform and run `check-release-approval.py --approval compliance-local/<platform>-approval.json`. Review the other required evidence in this checklist. Reject the deployment if any decision is unresolved. The original JAR and local approval records must not be uploaded. Environment approval is the human gate; the CI workflow cannot check private local evidence.
+- After approval, the publishing job revalidates the commit, exact file set, SHA-256 hashes and artifact structure. It generates a sequential `mc-publish` action from `build-config/targets.properties` and `build-config/publication.properties`. Each target is uploaded to Modrinth (`L5AU8w7i`), CurseForge (`1664974`) and the existing GitHub Release. The configured order matches BCCE: Forge, NeoForge, Fabric, with 300 seconds between loader groups and 60 seconds between targets in one group. Only the Fabric variants require Fabric API. Do not list the original IC2 JAR as an executable dependency or claim Quilt compatibility without testing.
+- On success, the job verifies the GitHub JAR asset list and attaches `ic2ma-release-manifest.json` (source commit, version, channel, targets and candidate hashes). It does not certify external platform moderation or legal status. Publication is not transactional across platforms: if a request fails mid-release, inspect all three platforms before rerunning, and resolve any partial uploads first. No upload is performed on ordinary CI runs.
 
 Keep the original JAR, private messages, restricted reference source and imported protected bytes outside public repository, CI cache, artifacts and logs. Publish only necessary result summaries, hashes and cleared evidence.
 
