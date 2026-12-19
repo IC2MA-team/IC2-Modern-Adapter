@@ -31,7 +31,9 @@ class MachineSpecTest {
                 1L, 45, 45L, 1, MachineSpec.ProgressStyle.RECYCLER, MachineSpec.Kind.RECYCLER);
         assertMachine(MachineSpec.FLUID_BOTTLER, "fluid_bottler", "te/fluid_bottler", 27, 28,
                 2L, 100, 200L, 1, MachineSpec.ProgressStyle.CANNING, MachineSpec.Kind.FLUID_BOTTLER);
-        assertEquals(10, MachineSpec.values().length);
+        assertMachine(MachineSpec.BLAST_FURNACE, "blast_furnace", "te/blast_furnace", 49, 50,
+                0L, 6_000, 0L, 0, MachineSpec.ProgressStyle.CANNING, MachineSpec.Kind.BLAST_FURNACE);
+        assertEquals(11, MachineSpec.values().length);
     }
 
     @Test
