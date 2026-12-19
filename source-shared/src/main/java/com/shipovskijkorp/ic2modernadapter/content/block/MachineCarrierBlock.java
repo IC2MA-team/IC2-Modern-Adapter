@@ -20,6 +20,7 @@ import com.shipovskijkorp.ic2modernadapter.furnace.AbstractIronFurnaceBlockEntit
 import com.shipovskijkorp.ic2modernadapter.furnace.AbstractInductionFurnaceBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.furnace.AbstractElectricFurnaceBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.machine.AbstractStandardMachineBlockEntity;
+import com.shipovskijkorp.ic2modernadapter.machine.AbstractBlastFurnaceBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.machine.AbstractCannerBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.machine.AbstractSolidCannerBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.machine.AbstractMetalFormerBlockEntity;
@@ -39,6 +40,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -80,14 +82,18 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
             StorageFactory storageFactory,
             MachineFactory machineFactory,
             FurnaceFactory furnaceFactory) {
-        super(properties.lightLevel(state -> "luminator".equals(contentPath)
-                && state.getValue(ACTIVE) ? 15 : 0), contentPath);
+        super(machineProperties(properties, contentPath), contentPath);
         this.generatorFactory = generatorFactory;
         this.reactorFactory = reactorFactory;
         this.reactorPartFactory = reactorPartFactory;
         this.storageFactory = storageFactory;
         this.machineFactory = machineFactory;
         this.furnaceFactory = furnaceFactory;
+    }
+
+    private static Properties machineProperties(Properties properties, String contentPath) {
+        if (AbstractBlastFurnaceBlockEntity.PATH.equals(contentPath)) properties.strength(2.0F, 10.0F).sound(SoundType.METAL);
+        return properties.lightLevel(state -> "luminator".equals(contentPath) && state.getValue(ACTIVE) ? 15 : 0);
     }
 
     public static boolean isGenerator(BlockState state) {
@@ -145,7 +151,8 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
             case MV, HV, EV, CONDENSER -> List.of(IC2Stacks.create("machine_casing"));
             default -> List.of(new ItemStack(this));
         };
-        if (com.shipovskijkorp.ic2modernadapter.tesla.AbstractTeslaBlockEntity.isTesla(state)) return List.of(IC2Stacks.create("machine_casing"));
+        if (AbstractBlastFurnaceBlockEntity.PATH.equals(path(state))
+                || com.shipovskijkorp.ic2modernadapter.tesla.AbstractTeslaBlockEntity.isTesla(state)) return List.of(IC2Stacks.create("machine_casing"));
         if (AbstractLuminatorBlockEntity.isLuminator(state) || "magnetizer".equals(path(state)) || ReactorStructure.isCore(state)
                 || ReactorStructure.isPart(state) || isGenerator(state)
                 || EuStorageSpec.fromBlockState(state) != null || MachineSpec.fromBlockState(state) != null
@@ -264,6 +271,8 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
                     oreWasher.serverTick();
                 } else if (blockEntity instanceof AbstractThermalCentrifugeBlockEntity centrifuge) {
                     centrifuge.serverTick();
+                } else if (blockEntity instanceof AbstractBlastFurnaceBlockEntity blastFurnace) {
+                    blastFurnace.serverTick();
                 } else if (blockEntity instanceof AbstractCannerBlockEntity canner) {
                     canner.serverTick();
                 } else if (blockEntity instanceof AbstractSolidCannerBlockEntity solidCanner) {
@@ -327,6 +336,8 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
                 Containers.dropContents(level, pos, oreWasher);
             } else if (blockEntity instanceof AbstractThermalCentrifugeBlockEntity centrifuge) {
                 Containers.dropContents(level, pos, centrifuge);
+            } else if (blockEntity instanceof AbstractBlastFurnaceBlockEntity blastFurnace) {
+                Containers.dropContents(level, pos, blastFurnace);
             } else if (blockEntity instanceof AbstractCannerBlockEntity canner) {
                 Containers.dropContents(level, pos, canner);
             } else if (blockEntity instanceof AbstractSolidCannerBlockEntity solidCanner) {

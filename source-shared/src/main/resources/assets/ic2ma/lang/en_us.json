@@ -1,4 +1,6 @@
 {
+  "ic2ma.blast_furnace.heat": "Heat",
+  "ic2ma.blast_furnace.air": "Compressed air",
   "itemGroup.ic2ma.dev": "IndustrialCraft 2 Dev",
   "ic2ma.resource.silver_ore": "Silver Ore",
   "key.ic2ma.nightvision_toggle": "Toggle Nightvision",

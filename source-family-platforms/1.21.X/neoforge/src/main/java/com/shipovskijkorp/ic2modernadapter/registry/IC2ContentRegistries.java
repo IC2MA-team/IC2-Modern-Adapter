@@ -18,6 +18,7 @@ import com.shipovskijkorp.ic2modernadapter.machine.MachineBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.machine.CannerBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.machine.SolidCannerBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.machine.MetalFormerBlockEntity;
+import com.shipovskijkorp.ic2modernadapter.machine.BlastFurnaceBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.machine.OreWashingPlantBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.machine.ThermalCentrifugeBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.machine.MachineSpec;
@@ -377,6 +378,7 @@ public final class IC2ContentRegistries {
             case RECYCLER -> new com.shipovskijkorp.ic2modernadapter.machine.RecyclerBlockEntity(pos, state);
             case FLUID_BOTTLER -> new com.shipovskijkorp.ic2modernadapter.machine.FluidBottlerBlockEntity(pos, state);
             case METAL_FORMER -> new MetalFormerBlockEntity(pos, state);
+            case BLAST_FURNACE -> new BlastFurnaceBlockEntity(pos, state);
             case ORE_WASHING -> new OreWashingPlantBlockEntity(pos, state);
             case THERMAL_CENTRIFUGE -> new ThermalCentrifugeBlockEntity(pos, state);
             case CANNER -> new CannerBlockEntity(pos, state);

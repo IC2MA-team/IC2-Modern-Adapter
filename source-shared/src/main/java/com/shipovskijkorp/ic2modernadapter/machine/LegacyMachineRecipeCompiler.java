@@ -24,6 +24,8 @@ public final class LegacyMachineRecipeCompiler {
     public static final int EXPECTED_METAL_FORMER_CUTTING = 5;
     public static final int EXPECTED_ORE_WASHER = 8;
     public static final int EXPECTED_THERMAL_CENTRIFUGE = 26;
+    public static final String BLAST_FURNACE_INI = "config/blast_furnace.ini";
+    public static final int EXPECTED_BLAST_FURNACE = 5;
 
     private record Source(MachineSpec machine, String path, int expected, boolean fluid, boolean heat) {
         String fileName() { return path.substring(path.lastIndexOf('/') + 1); }
@@ -37,7 +39,8 @@ public final class LegacyMachineRecipeCompiler {
             new Source(MachineSpec.METAL_FORMER, METAL_FORMER_ROLLING_INI, EXPECTED_METAL_FORMER_ROLLING, false, false),
             new Source(MachineSpec.METAL_FORMER, METAL_FORMER_CUTTING_INI, EXPECTED_METAL_FORMER_CUTTING, false, false),
             new Source(MachineSpec.ORE_WASHING_PLANT, ORE_WASHER_INI, EXPECTED_ORE_WASHER, true, false),
-            new Source(MachineSpec.THERMAL_CENTRIFUGE, THERMAL_CENTRIFUGE_INI, EXPECTED_THERMAL_CENTRIFUGE, false, true));
+            new Source(MachineSpec.THERMAL_CENTRIFUGE, THERMAL_CENTRIFUGE_INI, EXPECTED_THERMAL_CENTRIFUGE, false, true),
+            new Source(MachineSpec.BLAST_FURNACE, BLAST_FURNACE_INI, EXPECTED_BLAST_FURNACE, true, false));
 
     public static Result compile(RuntimeAssetSource archive) throws IOException {
         Map<MachineSpec, List<LegacyMachineRecipeDefinition>> byMachine = new EnumMap<>(MachineSpec.class);

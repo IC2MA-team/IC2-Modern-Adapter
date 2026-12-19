@@ -1,5 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.upgrade;
 
+import com.shipovskijkorp.ic2modernadapter.machine.AbstractBlastFurnaceBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.machine.AbstractElectricMachineBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.machine.AbstractContainerProcessingMachine;
 import com.shipovskijkorp.ic2modernadapter.furnace.AbstractElectricFurnaceBlockEntity;
@@ -25,7 +26,8 @@ public final class ForgeMachineStorage {
         BlockEntity be=event.getObject();
         // Recycler and bottler already own their native capabilities.
         if(be instanceof AbstractContainerProcessingMachine) return;
-        if(!(be instanceof AbstractElectricMachineBlockEntity || be instanceof AbstractElectricFurnaceBlockEntity || be instanceof AbstractInductionFurnaceBlockEntity))return;
+        if (!(be instanceof AbstractElectricMachineBlockEntity || be instanceof AbstractBlastFurnaceBlockEntity
+                || be instanceof AbstractElectricFurnaceBlockEntity || be instanceof AbstractInductionFurnaceBlockEntity)) return;
         WorldlyContainer inv=(WorldlyContainer)be;
         // BlockEntity's constructor gathers caps before the subclass initializes its fields.
         java.util.List<LazyOptional<IItemHandler>> items=java.util.Arrays.stream(Direction.values())

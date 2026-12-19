@@ -1,4 +1,5 @@
 package com.shipovskijkorp.ic2modernadapter.platform.client;
+import com.shipovskijkorp.ic2modernadapter.client.screen.BlastFurnaceScreen;
 import com.shipovskijkorp.ic2modernadapter.client.screen.CannerScreen;
 import com.shipovskijkorp.ic2modernadapter.client.screen.CompressorScreen;
 import com.shipovskijkorp.ic2modernadapter.client.screen.ContainmentBoxScreen;
@@ -22,6 +23,7 @@ import com.shipovskijkorp.ic2modernadapter.furnace.FurnacePlatform;
 import com.shipovskijkorp.ic2modernadapter.generator.GeneratorPlatform;
 import com.shipovskijkorp.ic2modernadapter.machine.MachinePlatform;
 import com.shipovskijkorp.ic2modernadapter.machine.MachineSpec;
+import com.shipovskijkorp.ic2modernadapter.menu.BlastFurnaceMenu;
 import com.shipovskijkorp.ic2modernadapter.menu.CannerMenu;
 import com.shipovskijkorp.ic2modernadapter.menu.MachineMenu;
 import com.shipovskijkorp.ic2modernadapter.menu.MetalFormerMenu;
@@ -52,6 +54,7 @@ public final class MenuScreenCatalog {
                     com.shipovskijkorp.ic2modernadapter.client.screen.StorageScreen::new);
     }
     public static void machines(ScreenRegistrar registrar) {
+        registrar.register(MachinePlatform.<BlastFurnaceMenu>menuType(MachineSpec.BLAST_FURNACE), BlastFurnaceScreen::new);
         registrar.register(MachinePlatform.upgradeFilterMenuType(), com.shipovskijkorp.ic2modernadapter.client.screen.UpgradeFilterScreen::new);
         registrar.register(MachinePlatform.magnetizerMenuType(), com.shipovskijkorp.ic2modernadapter.client.screen.MagnetizerScreen::new);
         registrar.register(MachinePlatform.<MachineMenu>menuType(MachineSpec.MACERATOR), MaceratorScreen::new);

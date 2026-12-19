@@ -11,7 +11,8 @@ public record LegacyMachineRecipeDefinition(
         int inputCount,
         List<Output> outputs,
         int fluidMb,
-        int heat) {
+        int heat,
+        int durationTicks) {
     public LegacyMachineRecipeDefinition(
             MachineSpec machine,
             String source,
@@ -29,6 +30,11 @@ public record LegacyMachineRecipeDefinition(
             List<Output> outputs,
             int fluidMb) {
         this(machine, source, input, inputCount, outputs, fluidMb, 0);
+    }
+
+    public LegacyMachineRecipeDefinition(MachineSpec machine, String source, String input, int inputCount,
+            List<Output> outputs, int fluidMb, int heat) {
+        this(machine, source, input, inputCount, outputs, fluidMb, heat, machine.operationTicks());
     }
 
     public LegacyMachineRecipeDefinition {
@@ -50,6 +56,9 @@ public record LegacyMachineRecipeDefinition(
         }
         if (fluidMb < 0) {
             throw new IllegalArgumentException("Invalid machine recipe fluid amount " + fluidMb + " in " + source);
+        }
+        if (durationTicks <= 0) {
+            throw new IllegalArgumentException("Invalid machine recipe duration " + durationTicks + " in " + source);
         }
         if (heat < 0) {
             throw new IllegalArgumentException("Invalid machine recipe heat " + heat + " in " + source);

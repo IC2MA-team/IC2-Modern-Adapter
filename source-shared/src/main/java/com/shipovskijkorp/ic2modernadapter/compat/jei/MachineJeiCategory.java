@@ -43,6 +43,9 @@ public final class MachineJeiCategory implements IRecipeCategory<LegacyMachineRe
     public static final RecipeType<LegacyMachineRecipeDefinition> THERMAL_CENTRIFUGE = RecipeType.create(
             "ic2ma", "thermal_centrifuge", LegacyMachineRecipeDefinition.class);
 
+    public static final RecipeType<LegacyMachineRecipeDefinition> BLAST_FURNACE = RecipeType.create(
+            "ic2ma", "blast_furnace", LegacyMachineRecipeDefinition.class);
+
     private static final ResourceLocation COMMON = Objects.requireNonNull(
             ResourceLocation.tryParse("ic2ma:textures/gui/common.png"));
     private static final ResourceLocation ORE_WASHING_GUI = Objects.requireNonNull(
@@ -96,6 +99,7 @@ public final class MachineJeiCategory implements IRecipeCategory<LegacyMachineRe
             case METAL_FORMER -> METAL_FORMER_EXTRUDING;
             case ORE_WASHING_PLANT -> ORE_WASHING_PLANT;
             case THERMAL_CENTRIFUGE -> THERMAL_CENTRIFUGE;
+            case BLAST_FURNACE -> BLAST_FURNACE;
             default -> MACERATOR;
         };
     }
@@ -149,6 +153,14 @@ public final class MachineJeiCategory implements IRecipeCategory<LegacyMachineRe
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, LegacyMachineRecipeDefinition recipe, IFocusGroup focuses) {
+        if (spec == MachineSpec.BLAST_FURNACE) {
+            builder.addSlot(RecipeIngredientRole.INPUT, 17, 7).addItemStacks(displayInputs(recipe));
+            List<ItemStack> outputs = displayOutputs(recipe);
+            for (int i = 0; i < Math.min(2, outputs.size()); i++) {
+                builder.addSlot(RecipeIngredientRole.OUTPUT, 113, 7 + i * 18).addItemStack(outputs.get(i));
+            }
+            return;
+        }
         if (spec == MachineSpec.ORE_WASHING_PLANT) {
             setOreWashingRecipe(builder, recipe);
             return;
@@ -174,6 +186,18 @@ public final class MachineJeiCategory implements IRecipeCategory<LegacyMachineRe
             GuiGraphics graphics,
             double mouseX,
             double mouseY) {
+        if (spec == MachineSpec.BLAST_FURNACE) {
+            drawSlot(graphics, 16, 6);
+            drawSlot(graphics, 112, 6);
+            drawSlot(graphics, 112, 24);
+            blitCommon(graphics, 57, 14, 160, 0, 32, 16);
+            blitCommon(graphics, 62, 14, 165, 16, animatedSize(22, recipe.durationTicks()), 15);
+            var font = net.minecraft.client.Minecraft.getInstance().font;
+            long air = (long) recipe.durationTicks() * recipe.fluidMb();
+            graphics.drawString(font, Component.translatable("ic2ma.blast_furnace.air")
+                    .append(": " + air + " mB"), 16, 49, 0x404040, false);
+            return;
+        }
         if (spec == MachineSpec.ORE_WASHING_PLANT) {
             drawOreWashingPlantFrame(graphics);
             return;

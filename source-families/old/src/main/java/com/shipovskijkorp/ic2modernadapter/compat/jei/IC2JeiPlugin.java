@@ -8,11 +8,13 @@ import com.shipovskijkorp.ic2modernadapter.client.screen.InductionFurnaceScreen;
 import com.shipovskijkorp.ic2modernadapter.client.screen.IronFurnaceScreen;
 import com.shipovskijkorp.ic2modernadapter.client.screen.MaceratorScreen;
 import com.shipovskijkorp.ic2modernadapter.client.screen.MetalFormerScreen;
+import com.shipovskijkorp.ic2modernadapter.client.screen.BlastFurnaceScreen;
 import com.shipovskijkorp.ic2modernadapter.client.screen.OreWashingPlantScreen;
 import com.shipovskijkorp.ic2modernadapter.client.screen.ThermalCentrifugeScreen;
 import com.shipovskijkorp.ic2modernadapter.client.screen.SolidCannerScreen;
 import com.shipovskijkorp.ic2modernadapter.machine.LegacyMachineRecipeRegistry;
 import com.shipovskijkorp.ic2modernadapter.machine.CannerRecipeRegistry;
+import com.shipovskijkorp.ic2modernadapter.menu.BlastFurnaceMenu;
 import com.shipovskijkorp.ic2modernadapter.machine.MachineSpec;
 import com.shipovskijkorp.ic2modernadapter.machine.MetalFormerMode;
 import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
@@ -70,7 +72,8 @@ public final class IC2JeiPlugin implements IModPlugin {
                 new MachineJeiCategory(MetalFormerMode.ROLLING, guiHelper),
                 new MachineJeiCategory(MetalFormerMode.CUTTING, guiHelper),
                 new MachineJeiCategory(MachineSpec.ORE_WASHING_PLANT, guiHelper),
-                new MachineJeiCategory(MachineSpec.THERMAL_CENTRIFUGE, guiHelper));
+                new MachineJeiCategory(MachineSpec.THERMAL_CENTRIFUGE, guiHelper),
+                new MachineJeiCategory(MachineSpec.BLAST_FURNACE, guiHelper));
     }
 
     @Override
@@ -92,6 +95,8 @@ public final class IC2JeiPlugin implements IModPlugin {
                 MachineJeiCategory.ORE_WASHING_PLANT);
         registration.addRecipeClickArea(ThermalCentrifugeScreen.class, 84, 25, 3, 28,
                 MachineJeiCategory.THERMAL_CENTRIFUGE);
+        registration.addRecipeClickArea(BlastFurnaceScreen.class, BlastFurnaceMenu.ARROW_X, BlastFurnaceMenu.ARROW_Y,
+                BlastFurnaceMenu.ARROW_W, BlastFurnaceMenu.ARROW_H, MachineJeiCategory.BLAST_FURNACE);
         registration.addRecipeClickArea(IronFurnaceScreen.class, 80, 35, 22, 15, RecipeTypes.SMELTING);
         registration.addRecipeClickArea(ElectricFurnaceScreen.class, 80, 35, 22, 15, RecipeTypes.SMELTING);
         registration.addRecipeClickArea(InductionFurnaceScreen.class, 81, 35, 22, 15, RecipeTypes.SMELTING);
@@ -152,6 +157,8 @@ public final class IC2JeiPlugin implements IModPlugin {
         registration.addRecipes(
                 MachineJeiCategory.THERMAL_CENTRIFUGE,
                 LegacyMachineRecipeRegistry.recipes(MachineSpec.THERMAL_CENTRIFUGE));
+        registration.addRecipes(MachineJeiCategory.BLAST_FURNACE,
+                LegacyMachineRecipeRegistry.recipes(MachineSpec.BLAST_FURNACE));
     }
 
     @Override
@@ -175,5 +182,6 @@ public final class IC2JeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(IC2Stacks.create(MachineSpec.METAL_FORMER.contentPath()), MachineJeiCategory.METAL_FORMER_CUTTING);
         registration.addRecipeCatalyst(IC2Stacks.create(MachineSpec.ORE_WASHING_PLANT.contentPath()), MachineJeiCategory.ORE_WASHING_PLANT);
         registration.addRecipeCatalyst(IC2Stacks.create(MachineSpec.THERMAL_CENTRIFUGE.contentPath()), MachineJeiCategory.THERMAL_CENTRIFUGE);
+        registration.addRecipeCatalyst(IC2Stacks.create(MachineSpec.BLAST_FURNACE.contentPath()), MachineJeiCategory.BLAST_FURNACE);
     }
 }

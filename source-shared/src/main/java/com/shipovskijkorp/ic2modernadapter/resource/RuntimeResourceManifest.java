@@ -16,7 +16,7 @@ final class RuntimeResourceManifest {
             "config/shaped_recipes.ini", "config/shapeless_recipes.ini", "config/furnace.ini",
             "config/macerator.ini", "config/compressor.ini", "config/extractor.ini",
             "config/metal_former_extruding.ini", "config/metal_former_rolling.ini",
-            "config/metal_former_cutting.ini", "config/ore_washer.ini", "config/thermal_centrifuge.ini");
+            "config/metal_former_cutting.ini", "config/ore_washer.ini", "config/thermal_centrifuge.ini", "config/blast_furnace.ini");
     private static final Set<String> BLOCKSTATE_INPUTS = LEGACY_BLOCKSTATES.stream()
             .map(name -> "blockstates/" + name + ".json").collect(Collectors.toUnmodifiableSet());
     private static final Set<String> GUI_ALIASES = Set.of("guisolardestiller.png", "guifluidheatgenerator.png", "guisolidheatgenerator.png",

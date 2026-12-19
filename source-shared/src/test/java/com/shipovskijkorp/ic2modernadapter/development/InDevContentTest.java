@@ -17,7 +17,7 @@ class InDevContentTest {
                 "generator", "geo_generator", "semifluid_generator", "rt_generator", "solar_generator", "creative_generator",
                 "lv_transformer", "mv_transformer", "hv_transformer", "ev_transformer", "compressor", "extractor", "macerator", "iron_furnace",
                 "electric_furnace", "induction_furnace", "canner", "solid_canner",
-                "metal_former", "ore_washing_plant", "centrifuge", "batbox", "cesu", "mfe", "mfsu",
+                "metal_former", "ore_washing_plant", "blast_furnace", "centrifuge", "batbox", "cesu", "mfe", "mfsu",
                 "chargepad_batbox", "chargepad_cesu", "chargepad_mfe", "chargepad_mfsu",
                 "nuclear_reactor", "reactor_chamber", "reactor_access_hatch", "reactor_fluid_port",
                 "reactor_redstone_port", "luminator", "reinforced_glass", "foam", "reinforced_foam")) {

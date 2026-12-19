@@ -50,12 +50,17 @@ public final class LegacyMachineRecipeParser {
             List<LegacyMachineRecipeDefinition.Output> outputs = new ArrayList<>();
             int fluidMb = 0;
             int heat = 0;
+            int duration = machine.operationTicks();
             for (String rawOutput : splitOutputs(outputText)) {
                 String token = rawOutput.trim();
                 if (token.isEmpty()) {
                     continue;
                 }
-                if (parseFluidAmount && token.startsWith("@fluid:")) {
+                if (machine == MachineSpec.BLAST_FURNACE && token.startsWith("@duration:")) {
+                    duration = parseIntAttribute(token, "@duration:", "Invalid duration", logicalLine, rawLine);
+                    continue;
+                }
+                if ((parseFluidAmount || machine == MachineSpec.BLAST_FURNACE) && token.startsWith("@fluid:")) {
                     fluidMb = parseIntAttribute(token, "@fluid:", "Invalid fluid amount", logicalLine, rawLine);
                     continue;
                 }
@@ -78,7 +83,8 @@ public final class LegacyMachineRecipeParser {
                     input.count(),
                     outputs,
                     fluidMb,
-                    heat));
+                    heat,
+                    duration));
         }
         return List.copyOf(result);
     }

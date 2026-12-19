@@ -4,6 +4,7 @@ import com.shipovskijkorp.ic2modernadapter.platform.registry.RegistryBinder;
 import com.shipovskijkorp.ic2modernadapter.platform.registry.MenuRegistrar;
 import java.util.function.Supplier;
 import com.shipovskijkorp.ic2modernadapter.platform.events.PlatformEvents;
+import com.shipovskijkorp.ic2modernadapter.menu.BlastFurnaceMenu;
 import com.shipovskijkorp.ic2modernadapter.menu.MachineMenu;
 import com.shipovskijkorp.ic2modernadapter.menu.CannerMenu;
 import com.shipovskijkorp.ic2modernadapter.menu.SolidCannerMenu;
@@ -45,14 +46,20 @@ public final class MachinePlatform {
             "thermal_centrifuge",
             (id, inventory) -> new ThermalCentrifugeMenu(menuType(MachineSpec.THERMAL_CENTRIFUGE), id, inventory));
 
+    private static final Supplier<MenuType<BlastFurnaceMenu>> BLAST_FURNACE_MENU = MENUS.register(
+            AbstractBlastFurnaceBlockEntity.PATH,
+            (id, inventory) -> new BlastFurnaceMenu(menuType(MachineSpec.BLAST_FURNACE), id, inventory));
+
     public static void register(RegistryBinder binder) {
         MENUS.bind(binder);
-        PlatformEvents.onBlockMenu(be -> be instanceof AbstractElectricMachineBlockEntity machine ? machine
+        PlatformEvents.onBlockMenu(be -> be instanceof AbstractBlastFurnaceBlockEntity blastFurnace ? blastFurnace
+                : be instanceof AbstractElectricMachineBlockEntity machine ? machine
                 : be instanceof com.shipovskijkorp.ic2modernadapter.magnetizer.AbstractMagnetizerBlockEntity magnetizer ? magnetizer : null);
     }
 
     @SuppressWarnings("unchecked")
     public static <T extends net.minecraft.world.inventory.AbstractContainerMenu> MenuType<T> menuType(MachineSpec spec) {
+        if (spec == MachineSpec.BLAST_FURNACE) return (MenuType<T>) BLAST_FURNACE_MENU.get();
         if (spec == MachineSpec.RECYCLER) return (MenuType<T>) RECYCLER_MENU.get();
         if (spec == MachineSpec.FLUID_BOTTLER) return (MenuType<T>) BOTTLER_MENU.get();
         if (spec == MachineSpec.COMPRESSOR) {

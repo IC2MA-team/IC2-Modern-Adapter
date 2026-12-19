@@ -15,7 +15,8 @@ public enum MachineSpec {
     SOLID_CANNER("solid_canner", 2L, 200, 400L, 1, ProgressStyle.CANNING, Kind.SOLID_CANNER),
     THERMAL_CENTRIFUGE("centrifuge", 48L, 500, 10_000L, 2, ProgressStyle.CENTRIFUGE, Kind.THERMAL_CENTRIFUGE),
     RECYCLER("recycler", 1L, 45, 45L, 1, ProgressStyle.RECYCLER, Kind.RECYCLER),
-    FLUID_BOTTLER("fluid_bottler", 2L, 100, 200L, 1, ProgressStyle.CANNING, Kind.FLUID_BOTTLER);
+    FLUID_BOTTLER("fluid_bottler", 2L, 100, 200L, 1, ProgressStyle.CANNING, Kind.FLUID_BOTTLER),
+    BLAST_FURNACE("blast_furnace", 0L, 6_000, 0L, 0, ProgressStyle.CANNING, Kind.BLAST_FURNACE);
 
     private final String blockEntityPath;
     private final long euPerTick;
@@ -119,6 +120,7 @@ public enum MachineSpec {
         CANNER,
         SOLID_CANNER,
         RECYCLER,
-        FLUID_BOTTLER
+        FLUID_BOTTLER,
+        BLAST_FURNACE
     }
 }

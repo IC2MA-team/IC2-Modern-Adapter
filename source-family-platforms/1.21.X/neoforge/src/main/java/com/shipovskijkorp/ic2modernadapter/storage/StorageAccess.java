@@ -12,7 +12,7 @@ public final class StorageAccess {
     private StorageAccess() {}
     public static void register(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, IC2ContentRegistries.blockEntityType("fluid_bottler").get(), (be,side) -> be instanceof com.shipovskijkorp.ic2modernadapter.machine.AbstractFluidBottlerBlockEntity b && !b.isRemoved() ? new StorageFluidHandler(b) : null);
-        for(String id:new String[]{"canner","ore_washing_plant"})
+        for(String id:new String[]{"canner","ore_washing_plant","blast_furnace"})
             event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,IC2ContentRegistries.blockEntityType(id).get(),(be,side) ->
                     be instanceof com.shipovskijkorp.ic2modernadapter.upgrade.MachineFluidPorts machine && !be.isRemoved() ? new StorageFluidHandler(machine.fluidPorts()) : null);
         for (String id : com.shipovskijkorp.ic2modernadapter.upgrade.MachineAutomation.PROCESSING_IDS)

@@ -31,6 +31,10 @@ Place a machine with its front or output toward you. Its allowed directions vary
 
 With the new wrench, use the attack key to harvest a machine intact. Use the aim grid to set its front without picking it up: the center selects the near face, an edge selects the adjacent face, and a corner selects the far face.
 
+### Blast Furnace
+
+Face a heat generator's output and the Blast Furnace's heat input toward each other. Insert iron or apply redstone to start heating. Compress empty fluid cells in the Compressor, then load the air cells into the furnace (or pipe compressed air into its tank). Once hot, the furnace uses 6,000 mB of air over five minutes at 20 TPS to turn one iron input into steel and slag.
+
 ## Configured targets
 
 | Minecraft | Mod loaders | Java |
