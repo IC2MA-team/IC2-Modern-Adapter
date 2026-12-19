@@ -1,5 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.content.item.armor;
 
+import com.shipovskijkorp.ic2modernadapter.content.item.tool.WrenchAction;
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuElectricItemSpec;
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuItemManager;
 import com.shipovskijkorp.ic2modernadapter.mixin.QuantumFlightConnectionAccessor;
@@ -18,7 +19,16 @@ public final class QuantumMotion {
     private static final int HELD = JUMP | FORWARD | BOOST | SNEAK | LIFT_SLOW;
     private static final WeakHashMap<Player, WearableControlSession> SERVER = new WeakHashMap<>();
     private static final WeakHashMap<Player, WearableControlSession> CLIENT = new WeakHashMap<>();
+    private record WrenchInput(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension, long tick) {}
+    private static final WeakHashMap<Player, WrenchInput> WRENCH_INPUT = new WeakHashMap<>();
     private QuantumMotion() {}
+
+    public static boolean wrenchAltHeld(Player player) {
+        var input = WRENCH_INPUT.get(player);
+        if (input == null || !WrenchAction.held(player) || !input.dimension().equals(player.level().dimension())) return false;
+        long age = player.level().getGameTime() - input.tick();
+        return age >= 0 && age <= 8;
+    }
 
     public static boolean wearsQuantum(Player player) {
         return SuitArmor.quantum(player.getItemBySlot(EquipmentSlot.HEAD))
@@ -60,6 +70,12 @@ public final class QuantumMotion {
     /** Payload contains only key flags, never a stack, player id, velocity or charge. */
     public static void receive(ServerPlayer player, int flags) {
         if ((flags & ~(HELD | HOVER_TOGGLE | HUD_TOGGLE)) != 0 || !player.isAlive()) return;
+        // Wrench input does not make the player eligible for wearable motion.
+        if ((flags & LIFT_SLOW) != 0 && !player.isSpectator() && WrenchAction.held(player)) {
+            WRENCH_INPUT.put(player, new WrenchInput(player.level().dimension(), player.level().getGameTime()));
+        } else {
+            WRENCH_INPUT.remove(player);
+        }
         if (!usesControls(player)) { SERVER.remove(player); return; }
         WearableControlSession state = SERVER.computeIfAbsent(player, p -> new WearableControlSession());
         state.recordInput(flags & HELD, player.level().getGameTime());

@@ -91,12 +91,6 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
         return "generator".equals(path(state));
     }
 
-    public static boolean isHorizontalGenerator(BlockState state) {
-        var power = PowerUnitSpec.from(state);
-        return isGenerator(state) || (power != null && !power.transformer() && power != PowerUnitSpec.CREATIVE
-                && !power.utility() && (!power.kineticBranch() || power.rotor() || power == PowerUnitSpec.BOILER || power == PowerUnitSpec.CONDENSER));
-    }
-
     public static boolean isEuStorage(BlockState state) {
         return EuStorageSpec.isStorage(state);
     }

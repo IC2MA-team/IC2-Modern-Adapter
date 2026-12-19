@@ -45,6 +45,24 @@ public final class ReactorStructure {
         }
         return found;
     }
+    public static boolean canPlaceChamber(Level level, BlockPos pos) {
+        return hasSingleChamberCore(side -> {
+            BlockPos neighbor = pos.relative(side);
+            return level.hasChunkAt(neighbor) && isCore(level.getBlockState(neighbor));
+        });
+    }
+
+    static boolean hasSingleChamberCore(java.util.function.Predicate<Direction> neighborIsCore) {
+        boolean found = false;
+        for (Direction side : Direction.values()) {
+            if (neighborIsCore.test(side)) {
+                if (found) return false;
+                found = true;
+            }
+        }
+        return found;
+    }
+
     public static List<BlockPos> chambers(Level level, BlockPos center) {
         List<BlockPos> result = new ArrayList<>(6);
         for (Direction direction : Direction.values()) {

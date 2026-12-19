@@ -4,11 +4,9 @@ import com.shipovskijkorp.ic2modernadapter.content.block.MachineFacingBlock;
 import java.util.List;
 import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -25,9 +23,6 @@ public final class StorageBlock extends MachineFacingBlock implements EntityBloc
         super(properties, spec.id); this.spec = spec; this.factory = factory;
     }
     public StorageSpec spec() { return spec; }
-    @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, spec.box() ? Direction.NORTH : context.getHorizontalDirection().getOpposite());
-    }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return factory.apply(pos, state); }
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide() || spec != StorageSpec.TANK ? null : (l,p,s,be) -> {

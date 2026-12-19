@@ -25,6 +25,10 @@ Provide the required archive separately on the client and dedicated server for m
 
 Optional read-only preflight (requires Python 3.11+): `python scripts/check-installation.py --instance /path/to/instance`. This checks the supported original archive and its placement, not loader or gameplay compatibility.
 
+## Machine controls
+
+Place a machine with its front or output toward you. Its allowed directions vary by machine; wall-mounted equipment instead uses the supporting face. A wrench selects the clicked face, or the opposite face while sneaking. Hold Left Alt (the configurable alternate key) to turn around the clicked axis instead.
+
 ## Configured targets
 
 | Minecraft | Mod loaders | Java |

@@ -2,6 +2,7 @@ package com.shipovskijkorp.ic2modernadapter.client;
 
 import com.shipovskijkorp.ic2modernadapter.content.item.armor.NightVisionModule;
 import com.shipovskijkorp.ic2modernadapter.content.item.armor.QuantumMotion;
+import com.shipovskijkorp.ic2modernadapter.content.item.tool.WrenchAction;
 import java.util.function.IntConsumer;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -29,8 +30,9 @@ public final class QuantumClientControls {
         hover |= combo && !previousCombo;
         previousCombo = combo;
         if (!QuantumMotion.usesControls(client.player)) {
-            if (sending) send.accept(0);
-            sending = false;
+            boolean wrenchAlt = client.screen == null && LIFT_SLOW.isDown() && WrenchAction.held(client.player);
+            if (wrenchAlt || sending) send.accept(wrenchAlt ? QuantumMotion.LIFT_SLOW : 0);
+            sending = wrenchAlt;
             QuantumMotion.clientTick(client.player, 0);
             JetpackAudio.update(client);
             return;

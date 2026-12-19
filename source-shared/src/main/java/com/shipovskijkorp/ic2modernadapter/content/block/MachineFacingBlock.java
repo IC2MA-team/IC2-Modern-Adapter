@@ -1,7 +1,7 @@
 package com.shipovskijkorp.ic2modernadapter.content.block;
 
-import com.shipovskijkorp.ic2modernadapter.furnace.FurnaceSpec;
-import com.shipovskijkorp.ic2modernadapter.machine.MachineSpec;
+import com.shipovskijkorp.ic2modernadapter.luminator.AbstractLuminatorBlockEntity;
+import com.shipovskijkorp.ic2modernadapter.reactor.ReactorStructure;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
@@ -29,25 +29,25 @@ public class MachineFacingBlock extends Block {
     }
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        String path = contentPath;
-        Direction facing = MachineCarrierBlock.isHorizontalGenerator(defaultBlockState()) || "solar_distiller".equals(path) || "nuclear_reactor".equals(path) || "magnetizer".equals(path) || "tesla_coil".equals(path) || MachineSpec.fromBlockEntityPath(path) != null || FurnaceSpec.fromBlockEntityPath(path) != null
-                ? context.getHorizontalDirection().getOpposite()
-                : context.getNearestLookingDirection().getOpposite();
-        if ("luminator".equals(path)) {
-            facing = context.getClickedFace();
-            if (!com.shipovskijkorp.ic2modernadapter.luminator.AbstractLuminatorBlockEntity.validSupport(context.getLevel(), context.getClickedPos(), facing)) return null;
+        var player = context.getPlayer();
+        Direction facing = MachineFacingRules.forPath(contentPath)
+                .placement(player == null ? null : player.getLookAngle(), context.getClickedFace());
+        if ("luminator".equals(contentPath)
+                && !AbstractLuminatorBlockEntity.validSupport(context.getLevel(), context.getClickedPos(), facing)) {
+            return null;
         }
-        var storage = com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageSpec.fromBlockEntityPath(path);
-        if (storage != null && storage.isChargepad() && facing == Direction.UP) facing = Direction.DOWN;
-        return defaultBlockState()
-                .setValue(FACING, facing)
-                .setValue(ACTIVE, false);
+        if ("reactor_chamber".equals(contentPath)
+                && !ReactorStructure.canPlaceChamber(context.getLevel(), context.getClickedPos())) {
+            return null;
+        }
+        return defaultBlockState().setValue(FACING, facing).setValue(ACTIVE, false);
     }
 
 
     @Override
     public BlockState rotate(BlockState state, Rotation rotation) {
-        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+        Direction rotated = rotation.rotate(state.getValue(FACING));
+        return MachineFacingRules.forPath(contentPath).supports(rotated) ? state.setValue(FACING, rotated) : state;
     }
 
     @Override

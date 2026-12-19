@@ -3,7 +3,8 @@ package com.shipovskijkorp.ic2modernadapter.content.item.tool;
 import com.shipovskijkorp.ic2modernadapter.content.block.MachineCarrierBlock;
 import com.shipovskijkorp.ic2modernadapter.content.block.MachineFacingBlock;
 import com.shipovskijkorp.ic2modernadapter.energy.storage.AbstractEuStorageBlockEntity;
-import com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageSpec;
+import com.shipovskijkorp.ic2modernadapter.content.block.MachineFacingRules;
+import com.shipovskijkorp.ic2modernadapter.content.item.armor.QuantumMotion;
 import com.shipovskijkorp.ic2modernadapter.explosive.ExplosiveBlockBase;
 import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import net.minecraft.core.BlockPos;
@@ -21,6 +22,12 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 public final class WrenchAction {
     public enum Result { NOTHING, ROTATED, REMOVED }
     private WrenchAction() {}
+    public static boolean isWrench(ItemStack stack) {
+        return stack.getItem() instanceof ClassicWrenchItem || stack.getItem() instanceof ElectricWrenchItem;
+    }
+    public static boolean held(Player player) {
+        return isWrench(player.getMainHandItem()) || isWrench(player.getOffhandItem());
+    }
     public static boolean target(BlockState state) {
         return (state.getBlock() instanceof MachineCarrierBlock
                 && com.shipovskijkorp.ic2modernadapter.power.PowerUnitSpec.from(state) != com.shipovskijkorp.ic2modernadapter.power.PowerUnitSpec.CREATIVE)
@@ -39,7 +46,9 @@ public final class WrenchAction {
         if (player == null || !player.mayBuild() || !level.mayInteract(player, pos) || !player.mayUseItemAt(pos, ctx.getClickedFace(), ctx.getItemInHand())) return Result.NOTHING;
         BlockState state = level.getBlockState(pos);
         if (level.isClientSide()) return target(state) ? Result.ROTATED : Result.NOTHING;
-        Direction facing = player.isShiftKeyDown() ? ctx.getClickedFace().getOpposite() : ctx.getClickedFace();
+        Direction clicked = ctx.getClickedFace();
+        boolean sneaking = player.isShiftKeyDown();
+        Direction facing = sneaking ? clicked.getOpposite() : clicked;
         // Neither original explosive supports wrench rotation. Removing ITNT with the wrench
         // goes through the same ignition path as mining; removing a placed Nuke returns its contents.
         if (state.getBlock() instanceof ExplosiveBlockBase explosive) {
@@ -56,8 +65,12 @@ public final class WrenchAction {
         }
         if (state.getBlock() instanceof com.shipovskijkorp.ic2modernadapter.storage.StorageBlock block) {
             if (!target(state)) return Result.NOTHING;
-            if (!block.spec().box() && facing.getAxis().isHorizontal() && state.getValue(MachineFacingBlock.FACING) != facing)
-                return level.setBlock(pos,state.setValue(MachineFacingBlock.FACING,facing),Block.UPDATE_ALL) ? Result.ROTATED : Result.NOTHING;
+            Direction old = state.getValue(MachineFacingBlock.FACING);
+            Direction wanted = MachineFacingRules.wrenchFacing(old, clicked, sneaking, QuantumMotion.wrenchAltHeld(player));
+            if (old != wanted && MachineFacingRules.forPath(block.contentPath()).supportsWrench(wanted)) {
+                return level.setBlock(pos, state.setValue(MachineFacingBlock.FACING, wanted), Block.UPDATE_ALL)
+                        ? Result.ROTATED : Result.NOTHING;
+            }
             if (!remove || !(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)
                     || !ToolInteractionPlatform.mayDismantle(serverPlayer,pos,state)) return Result.NOTHING;
             ItemStack drop = level.getBlockEntity(pos) instanceof com.shipovskijkorp.ic2modernadapter.storage.StorageEntityBase storage
@@ -68,16 +81,16 @@ public final class WrenchAction {
         }
         if (state.getBlock() instanceof MachineCarrierBlock && state.hasProperty(MachineFacingBlock.FACING)) {
             if (!target(state)) return Result.NOTHING;
+            Direction old = state.getValue(MachineFacingBlock.FACING);
+            Direction wanted = MachineFacingRules.wrenchFacing(old, clicked, sneaking, QuantumMotion.wrenchAltHeld(player));
             if (level.getBlockEntity(pos) instanceof com.shipovskijkorp.ic2modernadapter.luminator.AbstractLuminatorBlockEntity lamp) {
+                if (old == wanted) return Result.NOTHING;
                 lamp.toggleRedstone();
                 return Result.ROTATED;
             }
-            Direction old = state.getValue(MachineFacingBlock.FACING);
-            EuStorageSpec storage = EuStorageSpec.fromBlockState(state);
-            boolean horizontal = "solar_distiller".equals(MachineFacingBlock.path(state)) || "magnetizer".equals(MachineFacingBlock.path(state)) || "tesla_coil".equals(MachineFacingBlock.path(state)) || MachineCarrierBlock.isHorizontalGenerator(state) || MachineCarrierBlock.isImplementedFurnace(state)
-                    || com.shipovskijkorp.ic2modernadapter.machine.MachineSpec.fromBlockState(state) != null;
-            boolean supported = (!horizontal || facing.getAxis().isHorizontal()) && (storage == null || !storage.isChargepad() || facing != Direction.UP);
-            if (old != facing && supported && level.setBlock(pos, state.setValue(MachineFacingBlock.FACING, facing), Block.UPDATE_ALL)) {
+            if (old != wanted && MachineFacingRules.forPath(MachineFacingBlock.path(state)).supportsWrench(wanted)) {
+                if (!level.setBlock(pos, state.setValue(MachineFacingBlock.FACING, wanted), Block.UPDATE_ALL))
+                    return Result.NOTHING;
                 com.shipovskijkorp.ic2modernadapter.energy.net.EuNetwork.invalidate(level,pos);
                 return Result.ROTATED;
             }
