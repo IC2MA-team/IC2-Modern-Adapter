@@ -100,13 +100,7 @@ if ($generation -eq '1.21.X') {
     if ($newerHome) { $gradleHome = $newerHome; $gradleJava = 25 }
 }
 
-$originalDirectory = Join-Path $runDirectory 'ic2-original'
-New-Item -ItemType Directory -Force -Path $originalDirectory | Out-Null
-$archives = @(Get-ChildItem -LiteralPath $originalDirectory -File | Where-Object { $_.Extension -in @('.jar', '.zip') })
-if ($archives.Count -eq 0) {
-    throw "Missing original IC2 archive. Place the unmodified industrialcraft-2-2.8.222-ex112.jar in '$originalDirectory', not in mods/. Then run again."
-}
-
+# Let the client show the installation screen when the original archive is unavailable.
 $oldJavaHome = [Environment]::GetEnvironmentVariable('JAVA_HOME', 'Process')
 $oldPath = [Environment]::GetEnvironmentVariable('PATH', 'Process')
 $toolchainPaths = @($gameHome, $gradleHome) | Select-Object -Unique
