@@ -37,6 +37,8 @@ Face a heat generator's output and the Blast Furnace's heat input toward each ot
 
 The Personal Safe has 54 slots and is claimed when first opened. Only the owner and server operators can access it. Empty it before removing it with an ordinary or electric wrench; hoppers cannot move its contents.
 
+See the [liquid reactor setup](docs/LIQUID_REACTOR.md) for a closed coolant loop and both ways to turn its heat into EU.
+
 ## Configured targets
 
 | Minecraft | Mod loaders | Java |

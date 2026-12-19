@@ -13,6 +13,10 @@ public record PowerFuel(int energyPerMb, int rate) {
         if (spec==PowerUnitSpec.STIRLING_KU) return KineticUnit.huPerMb(fluid)>0?new PowerFuel(0,0):null;
         if (spec==PowerUnitSpec.BOILER) return fluid==Fluids.WATER||fluid==KineticUnit.fluid("distilled_water")?new PowerFuel(0,0):null;
         if (spec == PowerUnitSpec.SOLAR_DISTILLER) return fluid == Fluids.WATER ? new PowerFuel(0,0) : null;
+        if (spec == PowerUnitSpec.LIQUID_EXCHANGER) {
+            var id = BuiltInRegistries.FLUID.getKey(fluid);
+            return id != null && LiquidHeatExchange.recipe(id.toString()) != null ? new PowerFuel(0, 0) : null;
+        }
         if (spec == PowerUnitSpec.FLUID_HEAT) return UtilityRules.fluidHeat(BuiltInRegistries.FLUID.getKey(fluid).toString()) != null ? new PowerFuel(0,0) : null;
         if (spec != PowerUnitSpec.SEMIFLUID) return null;
         var id = BuiltInRegistries.FLUID.getKey(fluid);

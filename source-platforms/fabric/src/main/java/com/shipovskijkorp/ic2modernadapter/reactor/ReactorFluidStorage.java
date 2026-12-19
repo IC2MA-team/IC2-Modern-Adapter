@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
 import com.shipovskijkorp.ic2modernadapter.registry.IC2ContentRegistries;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import java.util.Iterator;
 import java.util.List;
 
@@ -21,8 +22,8 @@ public final class ReactorFluidStorage extends SnapshotParticipant<ReactorBlockE
     public static void register() {
         for (String path : new String[]{"nuclear_reactor","reactor_chamber","reactor_fluid_port"}) {
             FluidStorage.SIDED.registerForBlockEntity((be,side) -> {
-                var r = ReactorFluidAccess.resolve(be);
-                return r instanceof ReactorBlockEntity reactor ? reactor.fluidStorage() : null;
+                if (be instanceof ReactorBlockEntity reactor) return reactor.fluidStorage();
+                return new PortStorage(be);
             }, IC2ContentRegistries.blockEntityType(path).get());
         }
     }
@@ -48,6 +49,65 @@ public final class ReactorFluidStorage extends SnapshotParticipant<ReactorBlockE
     @Override protected ReactorBlockEntityBase.TankSnapshot createSnapshot() { return core.tankSnapshot(); }
     @Override protected void readSnapshot(ReactorBlockEntityBase.TankSnapshot snapshot) { core.restoreTanks(snapshot); }
     @Override protected void onFinalCommit() { core.setChanged(); }
+    /** A cached lookup must represent its port, not keep a detached route to the old core. */
+    private static final class PortStorage implements Storage<FluidVariant> {
+        private final BlockEntity port;
+        private final StorageView<FluidVariant> input = new PortTankView(false), output = new PortTankView(true);
+
+        private PortStorage(BlockEntity port) { this.port = port; }
+
+        private ReactorFluidStorage connected() {
+            if (port.isRemoved() || port.getLevel() == null || !port.getLevel().hasChunkAt(port.getBlockPos())
+                    || port.getLevel().getBlockEntity(port.getBlockPos()) != port) return null;
+            var target = ReactorFluidAccess.resolve(port);
+            return target instanceof ReactorBlockEntity reactor ? reactor.fluidStorage() : null;
+        }
+
+        @Override public long insert(FluidVariant resource, long amount, TransactionContext tx) {
+            var storage = connected();
+            return storage == null ? 0 : storage.insert(resource, amount, tx);
+        }
+
+        @Override public long extract(FluidVariant resource, long amount, TransactionContext tx) {
+            var storage = connected();
+            return storage == null ? 0 : storage.extract(resource, amount, tx);
+        }
+
+        @Override public Iterator<StorageView<FluidVariant>> iterator() { return List.of(input, output).iterator(); }
+
+        private final class PortTankView implements StorageView<FluidVariant> {
+            private final boolean hot;
+
+            private PortTankView(boolean hot) { this.hot = hot; }
+
+            private StorageView<FluidVariant> target() {
+                var storage = connected();
+                return storage == null ? null : hot ? storage.output : storage.input;
+            }
+
+            @Override public boolean isResourceBlank() { return getAmount() == 0; }
+
+            @Override public FluidVariant getResource() {
+                var view = target();
+                return view == null ? FluidVariant.blank() : view.getResource();
+            }
+
+            @Override public long getAmount() {
+                var view = target();
+                return view == null ? 0 : view.getAmount();
+            }
+
+            @Override public long getCapacity() {
+                var view = target();
+                return view == null ? 0 : view.getCapacity();
+            }
+
+            @Override public long extract(FluidVariant resource, long amount, TransactionContext tx) {
+                return hot ? PortStorage.this.extract(resource, amount, tx) : 0;
+            }
+        }
+    }
+
     private final class TankView implements StorageView<FluidVariant> {
         private final boolean hot;
         private TankView(boolean hot) { this.hot = hot; }

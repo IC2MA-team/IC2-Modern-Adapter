@@ -447,6 +447,7 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
         return spec == PowerUnitSpec.WATER ? fuel.fluid == Fluids.WATER && fuel.amount > 0 : PowerFuel.forFluid(spec, fuel.fluid) != null;
     }
     public static int slotLimit(PowerUnitSpec spec,int slot) {
+        if (spec == PowerUnitSpec.LIQUID_EXCHANGER && slot >= LiquidHeatExchange.CONDUCTOR_START) return 1;
         if(spec.utility()) return spec==PowerUnitSpec.RT_HEAT?1:64;
         if(spec.kineticBranch()) return switch(spec) {
             case STIRLING_KU -> 64;
@@ -493,12 +494,21 @@ public abstract class PowerUnitBlockEntityBase extends BlockEntity implements IE
     @Override public void clearContent() { for (int i=0;i<items.size();i++) items.set(i,ItemStack.EMPTY); setChanged(); }
     @Override public boolean canPlaceItem(int slot, ItemStack stack) { return accepts(spec, slot, stack); }
     @Override public int[] getSlotsForFace(Direction side) {
+        if (spec == PowerUnitSpec.LIQUID_EXCHANGER) {
+            // Directions are preferences only when two I/O slot classes accept the same
+            // resource. These inputs are disjoint, and the upgrade slots are manual-only.
+            return java.util.stream.IntStream.range(0, items.size())
+                    .filter(i -> i < LiquidHeatExchange.UPGRADE_START || i >= LiquidHeatExchange.UPGRADE_END)
+                    .toArray();
+        }
         if (spec == PowerUnitSpec.WATER) return new int[]{0}; // original watermillAutomation=false
         // The extra historical distiller slots are only retained for save migration.
         if (spec == PowerUnitSpec.SOLAR_DISTILLER) return new int[]{0,1,2,3,4,5};
         return java.util.stream.IntStream.range(0, items.size()).toArray();
     }
     @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) {
+        if (spec == PowerUnitSpec.LIQUID_EXCHANGER && slot >= LiquidHeatExchange.UPGRADE_START
+                && slot < LiquidHeatExchange.UPGRADE_END) return false;
         if(spec.utility()) return accepts(spec,slot,stack) && items.get(slot).getCount()<slotLimit(spec,slot);
         if(spec.kineticBranch()) {
             if(!accepts(spec,slot,stack) || items.get(slot).getCount()>=slotLimit(spec,slot)) return false;

@@ -38,6 +38,18 @@ class HeatGeneratorMenuLayoutTest {
         assertEquals(positions, PowerUnitMenu.positions(PowerUnitSpec.ELECTRIC_HEAT));
     }
 
+    @Test void liquidExchangerAlignsItsTanksConductorsAndUpgradeSlots() {
+        var spec = PowerUnitSpec.LIQUID_EXCHANGER;
+        assertEquals(204, PowerUnitMenu.screenHeight(spec));
+        assertEquals(122, PowerUnitMenu.inventoryY(spec));
+        List<PowerUnitMenu.Position> positions = new ArrayList<>(List.of(
+                new PowerUnitMenu.Position(0,8,103), new PowerUnitMenu.Position(1,26,103),
+                new PowerUnitMenu.Position(2,134,103), new PowerUnitMenu.Position(3,152,103)));
+        for (int i = 0; i < 3; i++) positions.add(new PowerUnitMenu.Position(4+i,62+i*18,103));
+        for (int i = 0; i < 10; i++) positions.add(new PowerUnitMenu.Position(7+i,46+i%5*17,50+i/5*22));
+        assertEquals(positions, PowerUnitMenu.positions(spec));
+    }
+
     @Test void stirlingElectricGeneratorHasOnlyPlayerInventory() {
         assertEquals(166, PowerUnitMenu.screenHeight(PowerUnitSpec.STIRLING_EU));
         assertEquals(84, PowerUnitMenu.inventoryY(PowerUnitSpec.STIRLING_EU));

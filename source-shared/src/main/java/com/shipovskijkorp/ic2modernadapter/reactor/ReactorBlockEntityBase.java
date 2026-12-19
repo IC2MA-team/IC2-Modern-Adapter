@@ -1,13 +1,15 @@
 package com.shipovskijkorp.ic2modernadapter.reactor;
 
 import com.shipovskijkorp.ic2modernadapter.content.block.MachineFacingBlock;
+import com.shipovskijkorp.ic2modernadapter.config.GeneralConfig;
 import com.shipovskijkorp.ic2modernadapter.energy.api.IEuEnergyStorage;
 import com.shipovskijkorp.ic2modernadapter.energy.net.EuNetwork;
 import com.shipovskijkorp.ic2modernadapter.energy.util.EuUtil;
 import com.shipovskijkorp.ic2modernadapter.machine.CannerFluidContainers;
 import com.shipovskijkorp.ic2modernadapter.machine.Ic2FluidKind;
 import com.shipovskijkorp.ic2modernadapter.menu.ReactorMenu;
-import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
+import com.shipovskijkorp.ic2modernadapter.content.item.armor.ArmorVersionSupport;
+import com.shipovskijkorp.ic2modernadapter.power.HeatTransferRates;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.Direction;
@@ -59,7 +61,10 @@ public abstract class ReactorBlockEntityBase extends BlockEntity implements Worl
         Level level = getLevel();
         if (!(level instanceof ServerLevel server)) return;
         if (!level.hasChunksAt(worldPosition.offset(-8,-8,-8), worldPosition.offset(8,8,8))) {
-            output = 0; pulseBudget.reset(); return;
+            output = 0; emittedHu = 0; pulseBudget.reset();
+            // Revalidate the vessel immediately when all surrounding chunks are available again.
+            ticker = 0; fluidMode = false;
+            return;
         }
         List<BlockPos> chambers = ReactorStructure.chambers(level, worldPosition);
         int newWidth = 3 + chambers.size();
@@ -170,44 +175,57 @@ public abstract class ReactorBlockEntityBase extends BlockEntity implements Worl
     public int coldAmount() { return coldAmount; }
     public int hotAmount() { return hotAmount; }
     public boolean fluidMode() { return fluidMode; }
-    public static boolean canFillHotContainer(ItemStack stack) {
-        return "minecraft:bucket".equals(CannerFluidContainers.itemId(stack))
-                || "empty_fluid_cell".equals(IC2Stacks.path(stack));
+    public static boolean canFillHotContainer(ItemStack stack, Ic2FluidKind fluid) {
+        return ReactorFluidContainers.acceptsHotContainer(stack, fluid);
     }
+
     public static int slotLimit(int slot) { return slot < ReactorCycle.SLOTS ? 1 : 64; }
+
     private boolean canOutputContainer(int slot, ItemStack result) {
         if (result.isEmpty()) return false;
         ItemStack existing = items.get(slot);
         if (existing.isEmpty()) return result.getCount() <= Math.min(slotLimit(slot), result.getMaxStackSize());
-        return existing.getItem() == result.getItem()
-                && java.util.Objects.equals(IC2Stacks.path(existing), IC2Stacks.path(result))
-                && IC2Stacks.electricData(existing).equals(IC2Stacks.electricData(result))
-                && existing.getDamageValue() == result.getDamageValue()
+        return ArmorVersionSupport.same(existing, result)
                 && existing.getCount() + result.getCount() <= Math.min(slotLimit(slot), existing.getMaxStackSize());
     }
-    private void addOutputContainer(int slot, ItemStack result) {
-        ItemStack existing = items.get(slot);
-        if (existing.isEmpty()) items.set(slot, result.copy()); else existing.grow(result.getCount());
+
+    private void commitContainer(int input, int output, ReactorFluidContainers.Transfer transfer) {
+        if (transfer.inPlace()) {
+            items.set(input, transfer.container());
+        } else {
+            items.get(input).shrink(1);
+            ItemStack existing = items.get(output);
+            if (existing.isEmpty()) items.set(output, transfer.container());
+            else existing.grow(transfer.container().getCount());
+        }
     }
+
     private void processContainers() {
-        var drain = CannerFluidContainers.drain(items.get(COLD_IN));
-        if (drain != null && canOutputContainer(COLD_OUT, drain.emptyContainer())
-                && fillCold(drain.fluid(), drain.amountMb(), true) == drain.amountMb()) {
-            fillCold(drain.fluid(), drain.amountMb(), false);
-            items.get(COLD_IN).shrink(1); addOutputContainer(COLD_OUT, drain.emptyContainer());
+        var incoming = ReactorFluidContainers.emptyInto(items.get(COLD_IN), cold, TANK_CAPACITY - coldAmount);
+        if (incoming != null && (incoming.inPlace() || canOutputContainer(COLD_OUT, incoming.container()))
+                && fillCold(incoming.fluid(), incoming.amount(), true) == incoming.amount()) {
+            fillCold(incoming.fluid(), incoming.amount(), false);
+            commitContainer(COLD_IN, COLD_OUT, incoming);
         }
-        var fill = CannerFluidContainers.fill(items.get(HOT_IN), hot, hotAmount);
-        if (fill != null && canOutputContainer(HOT_OUT, fill.filledContainer())
-                && drainHot(fill.fluid(), fill.amountMb(), true) == fill.amountMb()) {
-            drainHot(fill.fluid(), fill.amountMb(), false);
-            items.get(HOT_IN).shrink(1); addOutputContainer(HOT_OUT, fill.filledContainer());
+
+        var outgoing = ReactorFluidContainers.fillFrom(items.get(HOT_IN), hot, hotAmount);
+        if (outgoing != null && (outgoing.inPlace() || canOutputContainer(HOT_OUT, outgoing.container()))
+                && drainHot(outgoing.fluid(), outgoing.amount(), true) == outgoing.amount()) {
+            drainHot(outgoing.fluid(), outgoing.amount(), false);
+            commitContainer(HOT_IN, HOT_OUT, outgoing);
         }
     }
+
+    private static int huPerHeat() {
+        return (int) Math.round(ReactorHeatConversion.BASE_HU_PER_HEAT * GeneralConfig.number(
+                "balance/energy/FluidReactor/outputModifier", 1, 0, 100));
+    }
+
     private void convertHeat(int vented) {
         boolean compatible = coldFluid(cold) && (hotAmount == 0 || hot == heated(cold));
-        int cost = cold == Ic2FluidKind.COOLANT ? 20 : 1;
+        int cost = cold == Ic2FluidKind.COOLANT ? HeatTransferRates.hotCoolantHuPerMb() : HeatTransferRates.hotWaterHuPerMb();
         var converted = ReactorHeatConversion.convert(vented, heatRemainder,
-                compatible ? coldAmount : 0, TANK_CAPACITY - hotAmount, cost);
+                compatible ? coldAmount : 0, TANK_CAPACITY - hotAmount, cost, huPerHeat());
         if (converted.consumedMb() > 0) {
             hot = heated(cold); hotAmount += converted.consumedMb(); coldAmount -= converted.consumedMb();
             if (coldAmount == 0) cold = Ic2FluidKind.EMPTY;
@@ -246,7 +264,7 @@ public abstract class ReactorBlockEntityBase extends BlockEntity implements Worl
         if (slot < 54) return slot % 9 < columns && ReactorStacks.valid(stack,fluidMode);
         if (!fluidMode) return false;
         if (slot == COLD_IN) { var drain = CannerFluidContainers.drain(stack); return drain != null && coldFluid(drain.fluid()); }
-        return slot == HOT_IN && canFillHotContainer(stack);
+        return slot == HOT_IN && canFillHotContainer(stack, hot);
     }
     @Override public int[] getSlotsForFace(Direction side) {
         return IntStream.range(0, fluidMode ? SIZE : ReactorCycle.SLOTS)
@@ -274,7 +292,7 @@ public abstract class ReactorBlockEntityBase extends BlockEntity implements Worl
         coldAmount = coldFluid(cold) ? Math.max(0,Math.min(TANK_CAPACITY,tag.getInt("coldAmount"))) : 0;
         hotAmount = hot == Ic2FluidKind.HOT_WATER || hot == Ic2FluidKind.HOT_COOLANT ? Math.max(0,Math.min(TANK_CAPACITY,tag.getInt("hotAmount"))) : 0;
         if (coldAmount == 0) cold = Ic2FluidKind.EMPTY; if (hotAmount == 0) hot = Ic2FluidKind.EMPTY;
-        heatRemainder = Math.max(0, Math.min(39, tag.getInt("heatRemainder")));
+        heatRemainder = Math.max(0, Math.min(huPerHeat() - 1, tag.getInt("heatRemainder")));
         meltdownBlocked = tag.getBoolean("meltdownBlocked");
         // Re-evaluate the multiblock before enabling power or tank access.
         ticker = 0; output = 0; pulseBudget.reset(); fluidMode = false;

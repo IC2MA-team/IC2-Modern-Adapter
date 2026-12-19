@@ -148,7 +148,7 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
         if (power != null) return switch (power) {
             case CREATIVE -> List.of();
             case GEO, SEMIFLUID, RT, SOLAR, WIND, KINETIC_EU -> List.of(IC2Stacks.create("generator"));
-            case MV, HV, EV, CONDENSER -> List.of(IC2Stacks.create("machine_casing"));
+            case MV, HV, EV, CONDENSER, LIQUID_EXCHANGER -> List.of(IC2Stacks.create("machine_casing"));
             default -> List.of(new ItemStack(this));
         };
         if (AbstractBlastFurnaceBlockEntity.PATH.equals(path(state))

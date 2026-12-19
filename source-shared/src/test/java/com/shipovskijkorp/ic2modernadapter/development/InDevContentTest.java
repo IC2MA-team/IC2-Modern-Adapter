@@ -126,10 +126,10 @@ class InDevContentTest {
     void implementedKineticAndSteamMachinesAreProductionReady() {
         for (String path : Set.of("wind_kinetic_generator", "water_kinetic_generator",
                 "steam_kinetic_generator", "stirling_kinetic_generator", "steam_generator", "condenser",
-                "electric_kinetic_generator", "manual_kinetic_generator", "kinetic_generator", "electric_heat_generator", "solid_heat_generator")) {
+                "electric_kinetic_generator", "manual_kinetic_generator", "kinetic_generator", "electric_heat_generator", "solid_heat_generator", "liquid_heat_exchanger")) {
             assertFalse(InDevContent.isItem("ic2ma", path), path + " has functional generation/conversion behavior");
         }
-        for (String path : Set.of("liquid_heat_exchanger", "steam_repressurizer")) {
+        for (String path : Set.of("steam_repressurizer")) {
             assertTrue(InDevContent.isItem("ic2ma", path), path + " still lacks a native machine implementation");
         }
     }

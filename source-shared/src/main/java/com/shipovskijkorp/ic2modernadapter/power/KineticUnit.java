@@ -1,5 +1,6 @@
 package com.shipovskijkorp.ic2modernadapter.power;
 
+import com.shipovskijkorp.ic2modernadapter.config.GeneralConfig;
 import com.shipovskijkorp.ic2modernadapter.content.ContentIdentity;
 import com.shipovskijkorp.ic2modernadapter.kinetic.HeatSource;
 import com.shipovskijkorp.ic2modernadapter.kinetic.RotorSpec;
@@ -364,7 +365,7 @@ final class KineticUnit {
         boolean hot=unit.tankFluid()==fluid("superheated_steam");
         int amount=unit.tankAmount();
         unit.consumeFluid(amount);
-        int condensate=hot?0:amount/10;
+        int condensate=SteamLoopAccounting.turbineCondensation(amount,hot);
         condensation+=condensate;
         int exhaust=amount-condensate;
         // Hot exhaust can drive a second turbine. Ordinary steam is intended for the condenser.
@@ -377,12 +378,12 @@ final class KineticUnit {
         }
         venting=moved<exhaust;if(venting)ventSteam();
         steamThrottled=outputAmount>0;
-        offer=(int)(amount*(hot?4:2)*(1f-outputAmount/1000f));
+        offer=SteamLoopAccounting.turbineOffer(amount,hot,outputAmount,(float)GeneralConfig.kinetic("steam"));
         buffer=offer;
         // In the reference, the turbine is a nondamageable crafting subtype: damage() is a no-op.
-        if(condensation>=100) {
+        if(condensation>=SteamLoopAccounting.STEAM_PER_WATER) {
             int water=fillTurbineWater(fluid("distilled_water"),1,false);
-            if(water==1) condensation-=100;
+            if(water==1) condensation-=SteamLoopAccounting.STEAM_PER_WATER;
             else steamBlocked=true;
         }
         unit.setActive(true); unit.setChanged();
@@ -461,11 +462,11 @@ final class KineticUnit {
             Fluid source=unit.tankFluid();unit.consumeFluid(consumed);
             if(source==Fluids.WATER)calcification=Math.min(100000,calcification+consumed);
             if(boiling>0) {
-                boilerOutput=fluid(temperature>=373.9999f?"superheated_steam":"steam");outputSteam=boiling*100;
+                boilerOutput=fluid(temperature>=373.9999f?"superheated_steam":"steam");outputSteam=boiling*SteamLoopAccounting.STEAM_PER_WATER;
                 int lost=outputSteam-distribute(boilerOutput,outputSteam);
                 if(lost>0) {
                     if(level().random.nextInt(10)==0)com.shipovskijkorp.ic2modernadapter.reactor.ReactorMeltdown.heatBurst((net.minecraft.server.level.ServerLevel)level(),pos(),1,1F);
-                    else if(lost>=100)unit.fill(source,lost/100,false);
+                    else if(lost>=SteamLoopAccounting.STEAM_PER_WATER)unit.fill(source,lost/SteamLoopAccounting.STEAM_PER_WATER,false);
                 }
             }
         }
@@ -475,8 +476,12 @@ final class KineticUnit {
         unit.dischargeBattery(0,unit.getSinkTier()); emptyOutput(1,2);
         int vents=count("heat_vent",4,8);
         boolean active=unit.tankAmount()>0;
-        if(outputAmount<=900) {
-            if(progress>=10000) {outputFluid=fluid("distilled_water");outputAmount+=100;progress-=10000;}
+        if(outputAmount<=1000-SteamLoopAccounting.CONDENSER_BATCH_WATER) {
+            if(progress>=SteamLoopAccounting.CONDENSER_BATCH_STEAM) {
+                outputFluid=fluid("distilled_water");
+                outputAmount+=SteamLoopAccounting.CONDENSER_BATCH_WATER;
+                progress-=SteamLoopAccounting.CONDENSER_BATCH_STEAM;
+            }
             if(unit.tankAmount()>0 && unit.internalEnergy()>=vents*2L) {
                 int drain=Math.min(unit.tankAmount(),100+100*vents);
                 unit.spendInternal(vents*2L);unit.consumeFluid(drain);progress+=drain;

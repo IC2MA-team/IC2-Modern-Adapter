@@ -24,6 +24,7 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
     private static final ResourceLocation PUMP_ARROW = ResourceLocation.tryParse("ic2ma:textures/gui/overlay/pump_arrow.png");
     private static final ResourceLocation DISTILLER = ResourceLocation.tryParse("ic2ma:textures/gui/guisolardestiller.png");
     private static final ResourceLocation FLUID_HEAT = ResourceLocation.tryParse("ic2ma:textures/gui/guifluidheatgenerator.png");
+    private static final ResourceLocation LIQUID_EXCHANGER = ResourceLocation.tryParse("ic2ma:textures/gui/guiheatsourcefluid.png");
     private static final ResourceLocation SOLID_HEAT = ResourceLocation.tryParse("ic2ma:textures/gui/guisolidheatgenerator.png");
     private static final ResourceLocation RT_HEAT = ResourceLocation.tryParse("ic2ma:textures/gui/guirtheatgenerator.png");
     private static final ResourceLocation INFO = ResourceLocation.tryParse("ic2ma:textures/gui/infobutton.png");
@@ -44,7 +45,7 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
         drawVersionBackground(graphics,mouseX,mouseY,partialTick);
         super.render(graphics,mouseX,mouseY,partialTick); renderTooltip(graphics,mouseX,mouseY);
         var spec = menu.spec();
-        if((spec==PowerUnitSpec.PUMP||spec==PowerUnitSpec.SOLAR_DISTILLER||spec==PowerUnitSpec.STIRLING_KU)
+        if((spec==PowerUnitSpec.PUMP||spec==PowerUnitSpec.SOLAR_DISTILLER||spec==PowerUnitSpec.STIRLING_KU||spec==PowerUnitSpec.LIQUID_EXCHANGER)
                 && isHovering(0,0,13,13,mouseX,mouseY)) {
             var tips = new java.util.ArrayList<Component>();
             tips.add(Component.translatable("ic2ma.generic.text.upgrade"));
@@ -64,6 +65,17 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
             if(spec==PowerUnitSpec.SOLAR_DISTILLER) {
                 tankTip(graphics,mouseX,mouseY,37,43,53,18,menu.tankFluid(),menu.tankAmount(),spec.tankCapacity);
                 tankTip(graphics,mouseX,mouseY,115,55,17,43,menu.outputFluid(),menu.outputAmount(),spec.outputTankCapacity());
+            }
+            if (spec == PowerUnitSpec.LIQUID_EXCHANGER) {
+                tankTip(graphics,mouseX,mouseY,19,47,12,44,menu.tankFluid(),menu.tankAmount(),spec.tankCapacity);
+                tankTip(graphics,mouseX,mouseY,145,47,12,44,menu.outputFluid(),menu.outputAmount(),spec.outputTankCapacity());
+                if (isHovering(20,28,138,13,mouseX,mouseY))
+                    graphics.renderTooltip(font, Component.translatable("ic2ma.LiquidHeatExchanger.gui.tooltipheat"),mouseX,mouseY);
+                if (isHovering(46,50,85,17,mouseX,mouseY) || isHovering(46,72,85,17,mouseX,mouseY)) {
+                    // Item tooltips take precedence on occupied conductor slots.
+                    if (hoveredSlot == null || !hoveredSlot.hasItem())
+                        graphics.renderTooltip(font, Component.translatable("ic2ma.LiquidHeatExchanger.gui.tooltipvent"),mouseX,mouseY);
+                }
             }
             if(spec==PowerUnitSpec.FLUID_HEAT) tankTip(graphics,mouseX,mouseY,70,20,20,55,menu.tankFluid(),menu.tankAmount(),spec.tankCapacity);
             if ((spec == PowerUnitSpec.RT_HEAT || spec == PowerUnitSpec.SOLID_HEAT)
@@ -116,6 +128,13 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
             plainTank(g,37,43,53,18,menu.tankFluid(),menu.tankAmount(),spec.tankCapacity);
             plainTank(g,115,55,17,43,menu.outputFluid(),menu.outputAmount(),spec.outputTankCapacity());
             if(menu.distillerWorking()) g.blit(DISTILLER,leftPos+36,topPos+26,0,184,97,29);
+            return;
+        }
+        if (spec == PowerUnitSpec.LIQUID_EXCHANGER) {
+            g.blit(LIQUID_EXCHANGER,leftPos,topPos,0,0,imageWidth,imageHeight);
+            g.blit(INFO,leftPos+3,topPos+3,0,0,10,10);
+            plainTank(g,19,47,12,44,menu.tankFluid(),menu.tankAmount(),spec.tankCapacity);
+            plainTank(g,145,47,12,44,menu.outputFluid(),menu.outputAmount(),spec.outputTankCapacity());
             return;
         }
         if(spec==PowerUnitSpec.FLUID_HEAT || spec==PowerUnitSpec.RT_HEAT) {
@@ -191,7 +210,8 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
         } else {
             // The old fixed heat-generator GUIs have no inventory caption. Stirling
             // is a DynamicGui, with a normal inventory caption and two EU/t labels.
-            if(spec!=PowerUnitSpec.FLUID_HEAT && spec!=PowerUnitSpec.RT_HEAT && spec!=PowerUnitSpec.SOLID_HEAT)
+            if(spec!=PowerUnitSpec.FLUID_HEAT && spec!=PowerUnitSpec.RT_HEAT && spec!=PowerUnitSpec.SOLID_HEAT
+                    && spec!=PowerUnitSpec.LIQUID_EXCHANGER)
                 g.drawString(font,playerInventoryTitle,inventoryLabelX,inventoryLabelY,0x404040,false);
             switch(spec) {
                 case FLUID_HEAT -> {
@@ -200,6 +220,7 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
                     g.drawString(font,Component.translatable("ic2ma.FluidHeatGenerator.gui.info.MaxEmit")
                             .append(Integer.toString(menu.heatBandwidth())),96,52,5752026,false);
                 }
+                case LIQUID_EXCHANGER -> centered(g, Component.literal(menu.heatTransmitted()+" / "+menu.heatBandwidth()),89,30,5752026);
                 case SOLID_HEAT, RT_HEAT -> centered(g,Component.literal(menu.heatTransmitted()+" / "+menu.heatBandwidth()),88,69,5752026);
                 case STIRLING_EU -> {
                     g.drawString(font,Component.translatable("ic2ma.KineticGenerator.gui.Bandwidth",menu.stirlingBandwidth()),41,33,0x404040,false);

@@ -102,12 +102,31 @@ final class UtilityUnit {
         return emptyContainer(stack)&&(contents.isEmpty()||contents.fluid()==KineticUnit.fluid("distilled_water"));
     }
     private static boolean waterContainer(ItemStack stack){var fuel=PowerUnitBlockEntityBase.containerFuel(stack);return UtilityVersionSupport.isWaterBottle(stack)||fuel!=null&&fuel.fluid()==Fluids.WATER;}
+    private static boolean exchangerColdContainer(ItemStack stack) {
+        if (stack.is(Items.BUCKET)) return true;
+        if (!FluidCellData.isFluidCell(stack) || !emptyContainer(stack)) return false;
+        var contents = FluidCellData.read(stack);
+        return contents.isEmpty() || contents.fluid() == KineticUnit.fluid("coolant")
+                || contents.fluid() == KineticUnit.fluid("pahoehoe_lava");
+    }
+
     static boolean accepts(PowerUnitSpec spec,int slot,ItemStack stack){
         if(stack.isEmpty())return false;
         String id=ContentIdentity.itemPath(stack);
         return switch(spec){
             case PUMP -> slot==0?emptyContainer(stack):slot==2?EuStorageItemHooks.canDischarge(stack,14):slot>=3&&UpgradeProfiles.accepts(spec.id,id);
             case SOLAR_DISTILLER -> slot==0?waterContainer(stack):slot==2?distilledWaterContainer(stack):slot>=4&&slot<6&&UpgradeProfiles.accepts(spec.id,id);
+            case LIQUID_EXCHANGER -> {
+                if (slot == LiquidHeatExchange.HOT_CONTAINER) {
+                    var fuel = PowerUnitBlockEntityBase.containerFuel(stack);
+                    yield fuel != null && PowerFuel.forFluid(spec, fuel.fluid()) != null;
+                }
+                if (slot == LiquidHeatExchange.COLD_CONTAINER) yield exchangerColdContainer(stack);
+                if (slot >= LiquidHeatExchange.UPGRADE_START && slot < LiquidHeatExchange.UPGRADE_END)
+                    yield UpgradeProfiles.accepts(spec.id, id);
+                yield slot >= LiquidHeatExchange.CONDUCTOR_START && slot < LiquidHeatExchange.CONDUCTOR_END
+                        && "heat_conductor".equals(id);
+            }
             case FLUID_HEAT -> {var fuel=PowerUnitBlockEntityBase.containerFuel(stack);yield slot==0&&fuel!=null&&PowerFuel.forFluid(spec,fuel.fluid())!=null;}
             case RT_HEAT -> PowerUnitBlockEntityBase.isPellet(stack);
             case SOLID_HEAT -> slot == 0 && GeneratorFuelHooks.isFuel(stack);
@@ -118,6 +137,7 @@ final class UtilityUnit {
         return switch (spec) {
             case PUMP, FLUID_HEAT, SOLID_HEAT -> slot == 1;
             case SOLAR_DISTILLER -> slot == 1 || slot == 3;
+            case LIQUID_EXCHANGER -> slot == LiquidHeatExchange.HOT_RETURN || slot == LiquidHeatExchange.COLD_RETURN;
             default -> false;
         };
     }
@@ -310,9 +330,61 @@ final class UtilityUnit {
         }
         unit.setActive(heatBuffer>0);unit.setChanged();
     }
+    private int exchangerBandwidth() {
+        int conductors = 0;
+        for (int slot = LiquidHeatExchange.CONDUCTOR_START; slot < LiquidHeatExchange.CONDUCTOR_END; slot++) {
+            if ("heat_conductor".equals(ContentIdentity.itemPath(item(slot)))) conductors++;
+        }
+        return LiquidHeatExchange.bandwidth(conductors);
+    }
+
+    private void drainExchangerInput() {
+        int in = LiquidHeatExchange.HOT_CONTAINER, out = LiquidHeatExchange.HOT_RETURN;
+        ItemStack stack = item(in);
+        var fuel = PowerUnitBlockEntityBase.containerFuel(stack);
+        if (fuel == null || PowerFuel.forFluid(spec(), fuel.fluid()) == null) return;
+        if (FluidCellData.isFluidCell(stack)) {
+            int room = unit.fill(fuel.fluid(), fuel.amount(), true);
+            if (room <= 0) return;
+            var drain = FluidCellHandlerLogic.drain(stack, fuel.fluid(), room);
+            int amount = drain.amountMillibuckets();
+            if (amount <= 0) return;
+            ItemStack remainder = drain.container();
+            boolean empty = FluidCellData.read(remainder).isEmpty();
+            if (empty ? !canPut(out, remainder) : stack.getCount() != 1) return;
+            if (unit.fill(fuel.fluid(), amount, false) != amount) return;
+            if (empty) {
+                stack.shrink(1);
+                add(out, remainder);
+            } else unit.setItem(in, remainder);
+        } else unit.fillFromContainer(in, out);
+    }
+
+    private void liquidExchangerTick() {
+        heatRate = exchangerBandwidth();
+        String id = BuiltInRegistries.FLUID.getKey(unit.tankFluid()).toString();
+        var recipe = LiquidHeatExchange.recipe(id);
+        if (recipe != null && heatBuffer < heatRate) {
+            Fluid product = KineticUnit.fluid(recipe.output);
+            int huPerMb = recipe.heatPerMb();
+            int amount = LiquidHeatExchange.batch(unit.tankAmount(), outputAmount,
+                    product != Fluids.EMPTY && (outputAmount == 0 || outputFluid == product), heatRate - heatBuffer, huPerMb);
+            if (amount > 0) {
+                unit.consumeFluid(amount);
+                produce(product, amount);
+                heatBuffer += amount * huPerMb;
+            }
+        }
+        drainExchangerInput();
+        bottle(LiquidHeatExchange.COLD_CONTAINER, LiquidHeatExchange.COLD_RETURN);
+        unit.setActive(heatBuffer > 0);
+        transferUpgrades(LiquidHeatExchange.UPGRADE_START, LiquidHeatExchange.UPGRADE_END);
+    }
+
     private void heatClock(){long now=level().getGameTime();if(heatTick!=now){heatTick=now;previousHeatDrawn=heatDrawn;heatDrawn=0;}}
     int drawHeat(Direction side,int amount,boolean simulate){
-        if ((solidFirebox == null && spec() != PowerUnitSpec.FLUID_HEAT && spec() != PowerUnitSpec.RT_HEAT)
+        if ((solidFirebox == null && spec() != PowerUnitSpec.FLUID_HEAT && spec() != PowerUnitSpec.RT_HEAT
+                && spec() != PowerUnitSpec.LIQUID_EXCHANGER)
                 || side != facing() || amount <= 0 || level() == null || level().isClientSide() || unit.isRemoved()) return 0;
         int drawn = heatTick == level().getGameTime() ? heatDrawn : 0;
         if (solidFirebox != null) {
@@ -320,7 +392,8 @@ final class UtilityUnit {
             if (!simulate && n > 0) { heatClock(); heatDrawn += n; unit.setChanged(); }
             return n;
         }
-        int n=Math.min(amount,Math.min(heatBuffer,Math.max(0,Math.max(heatRate,heatBuffer)-drawn)));
+        int bandwidth = spec() == PowerUnitSpec.LIQUID_EXCHANGER ? exchangerBandwidth() : Math.max(heatRate, heatBuffer);
+        int n=Math.min(amount,Math.min(heatBuffer,Math.max(0,bandwidth-drawn)));
         if(!simulate&&n>0){heatClock();heatBuffer-=n;heatDrawn+=n;unit.setChanged();}
         return n;
     }
@@ -357,10 +430,16 @@ final class UtilityUnit {
                 BlockPos other=pos().relative(side);
                 if(!UpgradeKind.allowsSide(encoded,side.get3DDataValue())||!loaded(other))continue;
                 if(kind.fluid()){
-                    if(outputAmount==0||kind.pulling())continue;
                     var remote=PlatformServices.fluids(level(),other,side.getOpposite());
                     var local=PlatformServices.fluids(level(),pos(),side);
-                    if(local!=null&&remote!=null)local.moveTo(remote,f->f==outputFluid,UpgradeKind.fluidRate(upgrade.getCount()),false,(f,n)->{if(n>0&&canOutput(f,n))produce(f,n);});
+                    if (local != null && remote != null) {
+                        int budget = UpgradeKind.fluidRate(upgrade.getCount());
+                        if (kind.pulling() && spec() == PowerUnitSpec.LIQUID_EXCHANGER)
+                            remote.moveTo(local, f -> unit.acceptsFluid(0, f), budget, false);
+                        else if (!kind.pulling() && outputAmount > 0)
+                            local.moveTo(remote, f -> f == outputFluid, budget, false,
+                                    (f, n) -> { if (n > 0 && canOutput(f, n)) produce(f, n); });
+                    }
                     continue;
                 }
                 var remote=PlatformServices.items(level(),other,side.getOpposite());if(remote==null)continue;
@@ -512,7 +591,7 @@ final class UtilityUnit {
     void tick(){
         long now=level().getGameTime();if(lastTick==now)return;lastTick=now;heatClock();
         switch(spec()){
-            case PUMP->pumpTick();case SOLAR_DISTILLER->distillerTick();case FLUID_HEAT,RT_HEAT->heatGeneratorTick();case SOLID_HEAT->solidFireboxTick();case STIRLING_EU->stirlingTick();case TELEPORTER->teleportTick();default->{}
+            case PUMP->pumpTick();case SOLAR_DISTILLER->distillerTick();case FLUID_HEAT,RT_HEAT->heatGeneratorTick();case SOLID_HEAT->solidFireboxTick();case LIQUID_EXCHANGER->liquidExchangerTick();case STIRLING_EU->stirlingTick();case TELEPORTER->teleportTick();default->{}
         }
     }
     int data(int index) {
@@ -547,7 +626,7 @@ final class UtilityUnit {
         outputAmount=outputFluid==Fluids.EMPTY?0:Math.max(0,Math.min(spec().outputTankCapacity(),tag.getInt("utilityOutputAmount")));if(outputAmount==0)outputFluid=Fluids.EMPTY;
         progress=Math.max(0,Math.min(144,tag.getInt("utilityProgress")));previousTicks=Math.max(1,Math.min(144,tag.getInt("utilityTicks")));
         distillerClockInitialized=false;sunlight=0;
-        heatBuffer=Math.max(0,Math.min(6400,tag.getInt("utilityHeat")));heatRate=Math.max(0,Math.min(6400,tag.getInt("utilityRate")));fuelCredit=Math.max(0,Math.min(6400,tag.getInt("utilityFuelCredit")));
+        heatBuffer=Math.max(0,Math.min(spec() == PowerUnitSpec.LIQUID_EXCHANGER ? LiquidHeatExchange.bandwidth(10) : 6400,tag.getInt("utilityHeat")));heatRate=Math.max(0,Math.min(6400,tag.getInt("utilityRate")));fuelCredit=Math.max(0,Math.min(6400,tag.getInt("utilityFuelCredit")));
         target=tag.contains("teleportTarget")?BlockPos.of(tag.getLong("teleportTarget")):null;if(pos().equals(target))target=null;
         cooldown=Math.max(0,Math.min(UtilityRules.TELEPORT_COOLDOWN,tag.getInt("teleportCooldown")));
     }

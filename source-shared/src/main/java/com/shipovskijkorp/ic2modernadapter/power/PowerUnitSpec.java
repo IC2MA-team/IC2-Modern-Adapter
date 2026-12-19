@@ -33,7 +33,8 @@ public enum PowerUnitSpec {
     RT_HEAT("rt_heat_generator", 0, 6, 0, 0),
     STIRLING_EU("stirling_generator", 0, 0, 0, 0),
     TELEPORTER("teleporter", 0, 0, 0, 0),
-    SOLID_HEAT("solid_heat_generator", 0, 2, 0, 0);
+    SOLID_HEAT("solid_heat_generator", 0, 2, 0, 0),
+    LIQUID_EXCHANGER("liquid_heat_exchanger", 0, LiquidHeatExchange.CONDUCTOR_END, LiquidHeatExchange.TANK_CAPACITY, 0);
 
     public final String id;
     public final int capacity, slots, tankCapacity, lowTier;
@@ -50,7 +51,7 @@ public enum PowerUnitSpec {
     public boolean utility() { return ordinal() >= PUMP.ordinal(); }
     public boolean rotor() { return this == WIND_KU || this == WATER_KU; }
     public boolean electricSink() { return this == ELECTRIC_KU || this == ELECTRIC_HEAT || this == CONDENSER || this == PUMP; }
-    public int outputTankCapacity() { return this == PUMP ? 8000 : this == SOLAR_DISTILLER ? 10000 : this == STIRLING_KU ? 2000 : this == STEAM_KU || this == CONDENSER ? 1000 : 0; }
+    public int outputTankCapacity() { return this == PUMP ? 8000 : this == SOLAR_DISTILLER ? 10000 : this == LIQUID_EXCHANGER ? LiquidHeatExchange.TANK_CAPACITY : this == STIRLING_KU ? 2000 : this == STEAM_KU || this == CONDENSER ? 1000 : 0; }
     public boolean fluidFuel() { return tankCapacity > 0 || outputTankCapacity() > 0; }
     /** Whether this generator has a rotor rendered in front of its casing. */
     public boolean rotorVisual() { return rotor() || this == WIND || this == WATER; }

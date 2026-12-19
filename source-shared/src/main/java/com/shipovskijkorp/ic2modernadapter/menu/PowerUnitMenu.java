@@ -47,7 +47,7 @@ public final class PowerUnitMenu extends AbstractContainerMenu {
         }
         addDataSlots(new WideContainerData(data));
     }
-    public static int inventoryY(PowerUnitSpec spec) { return spec.transformer()?137:spec==PowerUnitSpec.STIRLING_KU?122:(spec==PowerUnitSpec.CONDENSER||spec==PowerUnitSpec.SOLAR_DISTILLER)?102:84; }
+    public static int inventoryY(PowerUnitSpec spec) { return spec.transformer()?137:(spec==PowerUnitSpec.STIRLING_KU||spec==PowerUnitSpec.LIQUID_EXCHANGER)?122:(spec==PowerUnitSpec.CONDENSER||spec==PowerUnitSpec.SOLAR_DISTILLER)?102:84; }
     public static List<Position> positions(PowerUnitSpec spec) {
         return switch(spec) {
             // The XML uses slot frame origins; native item slots are inset by one pixel.
@@ -81,11 +81,18 @@ public final class PowerUnitMenu extends AbstractContainerMenu {
             case WIND_KU, WATER_KU -> List.of(new Position(0,80,26));
             case STEAM_KU -> List.of(new Position(0,80,26),new Position(1,152,26));
             case STIRLING_KU -> List.of(new Position(0,8,103),new Position(1,26,103),new Position(2,134,103),new Position(3,152,103),new Position(4,62,103),new Position(5,80,103),new Position(6,98,103));
+            case LIQUID_EXCHANGER -> {
+                List<Position> ret = new ArrayList<>(17);
+                ret.addAll(List.of(new Position(0,8,103), new Position(1,26,103), new Position(2,134,103), new Position(3,152,103)));
+                for (int i = 0; i < 3; i++) ret.add(new Position(4+i,62+i*18,103));
+                for (int i = 0; i < 10; i++) ret.add(new Position(7+i,46+i%5*17,50+i/5*22));
+                yield List.copyOf(ret);
+            }
             case CONDENSER -> List.of(new Position(0,8,44),new Position(1,26,73),new Position(2,134,73),new Position(3,152,73),new Position(4,26,26),new Position(5,26,44),new Position(6,134,26),new Position(7,134,44));
             default -> List.of();
         };
     }
-    public static int screenHeight(PowerUnitSpec spec) {return spec.transformer()?219:spec==PowerUnitSpec.BOILER?220:spec==PowerUnitSpec.STIRLING_KU?204:(spec==PowerUnitSpec.CONDENSER||spec==PowerUnitSpec.SOLAR_DISTILLER)?184:166;}
+    public static int screenHeight(PowerUnitSpec spec) {return spec.transformer()?219:spec==PowerUnitSpec.BOILER?220:(spec==PowerUnitSpec.STIRLING_KU||spec==PowerUnitSpec.LIQUID_EXCHANGER)?204:(spec==PowerUnitSpec.CONDENSER||spec==PowerUnitSpec.SOLAR_DISTILLER)?184:166;}
     public int kineticData(int index) {return data.get(index);}
     public int heatTransmitted() { return data.get(spec==PowerUnitSpec.ELECTRIC_HEAT?19:14); }
     public int heatBandwidth() { return data.get(spec==PowerUnitSpec.ELECTRIC_HEAT?9:13); }

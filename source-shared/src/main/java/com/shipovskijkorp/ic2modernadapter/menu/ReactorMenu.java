@@ -42,7 +42,7 @@ public final class ReactorMenu extends AbstractContainerMenu {
                 if (container instanceof ReactorBlockEntityBase) return container.canPlaceItem(i,stack);
                 if (i<54) return ReactorStacks.valid(stack,fluidMode());
                 if (i==54) { var drain=CannerFluidContainers.drain(stack); return drain!=null && ReactorBlockEntityBase.coldFluid(drain.fluid()); }
-                return i==55 && ReactorBlockEntityBase.canFillHotContainer(stack);
+                return i==55 && ReactorBlockEntityBase.canFillHotContainer(stack, hotKind());
             }
             @Override public boolean mayPickup(Player player) { return isActive(); }
         });
