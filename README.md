@@ -27,7 +27,9 @@ Optional read-only preflight (requires Python 3.11+): `python scripts/check-inst
 
 ## Machine controls
 
-Place a machine with its front or output toward you. Its allowed directions vary by machine; wall-mounted equipment instead uses the supporting face. A wrench selects the clicked face, or the opposite face while sneaking. Hold Left Alt (the configurable alternate key) to turn around the clicked axis instead.
+Place a machine with its front or output toward you. Its allowed directions vary by machine; wall-mounted equipment instead uses the supporting face. The classic and electric wrenches select the clicked face, or the opposite face while sneaking. Hold Left Alt (the configurable alternate key) to turn around the clicked axis instead.
+
+With the new wrench, use the attack key to harvest a machine intact. Use the aim grid to set its front without picking it up: the center selects the near face, an edge selects the adjacent face, and a corner selects the far face.
 
 ## Configured targets
 

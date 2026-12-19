@@ -440,6 +440,8 @@ public final class IC2ContentRegistries {
         if (ReactorComponent.find(path) != null) return new ReactorComponentItem(path, new Item.Properties());
         if ("debug_item".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.EuDebugItem(
                 path, new Item.Properties().stacksTo(1));
+        if ("wrench_new".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.tool.NewWrenchItem(
+                new Item.Properties());
         if ("wrench".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.tool.ClassicWrenchItem(
                 path, new Item.Properties());
         if ("painter".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.tool.PainterItem(

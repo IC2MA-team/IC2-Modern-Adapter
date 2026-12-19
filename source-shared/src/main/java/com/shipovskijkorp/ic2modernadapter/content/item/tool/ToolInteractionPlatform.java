@@ -28,6 +28,8 @@ public final class ToolInteractionPlatform {
             return stack.getItem().useOn(context);
         boolean painter = stack.getItem() instanceof PainterItem && PainterItem.color(stack) != null
                 && PaintBlockSupport.supported(state, level.getBlockEntity(pos), PainterItem.color(stack));
+        if (stack.getItem() instanceof NewWrenchItem && NewWrenchItem.isMachine(state))
+            return stack.getItem().useOn(context);
         boolean wrench = (stack.getItem() instanceof ClassicWrenchItem || stack.getItem() instanceof ElectricWrenchItem) && WrenchAction.target(state);
         if (stack.getItem() instanceof com.shipovskijkorp.ic2modernadapter.content.item.MfsuUpgradeKitItem
                 && com.shipovskijkorp.ic2modernadapter.content.item.MfsuUpgradeKitItem.target(

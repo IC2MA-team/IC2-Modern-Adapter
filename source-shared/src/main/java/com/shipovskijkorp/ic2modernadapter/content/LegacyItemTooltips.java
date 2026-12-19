@@ -337,11 +337,10 @@ public final class LegacyItemTooltips {
             }
             case "wrench_new" -> {
                 tooltip.add(Component.empty().append(attackKey).append(":"));
-                tooltip.add(Component.literal(" Safely mine IC2 machines (Yes you will get the machine and not the machine block)"));
+                tooltip.add(Component.translatable("ic2ma.tooltip.wrench_new.harvest"));
                 tooltip.add(Component.empty());
                 tooltip.add(Component.empty().append(useKey).append(":"));
-                tooltip.add(Component.literal(" Set the machine facing (rotate)"));
-                tooltip.add(Component.literal(" Connect pipes together and to covers"));
+                tooltip.add(Component.translatable("ic2ma.tooltip.wrench_new.rotate"));
             }
             default -> { }
         }

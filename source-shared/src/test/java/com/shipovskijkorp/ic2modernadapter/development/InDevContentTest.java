@@ -86,7 +86,7 @@ class InDevContentTest {
     void completedToolsAndContainmentBoxAreProductionReady() {
         for (String path : Set.of(
                 "drill", "diamond_drill", "iridium_drill", "chainsaw", "electric_hoe",
-                "nano_saber", "wrench", "electric_wrench", "painter", "containment_box", "scanner", "advanced_scanner", "wind_meter", "mining_laser")) {
+                "nano_saber", "wrench", "wrench_new", "electric_wrench", "painter", "containment_box", "scanner", "advanced_scanner", "wind_meter", "mining_laser")) {
             assertFalse(InDevContent.isItem("ic2ma", path), path + " now has functional tool behavior");
         }
     }
@@ -95,7 +95,7 @@ class InDevContentTest {
     void deferredToolsRemainMarked() {
         for (String path : Set.of(
                 "meter", "cropnalyzer",
-                "obscurator", "wrench_new", "crowbar",
+                "obscurator", "crowbar",
                 "remote", "weeding_trowel")) {
             assertTrue(InDevContent.isItem("ic2ma", path), path + " still needs behavior");
         }

@@ -61,5 +61,7 @@
   "gui.ic2ma.original_archive.folder": "Открыть папку",
   "gui.ic2ma.original_archive.quit": "Выйти из игры",
   "gui.ic2ma.original_archive.link": "Ссылка не открылась. Она скопирована в буфер обмена.",
-  "gui.ic2ma.original_archive.folder_error": "Не удалось открыть ic2-original/. Проверьте папку игры."
+  "gui.ic2ma.original_archive.folder_error": "Не удалось открыть ic2-original/. Проверьте папку игры.",
+  "ic2ma.tooltip.wrench_new.harvest": "Разбирает машины без потери блока.",
+  "ic2ma.tooltip.wrench_new.rotate": "Поворачивает по сетке на грани: центр, край или угол."
 }

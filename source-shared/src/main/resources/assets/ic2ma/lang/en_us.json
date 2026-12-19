@@ -60,5 +60,7 @@
   "gui.ic2ma.original_archive.folder": "Open folder",
   "gui.ic2ma.original_archive.quit": "Quit game",
   "gui.ic2ma.original_archive.link": "Could not open the link. It was copied to the clipboard.",
-  "gui.ic2ma.original_archive.folder_error": "Could not open ic2-original/. Check the instance folder."
+  "gui.ic2ma.original_archive.folder_error": "Could not open ic2-original/. Check the instance folder.",
+  "ic2ma.tooltip.wrench_new.harvest": "Safely harvest machines.",
+  "ic2ma.tooltip.wrench_new.rotate": "Rotate using the face grid: center, edge, or corner."
 }

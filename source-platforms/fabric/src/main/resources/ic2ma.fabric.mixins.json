@@ -6,6 +6,7 @@
     "OriginalArchiveScreenMixin",
     "OriginalArchiveQuickPlayMixin",
     "QuantumHudMixin",
+    "WrenchHitOutlineMixin",
     "AttachedJetpackPlayerRendererMixin"
   ],
   "injectors": {

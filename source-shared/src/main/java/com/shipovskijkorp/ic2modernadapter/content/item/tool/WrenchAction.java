@@ -2,11 +2,12 @@ package com.shipovskijkorp.ic2modernadapter.content.item.tool;
 
 import com.shipovskijkorp.ic2modernadapter.content.block.MachineCarrierBlock;
 import com.shipovskijkorp.ic2modernadapter.content.block.MachineFacingBlock;
-import com.shipovskijkorp.ic2modernadapter.energy.storage.AbstractEuStorageBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.content.block.MachineFacingRules;
 import com.shipovskijkorp.ic2modernadapter.content.item.armor.QuantumMotion;
-import com.shipovskijkorp.ic2modernadapter.explosive.ExplosiveBlockBase;
+import com.shipovskijkorp.ic2modernadapter.config.GeneralConfig;
+import com.shipovskijkorp.ic2modernadapter.energy.storage.AbstractEuStorageBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
+import com.shipovskijkorp.ic2modernadapter.explosive.ExplosiveBlockBase;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
@@ -15,6 +16,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -41,6 +43,16 @@ public final class WrenchAction {
                 || state.is(Blocks.DISPENSER) || state.is(Blocks.DROPPER) || state.is(Blocks.OBSERVER)
                 ;
     }
+    public static ItemStack machineDrop(BlockState state, BlockEntity blockEntity) {
+        ItemStack drop = new ItemStack(state.getBlock());
+        if (blockEntity instanceof AbstractEuStorageBlockEntity energy) {
+            double ratio = GeneralConfig.number(
+                    "balance/energyRetainedInStorageBlockDrops", .8, 0, 1);
+            IC2Stacks.setBlockEntityEnergy(drop, (long)(energy.getEuStored() * ratio));
+        }
+        return drop;
+    }
+
     public static Result apply(UseOnContext ctx, boolean remove) {
         Level level = ctx.getLevel(); BlockPos pos = ctx.getClickedPos(); Player player = ctx.getPlayer();
         if (player == null || !player.mayBuild() || !level.mayInteract(player, pos) || !player.mayUseItemAt(pos, ctx.getClickedFace(), ctx.getItemInHand())) return Result.NOTHING;
@@ -97,11 +109,7 @@ public final class WrenchAction {
             if (!remove) return Result.NOTHING;
             if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)
                     || !ToolInteractionPlatform.mayDismantle(serverPlayer, pos, state)) return Result.NOTHING;
-            ItemStack drop = new ItemStack(state.getBlock());
-            if (level.getBlockEntity(pos) instanceof AbstractEuStorageBlockEntity energy) {
-                // Same stored-EU item channel already used by MachineCarrierBlock placement.
-                IC2Stacks.setBlockEntityEnergy(drop, (long)(energy.getEuStored() * com.shipovskijkorp.ic2modernadapter.config.GeneralConfig.number("balance/energyRetainedInStorageBlockDrops",.8,0,1)));
-            }
+            ItemStack drop = machineDrop(state, level.getBlockEntity(pos));
             // setBlock triggers the existing onRemove inventory spill, exactly once.
             if (!level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS)) return Result.NOTHING;
             if (!player.getAbilities().instabuild) Block.popResource(level, pos, drop);

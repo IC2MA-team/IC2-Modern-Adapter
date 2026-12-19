@@ -18,6 +18,7 @@
     "OriginalArchiveScreenMixin",
     "OriginalArchiveQuickPlayMixin",
     "QuantumHudMixin",
+    "WrenchHitOutlineMixin",
     "AttachedJetpackPlayerRendererMixin"
   ]
 }

@@ -9,6 +9,7 @@
     "OriginalArchiveQuickPlayMixin",
     "Ic2FluidRendererMixin",
     "QuantumHudMixin",
+    "WrenchHitOutlineMixin",
     "AttachedJetpackPlayerRendererMixin"
   ],
   "injectors": {

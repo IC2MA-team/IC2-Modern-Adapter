@@ -1,6 +1,8 @@
 package com.shipovskijkorp.ic2modernadapter.content.block;
 
 import com.shipovskijkorp.ic2modernadapter.reactor.*;
+import com.shipovskijkorp.ic2modernadapter.content.item.tool.NewWrenchItem;
+import com.shipovskijkorp.ic2modernadapter.content.item.tool.WrenchAction;
 import com.shipovskijkorp.ic2modernadapter.power.PowerUnitSpec;
 import com.shipovskijkorp.ic2modernadapter.power.PowerUnitBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.power.PowerUnitBlockEntityBase;
@@ -42,6 +44,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import org.jetbrains.annotations.Nullable;
 
 /** Machine block implementation shared by independent IC2MA block IDs. */
@@ -131,6 +134,11 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
     @Override
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         PowerUnitSpec power = PowerUnitSpec.from(state);
+        if (NewWrenchItem.safelyHarvests(state,
+                params.getOptionalParameter(LootContextParams.TOOL))) {
+            return List.of(WrenchAction.machineDrop(state,
+                    params.getOptionalParameter(LootContextParams.BLOCK_ENTITY)));
+        }
         if (power != null) return switch (power) {
             case CREATIVE -> List.of();
             case GEO, SEMIFLUID, RT, SOLAR, WIND, KINETIC_EU -> List.of(IC2Stacks.create("generator"));

@@ -83,7 +83,6 @@
     "ic2ma:weed",
     "ic2ma:weeding_trowel",
     "ic2ma:weighted_fluid_distributor",
-    "ic2ma:weighted_item_distributor",
-    "ic2ma:wrench_new"
+    "ic2ma:weighted_item_distributor"
   ]
 }
