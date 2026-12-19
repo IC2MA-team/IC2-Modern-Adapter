@@ -51,5 +51,15 @@
   "ic2ma.upgrade.filter.mode.5": "Равно",
   "ic2ma.upgrade.filter.data.0": "Любые",
   "ic2ma.upgrade.filter.data.1": "Часть",
-  "ic2ma.upgrade.filter.data.2": "Точно"
+  "ic2ma.upgrade.filter.data.2": "Точно",
+  "gui.ic2ma.original_archive.title": "Требуется оригинальный IndustrialCraft 2",
+  "gui.ic2ma.original_archive.version": "IndustrialCraft 2 Experimental %s",
+  "gui.ic2ma.original_archive.place": "Поместите %s в ic2-original/, не в mods/.",
+  "gui.ic2ma.original_archive.restart": "Используйте неизменённый JAR и перезапустите Minecraft.",
+  "gui.ic2ma.original_archive.modrinth": "Скачать с Modrinth",
+  "gui.ic2ma.original_archive.curseforge": "Скачать с CurseForge",
+  "gui.ic2ma.original_archive.folder": "Открыть папку",
+  "gui.ic2ma.original_archive.quit": "Выйти из игры",
+  "gui.ic2ma.original_archive.link": "Ссылка не открылась. Она скопирована в буфер обмена.",
+  "gui.ic2ma.original_archive.folder_error": "Не удалось открыть ic2-original/. Проверьте папку игры."
 }

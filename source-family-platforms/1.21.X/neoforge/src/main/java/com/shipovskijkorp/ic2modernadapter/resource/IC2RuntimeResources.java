@@ -30,7 +30,8 @@ public final class IC2RuntimeResources {
     private static void addRuntimePack(PackType packType, Consumer<Pack> consumer) {
         RuntimePackDomain domain = packType == PackType.CLIENT_RESOURCES
                 ? RuntimePackDomain.CLIENT : RuntimePackDomain.SERVER_DATA;
-        CompiledIc2ResourcePack packData = compiled(domain);
+        CompiledIc2ResourcePack packData = compiled(domain, domain == RuntimePackDomain.CLIENT);
+        if (packData == null) return;
         Component title = Component.literal(domain == RuntimePackDomain.CLIENT
                 ? "IC2 Modern Adapter - Original IC2 Resources" : "IC2 Modern Adapter - Runtime Recipes");
         PackLocationInfo location = new PackLocationInfo(PACK_ID, title, PackSource.BUILT_IN, Optional.empty());
@@ -55,12 +56,18 @@ public final class IC2RuntimeResources {
 
     /** JEI and other integrations need recipe tables, not client image compilation. */
     public static void ensureCompiled() {
-        compiled(RuntimePackDomain.SERVER_DATA);
+        compiled(RuntimePackDomain.SERVER_DATA, true);
     }
 
-    private static CompiledIc2ResourcePack compiled(RuntimePackDomain domain) {
+    /** True when a physical client must restart with the required archive installed. */
+    public static boolean clientStartupBlocked() {
+        return PACKS.clientStartupBlocked();
+    }
+
+    private static CompiledIc2ResourcePack compiled(RuntimePackDomain domain, boolean clientStartup) {
         try {
-            CompiledIc2ResourcePack value = PACKS.get(domain);
+            CompiledIc2ResourcePack value = clientStartup ? PACKS.getForClientStartup(domain) : PACKS.get(domain);
+            if (value == null) return null;
             LOGGER.debug("IC2 runtime {} pack: {} resources from {}", domain, value.size(), value.sourceArchive().getFileName());
             return value;
         } catch (IOException | RuntimeException e) {

@@ -98,6 +98,48 @@ public final class RuntimeIsolationChecks {
         fails(IOException.class, () -> wrong.get(RuntimePackDomain.CLIENT));
     }
 
+    static void onlyClientStartupDefersMissingOrRejectedArchives() throws Exception {
+        Path instance = Files.createTempDirectory("ic2ma-startup-");
+        Path archive = OriginalIc2Locator.originalDirectory(instance).resolve(OriginalIc2Archive.FILE_NAME);
+        try {
+            for (boolean invalid : List.of(false, true)) {
+                if (invalid) Files.write(archive, new byte[] {1, 2, 3});
+                var clientCalls = new AtomicInteger();
+                var cache = new RuntimePackCache(() -> {
+                    clientCalls.incrementAndGet();
+                    try (var ignored = OriginalIc2Locator.open(instance, RuntimePackDomain.CLIENT)) {
+                        return pack(RuntimePackDomain.CLIENT, CLIENT);
+                    }
+                }, () -> {
+                    try (var ignored = OriginalIc2Locator.open(instance, RuntimePackDomain.SERVER_DATA)) {
+                        return pack(RuntimePackDomain.SERVER_DATA, SERVER);
+                    }
+                });
+                check(!cache.clientStartupBlocked(), "installer opened before startup");
+                fails(OriginalIc2Locator.UnavailableArchive.class, () -> cache.get(RuntimePackDomain.SERVER_DATA));
+                check(!cache.clientStartupBlocked(), "dedicated server affected the client gate");
+                check(cache.getForClientStartup(RuntimePackDomain.CLIENT) == null, "invalid archive published a pack");
+                check(cache.clientStartupBlocked(), "missing installer");
+                check(cache.getForClientStartup(RuntimePackDomain.CLIENT) == null && clientCalls.get() == 1,
+                        "failed client startup did not latch until restart");
+                fails(OriginalIc2Locator.UnavailableArchive.class, () -> cache.get(RuntimePackDomain.SERVER_DATA));
+            }
+        } finally {
+            Files.deleteIfExists(archive);
+            Files.deleteIfExists(archive.getParent());
+            Files.deleteIfExists(instance);
+        }
+        var good = new RuntimePackCache(() -> pack(RuntimePackDomain.CLIENT, CLIENT),
+                () -> pack(RuntimePackDomain.SERVER_DATA, SERVER));
+        check(good.getForClientStartup(RuntimePackDomain.CLIENT) == good.get(RuntimePackDomain.CLIENT),
+                "valid startup did not install its pack");
+        check(!good.clientStartupBlocked(), "valid archive opened the installer");
+        var broken = new RuntimePackCache(() -> { throw new IOException("compiler failed"); },
+                () -> pack(RuntimePackDomain.SERVER_DATA, SERVER));
+        fails(IOException.class, () -> broken.getForClientStartup(RuntimePackDomain.CLIENT));
+        check(!broken.clientStartupBlocked(), "generic compilation error masked as missing archive");
+    }
+
     static void stagesRecipeDiagnosticsBeforePublication() throws Exception {
         var previous = RecipeLoadTracker.snapshot();
         try {
@@ -184,9 +226,10 @@ public final class RuntimeIsolationChecks {
         rejectsCrossDomainOutputs();
         ownsEveryPublishedByte();
         cachesOnlySuccessfulDomainSnapshots();
+        onlyClientStartupDefersMissingOrRejectedArchives();
         stagesRecipeDiagnosticsBeforePublication();
         convertsPngWithoutDiskCache();
         if (args.length != 0) verifiesReferenceScopes(Path.of(args[0]));
-        System.out.println("PASS: " + (args.length == 0 ? 6 : 7) + " runtime isolation check groups");
+        System.out.println("PASS: " + (args.length == 0 ? 7 : 8) + " runtime isolation check groups");
     }
 }

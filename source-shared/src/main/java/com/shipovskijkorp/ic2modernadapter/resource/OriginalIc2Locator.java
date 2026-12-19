@@ -21,17 +21,37 @@ public final class OriginalIc2Locator {
         return gameDirectory.resolve(ORIGINAL_DIRECTORY);
     }
 
-    static OriginalIc2Archive open(Path gameDirectory, RuntimePackDomain domain) throws IOException {
-        // A launcher may intentionally use a symlink for the game root itself. Resolve that
-        // trusted root once, but never accept symlinks/junctions under the import directory.
+    /** Create and return the validated local folder, also used by the installer screen. */
+    public static Path prepareDirectory(Path gameDirectory) throws IOException {
+        // The launcher may symlink the instance root, but not the import folder beneath it.
         Path directory = originalDirectory(gameDirectory.toRealPath());
         try {
             Files.createDirectory(directory);
         } catch (FileAlreadyExistsException existing) {
-            // Checked below, including a pre-existing non-directory or redirect.
+            // Validate a pre-existing directory below.
         }
         requireLocalDirectory(directory);
+        return directory;
+    }
 
+    static OriginalIc2Archive open(Path gameDirectory, RuntimePackDomain domain) throws IOException {
+        try {
+            return findArchive(prepareDirectory(gameDirectory), domain);
+        } catch (IOException failure) {
+            throw new UnavailableArchive(failure);
+        }
+    }
+
+    static final class UnavailableArchive extends IOException {
+        private static final long serialVersionUID = 1L;
+
+        UnavailableArchive(IOException cause) {
+            super(cause.getMessage(), cause);
+            for (Throwable rejected : cause.getSuppressed()) addSuppressed(rejected);
+        }
+    }
+
+    private static OriginalIc2Archive findArchive(Path directory, RuntimePackDomain domain) throws IOException {
         List<Path> candidates = new ArrayList<>();
         try (DirectoryStream<Path> files = Files.newDirectoryStream(directory)) {
             int count = 0;

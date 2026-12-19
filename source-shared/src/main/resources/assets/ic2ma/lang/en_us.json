@@ -50,5 +50,15 @@
   "ic2ma.upgrade.filter.mode.5": "Equal",
   "ic2ma.upgrade.filter.data.0": "Ignore",
   "ic2ma.upgrade.filter.data.1": "Subset",
-  "ic2ma.upgrade.filter.data.2": "Exact"
+  "ic2ma.upgrade.filter.data.2": "Exact",
+  "gui.ic2ma.original_archive.title": "Original IndustrialCraft 2 required",
+  "gui.ic2ma.original_archive.version": "IndustrialCraft 2 Experimental %s",
+  "gui.ic2ma.original_archive.place": "Place %s in ic2-original/, not in mods/.",
+  "gui.ic2ma.original_archive.restart": "Use the unmodified JAR, then restart Minecraft.",
+  "gui.ic2ma.original_archive.modrinth": "Download from Modrinth",
+  "gui.ic2ma.original_archive.curseforge": "Download from CurseForge",
+  "gui.ic2ma.original_archive.folder": "Open folder",
+  "gui.ic2ma.original_archive.quit": "Quit game",
+  "gui.ic2ma.original_archive.link": "Could not open the link. It was copied to the clipboard.",
+  "gui.ic2ma.original_archive.folder_error": "Could not open ic2-original/. Check the instance folder."
 }

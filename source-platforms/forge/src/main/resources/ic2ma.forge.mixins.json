@@ -5,6 +5,8 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "ic2ma.forge.refmap.json",
   "client": [
+    "OriginalArchiveScreenMixin",
+    "OriginalArchiveQuickPlayMixin",
     "Ic2FluidRendererMixin",
     "QuantumHudMixin",
     "AttachedJetpackPlayerRendererMixin"

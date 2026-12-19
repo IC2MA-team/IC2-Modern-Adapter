@@ -9,6 +9,24 @@ final class RuntimePackCache {
     private final Factory clientFactory;
     private final Factory serverFactory;
     private CompiledIc2ResourcePack client, server;
+    private OriginalIc2Locator.UnavailableArchive startupArchiveFailure;
+
+    synchronized boolean clientStartupBlocked() {
+        return startupArchiveFailure != null;
+    }
+
+    /** Let a physical client finish booting to the installer, not into a world. */
+    synchronized CompiledIc2ResourcePack getForClientStartup(RuntimePackDomain domain) throws IOException {
+        if (startupArchiveFailure != null) return null;
+        try {
+            return get(domain);
+        } catch (OriginalIc2Locator.UnavailableArchive missingOrInvalid) {
+            // The runtime pack was omitted. Require a restart even if the JAR is added now.
+            startupArchiveFailure = missingOrInvalid;
+            System.getLogger(RuntimePackCache.class.getName()).log(System.Logger.Level.WARNING, missingOrInvalid.getMessage());
+            return null;
+        }
+    }
 
     RuntimePackCache(Factory clientFactory, Factory serverFactory) {
         this.clientFactory = Objects.requireNonNull(clientFactory);

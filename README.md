@@ -12,7 +12,7 @@ The original **IndustrialCraft 2 Experimental 2.8.222-ex112 JAR is required** as
 
 1. Install the IC2MA build for your exact game version and loader. Fabric also requires Fabric API.
 2. Obtain the unmodified main [IndustrialCraft 2 Experimental 2.8.222-ex112 JAR](https://www.curseforge.com/minecraft/mc-mods/industrial-craft/files/3838713) from its official file page. Do not use a development, API or repacked archive.
-3. Create `ic2-original/` in your Minecraft instance, alongside `mods/`.
+3. Create `ic2-original/` in your Minecraft instance, alongside `mods/`. If you start the client without the required archive, the installation screen can open this folder and link to the exact release on CurseForge and Modrinth. Restart the game after adding the JAR.
 4. Place the original JAR in `ic2-original/` and start Minecraft. **Never place the original IC2 JAR in `mods/`.**
 
 ```text
