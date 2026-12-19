@@ -35,6 +35,8 @@ With the new wrench, use the attack key to harvest a machine intact. Use the aim
 
 Face a heat generator's output and the Blast Furnace's heat input toward each other. Insert iron or apply redstone to start heating. Compress empty fluid cells in the Compressor, then load the air cells into the furnace (or pipe compressed air into its tank). Once hot, the furnace uses 6,000 mB of air over five minutes at 20 TPS to turn one iron input into steel and slag.
 
+The Personal Safe has 54 slots and is claimed when first opened. Only the owner and server operators can access it. Empty it before removing it with an ordinary or electric wrench; hoppers cannot move its contents.
+
 ## Configured targets
 
 | Minecraft | Mod loaders | Java |

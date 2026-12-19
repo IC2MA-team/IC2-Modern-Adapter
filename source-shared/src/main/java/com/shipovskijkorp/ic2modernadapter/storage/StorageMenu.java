@@ -30,7 +30,8 @@ public final class StorageMenu extends AbstractContainerMenu {
         super(type,id); this.spec=spec; this.storage=storage; this.data=data;
         checkContainerSize(storage,spec.slots);
         if (spec.box()) {
-            for (int i=0; i<spec.slots; i++) addSlot(new Slot(storage,i,8+18*(i%spec.columns()),17+18*(i/spec.columns())));
+            int firstRow = spec == StorageSpec.PERSONAL_SAFE ? 19 : 17;
+            for (int i=0; i<spec.slots; i++) addSlot(new Slot(storage,i,8+18*(i%spec.columns()),firstRow+18*(i/spec.columns())));
         } else if (spec == StorageSpec.TANK) {
             for (int i=0; i<4; i++) addSlot(new Slot(storage,i,152,8+18*i) {
                 @Override public boolean mayPlace(ItemStack stack) { return ReactorPartBlockEntity.upgradeSpec(stack) != null; }
@@ -43,6 +44,7 @@ public final class StorageMenu extends AbstractContainerMenu {
         storage.startOpen(inventory.player);
     }
     public StorageSpec spec() { return spec; }
+    boolean uses(Container container) { return storage == container; }
     public int amount() { return Math.max(0, Math.min(spec.capacity,data.get(1))); }
     public Fluid fluid() { Fluid f=BuiltInRegistries.FLUID.byId(data.get(0)); return f == null ? Fluids.EMPTY : f; }
     @Override public boolean stillValid(Player player) { return storage.stillValid(player); }

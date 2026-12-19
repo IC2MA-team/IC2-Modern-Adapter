@@ -23,6 +23,7 @@ public final class ClientMenuRegistration {
                 com.shipovskijkorp.ic2modernadapter.client.render.MiningLaserRenderer::new);
         for(var kind:com.shipovskijkorp.ic2modernadapter.boat.BoatKind.values()) event.registerEntityRenderer(com.shipovskijkorp.ic2modernadapter.boat.VehicleExplosivePlatform.boatType(kind),com.shipovskijkorp.ic2modernadapter.client.render.IndustrialBoatRenderer::new);
         for(var kind:com.shipovskijkorp.ic2modernadapter.explosive.ExplosiveKind.values()) event.registerEntityRenderer(com.shipovskijkorp.ic2modernadapter.boat.VehicleExplosivePlatform.explosiveType(kind),com.shipovskijkorp.ic2modernadapter.client.render.IndustrialExplosiveRenderer::new);
+        event.registerBlockEntityRenderer(com.shipovskijkorp.ic2modernadapter.client.render.PersonalSafeRenderer.type(), com.shipovskijkorp.ic2modernadapter.client.render.PersonalSafeRenderer::new);
         for(var spec:com.shipovskijkorp.ic2modernadapter.power.PowerUnitSpec.values()) if(spec.rotorVisual())
             event.registerBlockEntityRenderer(com.shipovskijkorp.ic2modernadapter.client.render.KineticRotorRenderer.type(spec),com.shipovskijkorp.ic2modernadapter.client.render.KineticRotorRenderer::new);
     }

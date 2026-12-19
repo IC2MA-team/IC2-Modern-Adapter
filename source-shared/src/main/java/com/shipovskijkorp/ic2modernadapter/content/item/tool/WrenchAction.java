@@ -8,6 +8,8 @@ import com.shipovskijkorp.ic2modernadapter.config.GeneralConfig;
 import com.shipovskijkorp.ic2modernadapter.energy.storage.AbstractEuStorageBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks;
 import com.shipovskijkorp.ic2modernadapter.explosive.ExplosiveBlockBase;
+import com.shipovskijkorp.ic2modernadapter.storage.AbstractPersonalSafeBlockEntity;
+import com.shipovskijkorp.ic2modernadapter.storage.PersonalSafeBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
@@ -35,6 +37,7 @@ public final class WrenchAction {
                 && com.shipovskijkorp.ic2modernadapter.power.PowerUnitSpec.from(state) != com.shipovskijkorp.ic2modernadapter.power.PowerUnitSpec.CREATIVE)
                 || (state.getBlock() instanceof com.shipovskijkorp.ic2modernadapter.storage.StorageBlock storage
                     && storage.spec() != com.shipovskijkorp.ic2modernadapter.storage.StorageSpec.WOOD_BOX)
+                || state.getBlock() instanceof PersonalSafeBlock
                 || state.getBlock() instanceof ExplosiveBlockBase
                 || simpleVanilla(state);
     }
@@ -73,6 +76,16 @@ public final class WrenchAction {
             ItemStack drop = new ItemStack(explosive);
             if (!level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS)) return Result.NOTHING;
             Block.popResource(level, pos, drop);
+            return Result.REMOVED;
+        }
+        if (state.getBlock() instanceof PersonalSafeBlock) {
+            if (!remove || !(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)
+                    || !ToolInteractionPlatform.mayDismantle(serverPlayer, pos, state)
+                    || level.getBlockState(pos) != state
+                    || !(level.getBlockEntity(pos) instanceof AbstractPersonalSafeBlockEntity safe)
+                    || !safe.mayWrenchRemove(serverPlayer)) return Result.NOTHING;
+            if (!level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS)) return Result.NOTHING;
+            if (!player.getAbilities().instabuild) Block.popResource(level, pos, new ItemStack(state.getBlock()));
             return Result.REMOVED;
         }
         if (state.getBlock() instanceof com.shipovskijkorp.ic2modernadapter.storage.StorageBlock block) {

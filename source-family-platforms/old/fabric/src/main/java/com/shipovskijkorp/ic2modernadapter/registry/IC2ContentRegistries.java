@@ -24,6 +24,8 @@ import com.shipovskijkorp.ic2modernadapter.machine.ThermalCentrifugeBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.machine.MachineSpec;
 import com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageSpec;
+import com.shipovskijkorp.ic2modernadapter.storage.PersonalSafeBlock;
+import com.shipovskijkorp.ic2modernadapter.storage.PersonalSafeBlockEntity;
 import com.shipovskijkorp.ic2modernadapter.energy.item.EuElectricItemSpec;
 import com.shipovskijkorp.ic2modernadapter.energy.cable.CableBlock;
 import com.shipovskijkorp.ic2modernadapter.energy.cable.CableBlockEntity;
@@ -177,6 +179,8 @@ public final class IC2ContentRegistries {
                 type = BlockEntityType.Builder.of(GeneratorBlockEntity::new, validBlocks).build(null);
             } else if (PowerUnitSpec.find(path) != null) {
                 type = BlockEntityType.Builder.of(PowerUnitBlockEntity::new, validBlocks).build(null);
+            } else if (PersonalSafeBlock.PATH.equals(path)) {
+                type = BlockEntityType.Builder.of(PersonalSafeBlockEntity::new, validBlocks).build(null);
             } else if (com.shipovskijkorp.ic2modernadapter.storage.StorageSpec.find(path) != null) {
                 type = BlockEntityType.Builder.of((pos, state) -> new com.shipovskijkorp.ic2modernadapter.storage.StorageEntity(com.shipovskijkorp.ic2modernadapter.storage.StorageSpec.find(path), pos, state), validBlocks).build(null);
             } else if (storage != null) {
@@ -280,6 +284,7 @@ public final class IC2ContentRegistries {
         var explosive=com.shipovskijkorp.ic2modernadapter.explosive.ExplosiveKind.find(path);
         if(explosive!=null) return new com.shipovskijkorp.ic2modernadapter.explosive.ExplosiveBlock(properties.strength(0F,0F).sound(SoundType.GRASS),explosive);
         if (path.equals("tesla_coil") || path.equals("magnetizer")) properties.strength(2.0F,10.0F).sound(SoundType.METAL);
+        if (PersonalSafeBlock.PATH.equals(path)) return new PersonalSafeBlock(properties.sound(SoundType.METAL));
         var portableStorage = com.shipovskijkorp.ic2modernadapter.storage.StorageSpec.find(path);
         if (portableStorage != null) return new com.shipovskijkorp.ic2modernadapter.storage.StorageBlock(
                 properties.strength(portableStorage.hardness, portableStorage.resistance)
@@ -491,7 +496,7 @@ public final class IC2ContentRegistries {
 
     private static Item createBlockItem(String path, Block block) {
         Item.Properties properties = new Item.Properties();
-        if ("steel_storage_box".equals(path) || "nuke".equals(path)) properties.rarity(net.minecraft.world.item.Rarity.UNCOMMON);
+        if ("steel_storage_box".equals(path) || "nuke".equals(path) || PersonalSafeBlock.PATH.equals(path)) properties.rarity(net.minecraft.world.item.Rarity.UNCOMMON);
         if ("iridium_storage_box".equals(path)) properties.rarity(net.minecraft.world.item.Rarity.EPIC);
         if ("reinforced_door".equals(path)) {
             return new LegacyTranslatedDoubleHighBlockItem(

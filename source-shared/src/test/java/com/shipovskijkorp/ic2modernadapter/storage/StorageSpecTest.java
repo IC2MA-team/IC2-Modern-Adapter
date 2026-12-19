@@ -5,11 +5,11 @@ import org.junit.jupiter.api.Test;
 
 class StorageSpecTest {
     @Test void originalSizesAndPortableBehavior() {
-        assertArrayEquals(new int[]{27,45,45,63,126,0,0,0,0,4},
+        assertArrayEquals(new int[]{27,45,45,63,126,0,0,0,0,4,54},
                 java.util.Arrays.stream(StorageSpec.values()).mapToInt(s -> s.slots).toArray());
-        assertArrayEquals(new int[]{0,0,0,0,0,32000,32000,128000,1024000,24000},
+        assertArrayEquals(new int[]{0,0,0,0,0,32000,32000,128000,1024000,24000,0},
                 java.util.Arrays.stream(StorageSpec.values()).mapToInt(s -> s.capacity).toArray());
-        for (StorageSpec s : StorageSpec.values()) assertEquals(s != StorageSpec.TANK, s.portable());
+        for (StorageSpec s : StorageSpec.values()) assertEquals(s != StorageSpec.TANK && s != StorageSpec.PERSONAL_SAFE, s.portable());
     }
     @Test void originalGuiDimensionsAndPlayerInventoryPositions() {
         for (StorageSpec s : StorageSpec.values()) {
@@ -23,6 +23,9 @@ class StorageSpecTest {
         assertEquals(155+1,StorageSpec.IRIDIUM_BOX.playerY());
         assertEquals(166,StorageSpec.WOOD_BOX.height());
         assertEquals(202,StorageSpec.IRON_BOX.height());
+        assertEquals(176,StorageSpec.PERSONAL_SAFE.width());
+        assertEquals(222,StorageSpec.PERSONAL_SAFE.height());
+        assertEquals(140,StorageSpec.PERSONAL_SAFE.playerY());
     }
     @Test void fillAndDrainRespectCapacityAndDoNotLoseFluid() {
         var random = new java.util.Random(222);

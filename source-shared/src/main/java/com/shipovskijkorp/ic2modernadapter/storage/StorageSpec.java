@@ -11,7 +11,8 @@ public enum StorageSpec {
     IRON_TANK("iron_tank", 0, 32000, 3, 15),
     STEEL_TANK("steel_tank", 0, 128000, 4, 20),
     IRIDIUM_TANK("iridium_tank", 0, 1024000, 5, 100),
-    TANK("tank", 4, 24000, 2, 10);
+    TANK("tank", 4, 24000, 2, 10),
+    PERSONAL_SAFE("personal_chest", 54, 0, -1, 3_600_000);
 
     public final String id;
     public final int slots, capacity;
@@ -21,12 +22,12 @@ public enum StorageSpec {
         this.hardness = hardness; this.resistance = resistance;
     }
     public boolean box() { return capacity == 0; }
-    public boolean portable() { return this != TANK; }
+    public boolean portable() { return this != TANK && this != PERSONAL_SAFE; }
     public int columns() { return this == IRIDIUM_BOX ? 18 : 9; }
     public int rows() { return box() ? slots / columns() : 0; }
     public int width() { return this == IRIDIUM_BOX ? 338 : 176; }
-    public int height() { return box() ? 112 + rows() * 18 : 166; }
-    public int playerY() { return height() - 82; }
+    public int height() { return this == PERSONAL_SAFE ? 222 : box() ? 112 + rows() * 18 : 166; }
+    public int playerY() { return this == PERSONAL_SAFE ? 140 : height() - 82; }
     public static StorageSpec find(String path) {
         for (StorageSpec spec : values()) if (spec.id.equals(path)) return spec;
         return null;

@@ -43,7 +43,7 @@ public final class LegacyItemTooltips {
         var storage = com.shipovskijkorp.ic2modernadapter.storage.StorageSpec.find(itemPath);
         if (storage != null) {
             if (storage.box()) {
-                tooltip.add(Component.translatable("ic2ma.storage.retains_items"));
+                if (storage.portable()) tooltip.add(Component.translatable("ic2ma.storage.retains_items"));
                 tooltip.add(Component.translatable("ic2ma.storage.slots",storage.slots));
             } else {
                 tooltip.add(Component.translatable("ic2ma.storage.capacity",storage.capacity));

@@ -48,6 +48,7 @@ public final class StorageAccess {
                     be instanceof net.minecraft.world.WorldlyContainer machine && !be.isRemoved()
                     ? InventoryStorage.of(machine,side == null ? net.minecraft.core.Direction.DOWN : side) : null, IC2ContentRegistries.blockEntityType(id).get());
         for (StorageSpec spec:StorageSpec.values()) {
+            if (spec == StorageSpec.PERSONAL_SAFE) continue;
             var type=IC2ContentRegistries.blockEntityType(spec.id).get();
             if (spec.box()) ItemStorage.SIDED.registerForBlockEntity((be,side)->
                     be instanceof StorageEntityBase s && !s.isRemoved()?InventoryStorage.of(s,side):null,type);

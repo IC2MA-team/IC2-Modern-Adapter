@@ -20,6 +20,7 @@ public final class StorageAccess {
                     be instanceof net.minecraft.world.WorldlyContainer machine && !be.isRemoved()
                     ? new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(machine,side == null ? net.minecraft.core.Direction.DOWN : side) : null);
         for (StorageSpec spec:StorageSpec.values()) {
+            if (spec == StorageSpec.PERSONAL_SAFE) continue;
             var type=IC2ContentRegistries.blockEntityType(spec.id).get();
             if (spec.box()) event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,type,(be,side)->
                     be instanceof StorageEntityBase storage && !storage.isRemoved() ? new InvWrapper(storage) : null);

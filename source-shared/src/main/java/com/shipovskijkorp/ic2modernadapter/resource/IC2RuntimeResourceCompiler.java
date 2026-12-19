@@ -1371,6 +1371,23 @@ public final class IC2RuntimeResourceCompiler {
         output.put(path, GSON.toJson(json).getBytes(StandardCharsets.UTF_8));
     }
 
+    private static JsonObject personalSafeItemModel() {
+        JsonObject model = new JsonObject();
+        model.addProperty("parent", "minecraft:block/cube");
+        JsonObject textures = new JsonObject();
+        for (String face : List.of("particle", "down", "up", "north", "south", "west", "east")) {
+            String texture = switch (face) {
+                case "down" -> "bottom";
+                case "up" -> "top";
+                case "north" -> "front";
+                default -> "leftrightback";
+            };
+            textures.addProperty(face, "ic2ma:block/personal/personal_chest_" + texture);
+        }
+        model.add("textures", textures);
+        return model;
+    }
+
     /** The input models are normalized using their original keys, then published under flat IDs. */
     private static void flattenContentResources(Map<String, byte[]> output) {
         Map<String, byte[]> flat = new LinkedHashMap<>();
@@ -1447,6 +1464,9 @@ public final class IC2RuntimeResourceCompiler {
                     } else if ("water_fluid_cell".equals(id) || "lava_fluid_cell".equals(id)) {
                         model.addProperty("parent", "ic2:item/ic2ma_generated/fluid_cell/tinted");
                     }
+                }
+                if ("personal_chest".equals(id)) {
+                    model = personalSafeItemModel();
                 }
                 if (root.equals("upgrade")) {
                     var kind = com.shipovskijkorp.ic2modernadapter.upgrade.UpgradeKind.of(id);

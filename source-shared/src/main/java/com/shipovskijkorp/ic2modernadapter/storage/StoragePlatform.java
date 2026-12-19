@@ -19,6 +19,15 @@ public final class StoragePlatform {
         MENUS.bind(binder);
         PlatformEvents.onToolUse(ctx -> {
             var player=ctx.getPlayer(); var level=ctx.getLevel(); var pos=ctx.getClickedPos();
+            if (level.getBlockState(pos).getBlock() instanceof PersonalSafeBlock) {
+                if (player == null || player.isShiftKeyDown() || player.isSpectator()
+                        || !level.mayInteract(player, pos)) return InteractionResult.PASS;
+                var held = com.shipovskijkorp.ic2modernadapter.registry.IC2Stacks.path(ctx.getItemInHand());
+                if ("wrench_new".equals(held)) return InteractionResult.sidedSuccess(level.isClientSide());
+                if (player instanceof net.minecraft.server.level.ServerPlayer server
+                        && level.getBlockEntity(pos) instanceof AbstractPersonalSafeBlockEntity safe) safe.openFor(server);
+                return InteractionResult.sidedSuccess(level.isClientSide());
+            }
             if (player==null || player.isSpectator() || !level.mayInteract(player,pos)
                     || !player.mayUseItemAt(pos,ctx.getClickedFace(),ctx.getItemInHand())
                     || !(level.getBlockEntity(pos) instanceof StorageEntityBase storage)
