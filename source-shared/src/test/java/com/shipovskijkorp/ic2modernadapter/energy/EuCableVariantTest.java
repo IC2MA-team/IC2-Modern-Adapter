@@ -49,6 +49,8 @@ class EuCableVariantTest {
         assertEquals(0.75F, EuCableVariant.IRON_3.visualWidth());
         assertEquals("copper_cable_1_black", EuCableVariant.COPPER_1.blockModelStem(false));
         assertEquals("glass_cable_black", EuCableVariant.GLASS_0.blockModelStem(false));
+        assertEquals(0.5F, EuCableVariant.DETECTOR_0.visualWidth());
+        assertEquals(0.5F, EuCableVariant.SPLITTER_0.visualWidth());
         assertEquals("detector_cable_active", EuCableVariant.DETECTOR_0.blockModelStem(true));
         assertEquals("splitter_cable_active", EuCableVariant.SPLITTER_0.blockModelStem(true));
     }
@@ -61,5 +63,6 @@ class EuCableVariantTest {
         assertEquals(0.8, EuCableVariant.IRON_0.loss());
         assertEquals(0.025, EuCableVariant.GLASS_0.loss());
         assertEquals(0.5, EuCableVariant.DETECTOR_0.loss());
+        assertEquals(0.5, EuCableVariant.SPLITTER_0.loss());
     }
 }

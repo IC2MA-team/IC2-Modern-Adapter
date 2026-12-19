@@ -3,7 +3,6 @@ package com.shipovskijkorp.ic2modernadapter.energy.cable;
 import com.shipovskijkorp.ic2modernadapter.energy.grid.CableReadings;
 import com.shipovskijkorp.ic2modernadapter.energy.net.EuNetwork;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -12,8 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Shared detector/splitter state for placed IC2 cables. */
 public abstract class AbstractCableBlockEntity extends BlockEntity {
     private final EuCableVariant initialVariant;
-    private int ticker;
-    private int comparatorLevel;
+    private final DetectorCableSignal detector;
     private boolean topologyInitialized;
 
     protected AbstractCableBlockEntity(
@@ -23,6 +21,7 @@ public abstract class AbstractCableBlockEntity extends BlockEntity {
             BlockState state) {
         super(type, pos, state);
         this.initialVariant = variant;
+        this.detector = variant.isDetector() ? new DetectorCableSignal() : null;
     }
 
     public final EuCableVariant variant() {
@@ -31,7 +30,11 @@ public abstract class AbstractCableBlockEntity extends BlockEntity {
     }
 
     public final int getComparatorLevel() {
-        return comparatorLevel;
+        return detector == null ? 0 : detector.comparator();
+    }
+
+    public final int getRedstoneLevel() {
+        return detector == null ? 0 : detector.redstone();
     }
 
     public final void serverTick() {
@@ -57,6 +60,11 @@ public abstract class AbstractCableBlockEntity extends BlockEntity {
                 current = CableBlock.variant(state);
             }
             EuNetwork.invalidate(level, worldPosition);
+            if (current.isDetector() && state.getValue(CableBlock.ACTIVE)) {
+                // The saved appearance does not restore the circuit output.
+                level.updateNeighborsAt(worldPosition, state.getBlock());
+                level.updateNeighbourForOutputSignal(worldPosition, state.getBlock());
+            }
         }
 
         if (state.getValue(CableBlock.FOAM) == CableBlock.SOFT && level.random.nextDouble() <
@@ -78,39 +86,25 @@ public abstract class AbstractCableBlockEntity extends BlockEntity {
             return;
         }
 
-        if (!current.isDetector() || ++ticker % 32 != 0) {
+        if (detector == null || !detector.advance()) {
             return;
         }
 
         CableReadings stats = EuNetwork.getNodeStats(level, worldPosition);
-        double energy = Math.max(0.0D, stats.energyIn());
-        boolean active = energy > 0.0D;
-        int nextComparator = (int) Math.floor(Math.min(1.0D, energy / Math.max(1.0D, current.capacity())) * 15.0D);
-        nextComparator = Math.max(0, Math.min(15, nextComparator));
+        int previousRedstone = detector.redstone();
+        int previousComparator = detector.comparator();
+        detector.sample(stats.energyIn());
+        boolean active = detector.redstone() > 0;
 
-        boolean activeChanged = state.getValue(CableBlock.ACTIVE) != active;
-        boolean comparatorChanged = comparatorLevel != nextComparator;
-        if (!activeChanged && !comparatorChanged) {
-            return;
-        }
-
-        comparatorLevel = nextComparator;
-        if (activeChanged) {
+        if (state.getValue(CableBlock.ACTIVE) != active) {
             BlockState updated = state.setValue(CableBlock.ACTIVE, active);
             level.setBlock(worldPosition, updated, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
         }
-        level.updateNeighborsAt(worldPosition, state.getBlock());
-        level.updateNeighbourForOutputSignal(worldPosition, state.getBlock());
-        setChanged();
-    }
-
-    protected final void saveCableState(CompoundTag tag) {
-        tag.putInt("ticker", ticker);
-        tag.putByte("comparator", (byte) comparatorLevel);
-    }
-
-    protected final void loadCableState(CompoundTag tag) {
-        ticker = Math.max(0, tag.getInt("ticker"));
-        comparatorLevel = Math.max(0, Math.min(15, tag.getByte("comparator") & 0xFF));
+        if (previousRedstone != detector.redstone()) {
+            level.updateNeighborsAt(worldPosition, state.getBlock());
+        }
+        if (previousComparator != detector.comparator()) {
+            level.updateNeighbourForOutputSignal(worldPosition, state.getBlock());
+        }
     }
 }

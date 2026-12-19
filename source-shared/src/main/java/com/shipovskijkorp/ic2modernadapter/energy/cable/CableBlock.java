@@ -489,13 +489,15 @@ public class CableBlock extends Block implements EntityBlock {
     @Override
     public boolean isSignalSource(BlockState state) {
         EuCableVariant cable = variant(state);
-        return cable != null && cable.isDetector();
+        // Dust uses this hook to connect to both its output and input targets.
+        return cable != null && (cable.isDetector() || cable.isSplitter());
     }
 
     @Override
     public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-        EuCableVariant cable = variant(state);
-        return cable != null && cable.isDetector() && state.getValue(ACTIVE) ? 15 : 0;
+        EuCableVariant variant = variant(state);
+        return variant != null && variant.isDetector()
+                && level.getBlockEntity(pos) instanceof AbstractCableBlockEntity cable ? cable.getRedstoneLevel() : 0;
     }
 
     @Override
@@ -506,8 +508,8 @@ public class CableBlock extends Block implements EntityBlock {
 
     @Override
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        return blockEntity instanceof AbstractCableBlockEntity cable ? cable.getComparatorLevel() : 0;
+        return hasAnalogOutputSignal(state) && level.getBlockEntity(pos) instanceof AbstractCableBlockEntity cable
+                ? cable.getComparatorLevel() : 0;
     }
 
     @Override
