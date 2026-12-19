@@ -57,6 +57,7 @@ public final class PowerUnitMenu extends AbstractContainerMenu {
             case SOLAR_DISTILLER -> List.of(new Position(0,17,27),new Position(1,17,45),
                     new Position(2,136,64),new Position(3,136,82),new Position(4,152,8),new Position(5,152,26));
             case FLUID_HEAT -> List.of(new Position(0,27,21),new Position(1,27,54));
+            case SOLID_HEAT -> List.of(new Position(0,81,46),new Position(1,114,46));
             case RT_HEAT -> {
                 List<Position> ret=new ArrayList<>();
                 for(int i=0;i<6;i++)ret.add(new Position(i,62+i%3*18,27+i/3*18));

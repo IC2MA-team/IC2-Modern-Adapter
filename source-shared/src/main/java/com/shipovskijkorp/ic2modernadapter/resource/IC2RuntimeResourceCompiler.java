@@ -61,7 +61,7 @@ public final class IC2RuntimeResourceCompiler {
         }
 
         // The original 1.12 ResourceLocation normalized case; modern resource packs do not.
-        for (String gui : List.of("guisolardestiller.png", "guifluidheatgenerator.png",
+        for (String gui : List.of("guisolardestiller.png", "guifluidheatgenerator.png", "guisolidheatgenerator.png",
                 "guirtheatgenerator.png", "guielectricheatgenerator.png", "guistirlingkineticgenerator.png", "guinuke.png")) {
             String path = "textures/gui/" + gui;
             if (!resources.containsKey(path)) {

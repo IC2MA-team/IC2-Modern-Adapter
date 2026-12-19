@@ -9,7 +9,7 @@ class InDevContentReleasePromotionTest {
     void implementedItemsAreNoLongerMarkedAsInDev() {
         assertFalse(InDevContent.isItem("ic2ma", "fertilizer"));
         assertFalse(InDevContent.isItem("ic2ma", "scrap_box"));
-        for (String id : java.util.List.of("pump", "solar_distiller", "fluid_heat_generator", "rt_heat_generator", "stirling_generator", "teleporter", "frequency_transmitter")) {
+        for (String id : java.util.List.of("pump", "solar_distiller", "fluid_heat_generator", "solid_heat_generator", "rt_heat_generator", "stirling_generator", "teleporter", "frequency_transmitter")) {
             assertFalse(InDevContent.isItem("ic2ma", id));
             assertFalse(!com.shipovskijkorp.ic2modernadapter.creative.CreativeTabContent.belongsToTab("ic2ma", id, false));
         }

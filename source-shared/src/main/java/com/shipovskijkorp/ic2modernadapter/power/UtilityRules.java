@@ -21,6 +21,7 @@ public final class UtilityRules {
         }
         return new HeatFuel((int)Math.round(perMb*multiplier),(int)Math.round(rate*multiplier));
     }
+    public static int solidHeat() { return (int)Math.round(20 * GeneralConfig.heat("solid")); }
     public static int isotopeHeat(int pellets) {
         return pellets<=0?0:(int)Math.floor((2<<Math.min(5,pellets-1))*GeneralConfig.heat("radioisotope"));
     }

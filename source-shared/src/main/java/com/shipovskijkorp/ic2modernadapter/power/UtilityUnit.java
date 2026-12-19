@@ -7,6 +7,7 @@ import com.shipovskijkorp.ic2modernadapter.energy.storage.AbstractEuStorageBlock
 import com.shipovskijkorp.ic2modernadapter.energy.storage.EuStorageItemHooks;
 import com.shipovskijkorp.ic2modernadapter.fluid.FluidCellData;
 import com.shipovskijkorp.ic2modernadapter.fluid.FluidCellHandlerLogic;
+import com.shipovskijkorp.ic2modernadapter.generator.GeneratorFuelHooks;
 import com.shipovskijkorp.ic2modernadapter.kinetic.HeatSource;
 import com.shipovskijkorp.ic2modernadapter.machine.CannerFluidContainers;
 import com.shipovskijkorp.ic2modernadapter.machine.ProcessingUpgradeRates;
@@ -65,7 +66,11 @@ final class UtilityUnit {
     private long euSpent;
     private long lastTick=Long.MIN_VALUE, heatTick=Long.MIN_VALUE;
     private long nextTeleportAttempt, nextTeleportMessage;
-    UtilityUnit(PowerUnitBlockEntityBase unit){this.unit=unit;}
+    private final SolidFireboxCombustion solidFirebox;
+    UtilityUnit(PowerUnitBlockEntityBase unit) {
+        this.unit = unit;
+        solidFirebox = unit.spec() == PowerUnitSpec.SOLID_HEAT ? new SolidFireboxCombustion() : null;
+    }
     private PowerUnitSpec spec(){return unit.spec();}
     private Level level(){return unit.getLevel();}
     private BlockPos pos(){return unit.getBlockPos();}
@@ -105,10 +110,17 @@ final class UtilityUnit {
             case SOLAR_DISTILLER -> slot==0?waterContainer(stack):slot==2?distilledWaterContainer(stack):slot>=4&&slot<6&&UpgradeProfiles.accepts(spec.id,id);
             case FLUID_HEAT -> {var fuel=PowerUnitBlockEntityBase.containerFuel(stack);yield slot==0&&fuel!=null&&PowerFuel.forFluid(spec,fuel.fluid())!=null;}
             case RT_HEAT -> PowerUnitBlockEntityBase.isPellet(stack);
+            case SOLID_HEAT -> slot == 0 && GeneratorFuelHooks.isFuel(stack);
             default -> false;
         };
     }
-    static boolean outputSlot(PowerUnitSpec spec,int slot){return (spec==PowerUnitSpec.PUMP||spec==PowerUnitSpec.FLUID_HEAT||spec==PowerUnitSpec.SOLAR_DISTILLER)&&slot==1||spec==PowerUnitSpec.SOLAR_DISTILLER&&slot==3;}
+    static boolean outputSlot(PowerUnitSpec spec, int slot) {
+        return switch (spec) {
+            case PUMP, FLUID_HEAT, SOLID_HEAT -> slot == 1;
+            case SOLAR_DISTILLER -> slot == 1 || slot == 3;
+            default -> false;
+        };
+    }
     private boolean canPut(int slot,ItemStack result){var current=item(slot);return result.isEmpty()||current.isEmpty()||ArmorVersionSupport.same(current,result)&&current.getCount()+result.getCount()<=current.getMaxStackSize();}
     private void add(int slot,ItemStack result){if(result.isEmpty())return;var current=item(slot);if(current.isEmpty())unit.setItem(slot,result.copy());else current.grow(result.getCount());unit.setChanged();}
     private void bottle(int in,int out){
@@ -259,6 +271,31 @@ final class UtilityUnit {
         unit.setActive(distillerWorking());
     }
     private int pellets(){int n=0;for(int i=0;i<6;i++)if(PowerUnitBlockEntityBase.isPellet(item(i)))n++;return n;}
+    private void solidFireboxTick() {
+        int rate = UtilityRules.solidHeat();
+        if (rate > 0 && solidFirebox.needsFuel() && !item(0).isEmpty()) {
+            ItemStack fuel = item(0);
+            int ticks = GeneratorFuelHooks.getFuelTicks(fuel);
+            if (ticks > 0 && canPut(1, IC2Stacks.create("ashes"))) {
+                ItemStack remainder = GeneratorFuelHooks.getCraftingRemainder(fuel.copyWithCount(1));
+                if (remainder.isEmpty() || fuel.getCount() == 1) {
+                    fuel.shrink(1);
+                    if (fuel.isEmpty()) unit.setItem(0, remainder.copy());
+                    solidFirebox.ignite(ticks);
+                    unit.setChanged();
+                }
+            }
+        }
+        boolean burning = solidFirebox.canBurn(rate);
+        if (burning) {
+            if (solidFirebox.burn(rate) && level().random.nextBoolean()) {
+                ItemStack ashes = IC2Stacks.create("ashes");
+                if (canPut(1, ashes)) add(1, ashes);
+            }
+            unit.setChanged();
+        }
+        unit.setActive(burning);
+    }
     private void heatGeneratorTick(){
         if(spec()==PowerUnitSpec.RT_HEAT){heatRate=UtilityRules.isotopeHeat(pellets());heatBuffer=Math.max(heatBuffer,heatRate);}
         else {
@@ -275,8 +312,14 @@ final class UtilityUnit {
     }
     private void heatClock(){long now=level().getGameTime();if(heatTick!=now){heatTick=now;previousHeatDrawn=heatDrawn;heatDrawn=0;}}
     int drawHeat(Direction side,int amount,boolean simulate){
-        if((spec()!=PowerUnitSpec.FLUID_HEAT&&spec()!=PowerUnitSpec.RT_HEAT)||side!=facing()||amount<=0||level()==null||level().isClientSide()||unit.isRemoved())return 0;
-        int drawn=heatTick==level().getGameTime()?heatDrawn:0;
+        if ((solidFirebox == null && spec() != PowerUnitSpec.FLUID_HEAT && spec() != PowerUnitSpec.RT_HEAT)
+                || side != facing() || amount <= 0 || level() == null || level().isClientSide() || unit.isRemoved()) return 0;
+        int drawn = heatTick == level().getGameTime() ? heatDrawn : 0;
+        if (solidFirebox != null) {
+            int n = solidFirebox.extract(amount, UtilityRules.solidHeat(), drawn, simulate);
+            if (!simulate && n > 0) { heatClock(); heatDrawn += n; unit.setChanged(); }
+            return n;
+        }
         int n=Math.min(amount,Math.min(heatBuffer,Math.max(0,Math.max(heatRate,heatBuffer)-drawn)));
         if(!simulate&&n>0){heatClock();heatBuffer-=n;heatDrawn+=n;unit.setChanged();}
         return n;
@@ -469,16 +512,36 @@ final class UtilityUnit {
     void tick(){
         long now=level().getGameTime();if(lastTick==now)return;lastTick=now;heatClock();
         switch(spec()){
-            case PUMP->pumpTick();case SOLAR_DISTILLER->distillerTick();case FLUID_HEAT,RT_HEAT->heatGeneratorTick();case STIRLING_EU->stirlingTick();case TELEPORTER->teleportTick();default->{}
+            case PUMP->pumpTick();case SOLAR_DISTILLER->distillerTick();case FLUID_HEAT,RT_HEAT->heatGeneratorTick();case SOLID_HEAT->solidFireboxTick();case STIRLING_EU->stirlingTick();case TELEPORTER->teleportTick();default->{}
         }
     }
-    int data(int index){return switch(index){case 8->progress;case 9->spec()==PowerUnitSpec.PUMP?pumpRates().ticks():interval;case 10->outputAmount;case 11->BuiltInRegistries.FLUID.getId(outputFluid);case 12->heatBuffer;case 13->heatRate;case 14->previousHeatDrawn;case 15->lastMaxEu;case 16->lastEu;case 17->(int)Math.round(sunlight*1000);case 18->(int)unit.getEuCapacity();case 19->spec()==PowerUnitSpec.SOLAR_DISTILLER&&distillerWorking()?1:0;default->0;};}
+    int data(int index) {
+        if (solidFirebox != null) return switch (index) {
+            case 8 -> solidFirebox.remainingTicks();
+            case 9 -> solidFirebox.totalTicks();
+            case 12 -> solidFirebox.storedHeat();
+            case 13 -> UtilityRules.solidHeat();
+            case 14 -> previousHeatDrawn;
+            default -> 0;
+        };
+        return switch(index){case 8->progress;case 9->spec()==PowerUnitSpec.PUMP?pumpRates().ticks():interval;case 10->outputAmount;case 11->BuiltInRegistries.FLUID.getId(outputFluid);case 12->heatBuffer;case 13->heatRate;case 14->previousHeatDrawn;case 15->lastMaxEu;case 16->lastEu;case 17->(int)Math.round(sunlight*1000);case 18->(int)unit.getEuCapacity();case 19->spec()==PowerUnitSpec.SOLAR_DISTILLER&&distillerWorking()?1:0;default->0;};}
     void save(CompoundTag tag){
+        if (solidFirebox != null) {
+            tag.putInt("solidFireboxTicks", solidFirebox.remainingTicks());
+            tag.putInt("solidFireboxTotal", solidFirebox.totalTicks());
+            tag.putInt("solidFireboxHeat", solidFirebox.storedHeat());
+            return;
+        }
         tag.putString("utilityOutputFluid",BuiltInRegistries.FLUID.getKey(outputFluid).toString());tag.putInt("utilityOutputAmount",outputAmount);
         tag.putInt("utilityProgress",progress);tag.putInt("utilityTicks",previousTicks);tag.putInt("utilityHeat",heatBuffer);tag.putInt("utilityRate",heatRate);tag.putInt("utilityFuelCredit",fuelCredit);tag.putInt("teleportCooldown",cooldown);
         if(target!=null)tag.putLong("teleportTarget",target.asLong());else tag.remove("teleportTarget");
     }
     void load(CompoundTag tag){
+        if (solidFirebox != null) {
+            solidFirebox.restore(tag.getInt("solidFireboxTicks"), tag.getInt("solidFireboxTotal"),
+                    tag.getInt("solidFireboxHeat"));
+            return;
+        }
         ResourceLocation id=ResourceLocation.tryParse(tag.getString("utilityOutputFluid"));
         outputFluid=id==null?Fluids.EMPTY:BuiltInRegistries.FLUID.getOptional(id).orElse(Fluids.EMPTY);
         outputAmount=outputFluid==Fluids.EMPTY?0:Math.max(0,Math.min(spec().outputTankCapacity(),tag.getInt("utilityOutputAmount")));if(outputAmount==0)outputFluid=Fluids.EMPTY;

@@ -14,6 +14,13 @@ class HeatGeneratorMenuLayoutTest {
                 new PowerUnitMenu.Position(1,27,54)), PowerUnitMenu.positions(PowerUnitSpec.FLUID_HEAT));
     }
 
+    @Test void solidHeatGeneratorUsesOriginalFuelAndAshSlots() {
+        assertEquals(166, PowerUnitMenu.screenHeight(PowerUnitSpec.SOLID_HEAT));
+        assertEquals(84, PowerUnitMenu.inventoryY(PowerUnitSpec.SOLID_HEAT));
+        assertEquals(List.of(new PowerUnitMenu.Position(0,81,46),
+                new PowerUnitMenu.Position(1,114,46)), PowerUnitMenu.positions(PowerUnitSpec.SOLID_HEAT));
+    }
+
     @Test void radioisotopeHeatGeneratorCentersSixPelletSlotsAboveTheReadout() {
         assertEquals(166, PowerUnitMenu.screenHeight(PowerUnitSpec.RT_HEAT));
         assertEquals(84, PowerUnitMenu.inventoryY(PowerUnitSpec.RT_HEAT));

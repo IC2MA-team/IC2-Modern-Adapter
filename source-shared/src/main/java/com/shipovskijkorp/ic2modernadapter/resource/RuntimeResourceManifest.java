@@ -19,7 +19,7 @@ final class RuntimeResourceManifest {
             "config/metal_former_cutting.ini", "config/ore_washer.ini", "config/thermal_centrifuge.ini");
     private static final Set<String> BLOCKSTATE_INPUTS = LEGACY_BLOCKSTATES.stream()
             .map(name -> "blockstates/" + name + ".json").collect(Collectors.toUnmodifiableSet());
-    private static final Set<String> GUI_ALIASES = Set.of("guisolardestiller.png", "guifluidheatgenerator.png",
+    private static final Set<String> GUI_ALIASES = Set.of("guisolardestiller.png", "guifluidheatgenerator.png", "guisolidheatgenerator.png",
             "guirtheatgenerator.png", "guielectricheatgenerator.png", "guistirlingkineticgenerator.png", "guinuke.png");
     private static final Set<String> SOUND_ALIASES = Set.of("tools/odscanner", "tools/mininglaser/mininglaser",
             "tools/mininglaser/mininglaserlowfocus", "tools/mininglaser/mininglaserlongrange",

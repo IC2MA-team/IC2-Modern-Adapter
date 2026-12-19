@@ -32,7 +32,8 @@ public enum PowerUnitSpec {
     FLUID_HEAT("fluid_heat_generator", 0, 2, 10000, 0),
     RT_HEAT("rt_heat_generator", 0, 6, 0, 0),
     STIRLING_EU("stirling_generator", 0, 0, 0, 0),
-    TELEPORTER("teleporter", 0, 0, 0, 0);
+    TELEPORTER("teleporter", 0, 0, 0, 0),
+    SOLID_HEAT("solid_heat_generator", 0, 2, 0, 0);
 
     public final String id;
     public final int capacity, slots, tankCapacity, lowTier;

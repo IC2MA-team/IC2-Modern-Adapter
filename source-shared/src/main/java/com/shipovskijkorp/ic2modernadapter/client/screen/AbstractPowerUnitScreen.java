@@ -24,6 +24,7 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
     private static final ResourceLocation PUMP_ARROW = ResourceLocation.tryParse("ic2ma:textures/gui/overlay/pump_arrow.png");
     private static final ResourceLocation DISTILLER = ResourceLocation.tryParse("ic2ma:textures/gui/guisolardestiller.png");
     private static final ResourceLocation FLUID_HEAT = ResourceLocation.tryParse("ic2ma:textures/gui/guifluidheatgenerator.png");
+    private static final ResourceLocation SOLID_HEAT = ResourceLocation.tryParse("ic2ma:textures/gui/guisolidheatgenerator.png");
     private static final ResourceLocation RT_HEAT = ResourceLocation.tryParse("ic2ma:textures/gui/guirtheatgenerator.png");
     private static final ResourceLocation INFO = ResourceLocation.tryParse("ic2ma:textures/gui/infobutton.png");
     protected AbstractPowerUnitScreen(PowerUnitMenu menu, Inventory inv, Component title) {
@@ -65,8 +66,11 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
                 tankTip(graphics,mouseX,mouseY,115,55,17,43,menu.outputFluid(),menu.outputAmount(),spec.outputTankCapacity());
             }
             if(spec==PowerUnitSpec.FLUID_HEAT) tankTip(graphics,mouseX,mouseY,70,20,20,55,menu.tankFluid(),menu.tankAmount(),spec.tankCapacity);
-            if(spec==PowerUnitSpec.RT_HEAT && isHovering(49,66,79,13,mouseX,mouseY))
-                graphics.renderTooltip(font,Component.translatable("ic2ma.RTHeatGenerator.gui.tooltipheat"),mouseX,mouseY);
+            if ((spec == PowerUnitSpec.RT_HEAT || spec == PowerUnitSpec.SOLID_HEAT)
+                    && isHovering(48,66,79,13,mouseX,mouseY)) {
+                String key = spec == PowerUnitSpec.SOLID_HEAT ? "SolidHeatGenerator" : "RTHeatGenerator";
+                graphics.renderTooltip(font, Component.translatable("ic2ma." + key + ".gui.tooltipheat"), mouseX, mouseY);
+            }
             return;
         }
         if(spec.kineticBranch()) {kineticTips(graphics,mouseX,mouseY);return;}
@@ -128,6 +132,10 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
             return;
         }
         drawDefaultBackground(g,leftPos,topPos,imageWidth,imageHeight);
+        if (spec == PowerUnitSpec.SOLID_HEAT) {
+            g.blit(SOLID_HEAT, leftPos + 48, topPos + 45, 47, 44, 81, 36);
+            CommonGuiAtlas.fuel(g, leftPos + 81, topPos + 29, menu.kineticData(8), menu.kineticData(9));
+        }
         for(var pos:PowerUnitMenu.positions(spec)) drawSlot(g,leftPos+pos.x()-1,topPos+pos.y()-1);
         int inventoryY=PowerUnitMenu.inventoryY(spec)-1;
         CommonGuiAtlas.inventoryFrames(g, leftPos + 7, topPos + inventoryY);
@@ -183,7 +191,7 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
         } else {
             // The old fixed heat-generator GUIs have no inventory caption. Stirling
             // is a DynamicGui, with a normal inventory caption and two EU/t labels.
-            if(spec!=PowerUnitSpec.FLUID_HEAT && spec!=PowerUnitSpec.RT_HEAT)
+            if(spec!=PowerUnitSpec.FLUID_HEAT && spec!=PowerUnitSpec.RT_HEAT && spec!=PowerUnitSpec.SOLID_HEAT)
                 g.drawString(font,playerInventoryTitle,inventoryLabelX,inventoryLabelY,0x404040,false);
             switch(spec) {
                 case FLUID_HEAT -> {
@@ -192,7 +200,7 @@ public abstract class AbstractPowerUnitScreen extends AbstractContainerScreen<Po
                     g.drawString(font,Component.translatable("ic2ma.FluidHeatGenerator.gui.info.MaxEmit")
                             .append(Integer.toString(menu.heatBandwidth())),96,52,5752026,false);
                 }
-                case RT_HEAT -> centered(g,Component.literal(menu.heatTransmitted()+" / "+menu.heatBandwidth()),88,69,5752026);
+                case SOLID_HEAT, RT_HEAT -> centered(g,Component.literal(menu.heatTransmitted()+" / "+menu.heatBandwidth()),88,69,5752026);
                 case STIRLING_EU -> {
                     g.drawString(font,Component.translatable("ic2ma.KineticGenerator.gui.Bandwidth",menu.stirlingBandwidth()),41,33,0x404040,false);
                     g.drawString(font,Component.translatable("ic2ma.KineticGenerator.gui.Output",menu.stirlingProduction()),41,45,0x404040,false);
