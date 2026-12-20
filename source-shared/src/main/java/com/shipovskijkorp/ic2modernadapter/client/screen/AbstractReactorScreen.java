@@ -31,7 +31,7 @@ abstract class AbstractReactorScreen extends AbstractContainerScreen<ReactorMenu
         int titleX = liquid ? imageWidth / 2 - font.width(title) / 2 : (imageWidth - font.width(title)) / 2;
         graphics.drawString(font, title, titleX, 6, 0x404040, false);
         graphics.drawString(font, liquid ? Component.translatable(REACTOR_KEY + "info.HUoutput", menu.emittedHu())
-                : Component.translatable(REACTOR_KEY + "info.EUoutput", menu.output()), 107, 139, 5752026, false);
+                : Component.translatable(REACTOR_KEY + "info.EUoutput", menu.output()), 110, 139, 5752026, false);
     }
 
     protected final void renderReactorTooltips(GuiGraphics graphics, int mouseX, int mouseY) {
