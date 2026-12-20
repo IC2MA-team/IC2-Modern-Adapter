@@ -9,6 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class ReactorStructure {
+    static final int VESSEL_RADIUS = 2;
+    static final int ELECTRIC_RADIUS = 8;
+
     public enum Kind {
         NONE(""), CORE("nuclear_reactor"), HATCH("reactor_access_hatch"), CHAMBER("reactor_chamber"),
         FLUID_PORT("reactor_fluid_port"), REDSTONE_PORT("reactor_redstone_port");
@@ -76,7 +79,7 @@ public final class ReactorStructure {
         return result;
     }
     public static boolean shell(Level level, BlockPos center) {
-        if (level == null || !level.hasChunksAt(center.offset(-2,-2,-2), center.offset(2,2,2))) return false;
+        if (!vesselChunksLoaded(level, center)) return false;
         if (chambers(level, center).size() != 6) return false;
         for (int x=-2;x<=2;x++) for (int y=-2;y<=2;y++) for (int z=-2;z<=2;z++) {
             if (Math.max(Math.max(Math.abs(x), Math.abs(y)), Math.abs(z)) != 2) continue;
@@ -90,17 +93,53 @@ public final class ReactorStructure {
         return true;
     }
     public static ReactorBlockEntityBase wallCore(Level level, BlockPos pos) {
-        if (level == null || !level.hasChunksAt(pos.offset(-2,-2,-2),pos.offset(2,2,2))) return null;
+        if (level == null || !level.hasChunkAt(pos)) return null;
         ReactorBlockEntityBase found = null;
         for (int x=-2;x<=2;x++) for (int y=-2;y<=2;y++) for (int z=-2;z<=2;z++) {
             if (Math.max(Math.max(Math.abs(x), Math.abs(y)), Math.abs(z)) != 2) continue;
             BlockPos p = pos.offset(x,y,z);
-            if (level.hasChunkAt(p) && level.getBlockEntity(p) instanceof ReactorBlockEntityBase core && !core.isRemoved() && core.fluidMode()) {
+            if (level.hasChunkAt(p) && level.getBlockEntity(p) instanceof ReactorBlockEntityBase core
+                    && !core.isRemoved() && core.fluidMode()) {
                 if (found != null) return null;
                 found = core;
             }
         }
         return found;
+    }
+
+    static boolean vesselChunksLoaded(Level level, BlockPos center) {
+        return level != null && chunksLoaded(center, VESSEL_RADIUS, level::hasChunksAt);
+    }
+
+    static boolean electricChunksLoaded(Level level, BlockPos center) {
+        return chunksLoaded(center, ELECTRIC_RADIUS, level::hasChunksAt);
+    }
+
+    static boolean chunksLoaded(BlockPos center, int radius,
+                                java.util.function.BiPredicate<BlockPos, BlockPos> loaded) {
+        return loaded.test(center.offset(-radius, -radius, -radius), center.offset(radius, radius, radius));
+    }
+
+    // At a loaded-world boundary, redstone attached inside the available area
+    // still works, but an absent neighbor must not pull in a new chunk.
+    static boolean hasLoadedNeighborSignal(Level level, BlockPos pos) {
+        if (chunksLoaded(pos, 2, level::hasChunksAt)) return level.hasNeighborSignal(pos);
+        for (Direction side : Direction.values()) {
+            BlockPos neighbor = pos.relative(side);
+            if (!level.hasChunkAt(neighbor)) continue;
+            if (chunksLoaded(neighbor, 1, level::hasChunksAt)) {
+                if (level.hasSignal(neighbor, side)) return true;
+                continue;
+            }
+            BlockState state = level.getBlockState(neighbor);
+            if (state.getSignal(level, neighbor, side) > 0) return true;
+            if (!state.isRedstoneConductor(level, neighbor)) continue;
+            for (Direction directSide : Direction.values()) {
+                BlockPos direct = neighbor.relative(directSide);
+                if (level.hasChunkAt(direct) && level.getDirectSignal(direct, directSide) > 0) return true;
+            }
+        }
+        return false;
     }
     public static boolean overlaps(Level level, BlockPos center) {
         for (int x=-4;x<=4;x++) for (int y=-4;y<=4;y++) for (int z=-4;z<=4;z++) {

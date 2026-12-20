@@ -60,8 +60,8 @@ public abstract class ReactorBlockEntityBase extends BlockEntity implements Worl
     public void serverTick() {
         Level level = getLevel();
         if (!(level instanceof ServerLevel server)) return;
-        if (!level.hasChunksAt(worldPosition.offset(-8,-8,-8), worldPosition.offset(8,8,8))) {
-            output = 0; emittedHu = 0; pulseBudget.reset();
+        if (!ReactorStructure.vesselChunksLoaded(level, worldPosition)) {
+            pauseOutput();
             // Revalidate the vessel immediately when all surrounding chunks are available again.
             ticker = 0; fluidMode = false;
             return;
@@ -83,14 +83,20 @@ public abstract class ReactorBlockEntityBase extends BlockEntity implements Worl
                 fluidMode = newMode;
                 EuNetwork.invalidate(level); refreshConnections(chambers);
             }
+            // Liquid mode only needs the casing footprint. Keep the larger
+            // legacy loaded-area requirement for uncovered/electric operation.
+            if (!fluidMode && !ReactorStructure.electricChunksLoaded(level, worldPosition)) {
+                pauseOutput();
+                return;
+            }
             ejectUnavailable();
-            boolean running = level.hasNeighborSignal(worldPosition);
-            for (BlockPos chamber : chambers) running |= level.hasNeighborSignal(chamber);
+            boolean running = hasOperatingSignal(level, worldPosition);
+            for (BlockPos chamber : chambers) running |= hasOperatingSignal(level, chamber);
             if (fluidMode) {
                 for (int x=-2;x<=2;x++) for (int y=-2;y<=2;y++) for (int z=-2;z<=2;z++) {
                     if (Math.max(Math.max(Math.abs(x),Math.abs(y)),Math.abs(z)) != 2) continue;
                     BlockPos p = worldPosition.offset(x,y,z);
-                    if (ReactorStructure.kind(level.getBlockState(p)) == ReactorStructure.Kind.REDSTONE_PORT) running |= level.hasNeighborSignal(p);
+                    if (ReactorStructure.kind(level.getBlockState(p)) == ReactorStructure.Kind.REDSTONE_PORT) running |= hasOperatingSignal(level, p);
                 }
             }
             running &= !meltdownBlocked;
@@ -119,12 +125,20 @@ public abstract class ReactorBlockEntityBase extends BlockEntity implements Worl
         }
         ReactorThermalEffects.particles(server, worldPosition, chambers, heat);
         if (!fluidMode) {
+            if (!ReactorStructure.electricChunksLoaded(level, worldPosition)) {
+                pauseOutput();
+                return;
+            }
             // No persistent energy storage: unused generation is lost at the end of each tick.
             pulseBudget.begin(output, EuUtil.powerFromTier(TIER));
             routeFrom(worldPosition);
             for (BlockPos chamber : chambers) if (pulseBudget.offered() > 0) routeFrom(chamber);
             pulseBudget.finish();
         } else { pulseBudget.reset(); }
+    }
+    private void pauseOutput() { output = 0; emittedHu = 0; pulseBudget.reset(); }
+    private boolean hasOperatingSignal(Level level, BlockPos pos) {
+        return fluidMode ? ReactorStructure.hasLoadedNeighborSignal(level, pos) : level.hasNeighborSignal(pos);
     }
     private void routeFrom(BlockPos pos) {
         for (Direction side : Direction.values()) {
@@ -149,13 +163,13 @@ public abstract class ReactorBlockEntityBase extends BlockEntity implements Worl
     public static boolean coldFluid(Ic2FluidKind kind) { return kind == Ic2FluidKind.COOLANT || kind == Ic2FluidKind.WATER; }
     private static Ic2FluidKind heated(Ic2FluidKind kind) { return kind == Ic2FluidKind.COOLANT ? Ic2FluidKind.HOT_COOLANT : Ic2FluidKind.HOT_WATER; }
     public int fillCold(Ic2FluidKind kind, int amount, boolean simulate) {
-        if (!fluidMode || !coldFluid(kind) || amount <= 0 || (coldAmount > 0 && cold != kind)) return 0;
+        if (!fluidMode() || !coldFluid(kind) || amount <= 0 || (coldAmount > 0 && cold != kind)) return 0;
         int accepted = Math.min(amount, TANK_CAPACITY - coldAmount);
         if (!simulate && accepted > 0) { cold = kind; coldAmount += accepted; setChanged(); }
         return accepted;
     }
     public int drainHot(Ic2FluidKind kind, int amount, boolean simulate) {
-        if (!fluidMode || kind != hot || amount <= 0) return 0;
+        if (!fluidMode() || kind != hot || amount <= 0) return 0;
         int drained = Math.min(amount, hotAmount);
         if (!simulate && drained > 0) { hotAmount -= drained; if (hotAmount == 0) hot = Ic2FluidKind.EMPTY; setChanged(); }
         return drained;
@@ -174,7 +188,7 @@ public abstract class ReactorBlockEntityBase extends BlockEntity implements Worl
     public Ic2FluidKind hotKind() { return hot; }
     public int coldAmount() { return coldAmount; }
     public int hotAmount() { return hotAmount; }
-    public boolean fluidMode() { return fluidMode; }
+    public boolean fluidMode() { return fluidMode && ReactorStructure.vesselChunksLoaded(level, worldPosition); }
     public static boolean canFillHotContainer(ItemStack stack, Ic2FluidKind fluid) {
         return ReactorFluidContainers.acceptsHotContainer(stack, fluid);
     }

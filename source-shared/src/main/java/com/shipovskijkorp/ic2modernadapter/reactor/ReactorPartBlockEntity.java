@@ -44,9 +44,6 @@ public class ReactorPartBlockEntity extends BlockEntity implements WorldlyContai
             }
             return cachedCore;
         }
-        if (!level.hasChunksAt(worldPosition.offset(-2,-2,-2),worldPosition.offset(2,2,2))) {
-            cachedCore = null; lastLookup = now; return null;
-        }
         // A linked fluid reactor already validates its complete casing every reactor cycle.
         // Reuse that result; otherwise each port would repeat the entire 98-block shell scan.
         if (cachedCore != null && !cachedCore.isRemoved() && cachedCore.fluidMode()
