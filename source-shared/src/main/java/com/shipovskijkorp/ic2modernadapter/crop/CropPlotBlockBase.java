@@ -32,9 +32,13 @@ public abstract class CropPlotBlockBase extends Block implements EntityBlock {
     public static final IntegerProperty AGE=IntegerProperty.create("age",0,7);
     public static final BooleanProperty CROSSED=BooleanProperty.create("crossed");
     protected CropPlotBlockBase(Properties properties){
-        super(properties);
+        super(properties.lightLevel(CropPlotBlockBase::emittedLight));
         registerDefaultState(stateDefinition.any().setValue(KIND,0).setValue(AGE,0).setValue(CROSSED,false));
     }
+    private static boolean matureRedwheat(BlockState s){return s.getValue(KIND)==CropKind.REDWHEAT.ordinal()&&s.getValue(AGE)==7;}
+    public static int emittedLight(BlockState s){return matureRedwheat(s)?7:0;}
+    @Override public boolean isSignalSource(BlockState s){return matureRedwheat(s);}
+    @Override public int getSignal(BlockState s,BlockGetter world,BlockPos pos,net.minecraft.core.Direction side){return matureRedwheat(s)?15:0;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder){builder.add(KIND,AGE,CROSSED);}
     @Override public boolean canSurvive(BlockState s,LevelReader l,BlockPos p){return l.getBlockState(p.below()).is(Blocks.FARMLAND);}
     @Override public void neighborChanged(BlockState s,Level l,BlockPos p,Block b,BlockPos source,boolean moved){
@@ -65,14 +69,14 @@ public abstract class CropPlotBlockBase extends Block implements EntityBlock {
         boolean recognized=path.equals("crop_stick")||path.equals("crop_seed_bag")||path.equals("cropnalyzer")||
                 path.equals("weeding_trowel")||path.equals("fertilizer")||path.equals("hydration_cell")||path.equals("weed_ex_cell")||
                 stack.is(Items.WATER_BUCKET)||com.shipovskijkorp.ic2modernadapter.fluid.FluidCellData.isFluidCell(stack)||vanilla!=CropKind.EMPTY||stack.isEmpty();
-        if(!recognized)return false;
+        if(!recognized&&kind==CropKind.EMPTY)return false;
         if(level.isClientSide())return true;
         if(!user.mayBuild()||!(level.getBlockEntity(pos) instanceof CropPlotEntityBase crop))return true;
         if(path.equals("crop_stick")){if(crop.cross())consume(user,stack);return true;}
         if(path.equals("cropnalyzer")){
-            if(kind!=CropKind.EMPTY&&CropAnalyzerItem.charge(stack,user,900)){
-                var g=crop.genome();
-                user.displayClientMessage(Component.translatable("ic2ma.crop.report",CropSeeds.name(kind),g.growth(),g.gain(),g.resistance()),true);
+            if(!user.isShiftKeyDown()&&kind!=CropKind.EMPTY&&CropAnalyzerItem.charge(stack,user,900)){
+                user.displayClientMessage(Component.translatable("ic2ma.crop.field_report",CropSeeds.name(kind),CropTraits.discoveredBy(kind),crop.age(),kind.stages),false);
+                user.displayClientMessage(Component.translatable("ic2ma.crop.field_resources",crop.storedNutrients(),crop.storedWater(),crop.storedWeedEx(),crop.growthProgress()),false);
                 user.getInventory().setChanged();
             }return true;
         }
@@ -100,11 +104,11 @@ public abstract class CropPlotBlockBase extends Block implements EntityBlock {
             return true;
         }
         if(path.equals("weed_ex_cell")){
-            if(crop.applyWeedEx(100,true)>0){if(kind==CropKind.WEED)crop.clear();if(!user.getAbilities().instabuild){consume(user,stack);give(user,hand,stack,IC2Stacks.create("empty_cell"));}}
+            if(crop.applyWeedEx(100,true)>0){if(!user.getAbilities().instabuild){consume(user,stack);give(user,hand,stack,IC2Stacks.create("empty_cell"));}}
             return true;
         }
         if(empty&&seed!=null){if(crop.plant(seed.kind(),seed.genome(),seed.scan()))consume(user,stack);return true;}
-        if(empty&&vanilla!=CropKind.EMPTY){if(crop.plant(vanilla,CropGenome.BASE))consume(user,stack);return true;}
+        if(empty&&vanilla!=CropKind.EMPTY){if(crop.plant(vanilla,vanilla.seedGenome(),0,vanilla.seedAge()))consume(user,stack);return true;}
         if(!user.isShiftKeyDown() && crop.contact(user)) return true;
         if(crop.harvestable()){for(var drop:crop.harvest())Block.popResource(level,pos,drop);}
         return true;

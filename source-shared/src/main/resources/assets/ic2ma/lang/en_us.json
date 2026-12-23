@@ -68,6 +68,8 @@
   "ic2ma.personal_safe.owned": "This safe belongs to %s.",
   "ic2ma.personal_safe.not_empty": "Empty the safe before removing it.",
   "ic2ma.crop.scan": "Scan %s/%s",
+  "ic2ma.crop.field_report": "%s (by %s), size %s/%s",
+  "ic2ma.crop.field_resources": "Nutrients: %s/100, water: %s/200, Weed-Ex: %s/100, growth points: %s",
   "ic2ma.crop.report": "%s: growth %s, gain %s, resistance %s",
   "ic2ma.crop.tier": "Tier: %s",
   "ic2ma.crop.growth": "Growth: %s",

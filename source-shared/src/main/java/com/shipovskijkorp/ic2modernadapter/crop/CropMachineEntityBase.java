@@ -89,7 +89,7 @@ public abstract class CropMachineEntityBase extends BlockEntity implements IEuEn
             if(level.hasChunkAt(p)){
                 if(level.getBlockEntity(p) instanceof CropPlotEntityBase crop){
                     if(matron)tend(crop);
-                    else if(crop.optimalHarvest()&&hasHarvestRoom()){for(ItemStack drop:crop.harvest()){storeHarvest(drop);energy-=20;}}
+                    else if(crop.optimalHarvest()&&hasHarvestRoom()){for(ItemStack drop:crop.harvest()){storeHarvest(drop);energy=CropMachineRules.afterHarvestStack(energy);}}
                 }else if(matron&&water>0&&energy>=10){
                     BlockState soil=level.getBlockState(p);
                     if(soil.is(Blocks.FARMLAND)){

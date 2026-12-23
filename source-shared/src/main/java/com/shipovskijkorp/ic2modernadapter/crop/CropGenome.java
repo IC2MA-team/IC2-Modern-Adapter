@@ -14,21 +14,20 @@ public record CropGenome(int growth, int gain, int resistance) {
         int g=0,y=0,r=0;for(var p:parents){g+=p.growth;y+=p.gain;r+=p.resistance;}
         return new CropGenome(g/n+random.nextInt(-n,n+1),y/n+random.nextInt(-n,n+1),r/n+random.nextInt(-n,n+1));
     }
-    public int growthPoints(int light,int humidity,int nutrients,int air) {
-        return light<5?0:Math.max(0,((6+growth)*(100+5*(humidity+nutrients+air)-growth-gain-resistance))/100);
-    }
     public int growthPoints(CropKind crop,int humidity,int nutrients,int air,RandomGenerator random){
         int demand=Math.max(0,4*(crop.tier-1)+growth+gain+resistance);
-        int supply=5*(humidity+nutrients+air);
+        int base=3+growth+random.nextInt(7);
+        int supply=5*crop.environmentWeight(humidity,nutrients,air);
         int delta=supply-demand;
-        if(delta<-25 && random.nextInt(32)<=resistance)return -1;
-        return Math.max(0,(3+growth+random.nextInt(7))*(100+(delta>=0?delta:delta*4))/100);
+        if(delta<-25 && random.nextInt(32)>resistance)return -1;
+        return Math.max(0,base*(100+(delta>=0?delta:delta*4))/100);
     }
     public int yield(RandomGenerator rng,CropKind kind) {
-        double expected=Math.pow(.95,kind.tier)*Math.pow(1.03,gain);
-        if(kind.isMetal()&&kind.tier==6)expected/=2;
+        double expected=kind.gainChance()*Math.pow(1.03,gain);
         return (int)Math.max(0,Math.round(expected*(1+.6827*rng.nextGaussian())));
     }
+    public int parentChance(){return 4+(growth>=16?1:0)+(growth>=30?1:0)-Math.max(0,resistance-27);}
+    public int extraGain(RandomGenerator rng){return rng.nextInt(100)<=gain?1:0;}
     public int seedCount(RandomGenerator rng,CropKind kind,int age,boolean mature){
         if(age<2)return 0;
         double chance=(age==2?.25:.5)*Math.pow(.8,kind.tier);
@@ -39,15 +38,16 @@ public record CropGenome(int growth, int gain, int resistance) {
         return n;
     }
     public static CropKind breed(CropKind a,CropKind b,RandomGenerator rng){return breed(List.of(a,b),rng);}
-    public static CropKind breed(List<CropKind> parents,RandomGenerator rng){
+    public static CropKind breed(List<CropKind> parents,RandomGenerator rng){return breed(parents,rng,c->true);}
+    public static CropKind breed(List<CropKind> parents,RandomGenerator rng,java.util.function.Predicate<CropKind> eligible){
         if(parents.size()<2)throw new IllegalArgumentException("Need at least two parents");
         var candidates=CropKind.cultivars();
         int[] weights=new int[candidates.size()];int total=0;
         for(int i=0;i<weights.length;i++){
-            for(CropKind p:parents)weights[i]+=weight(candidates.get(i),p);
+            if(eligible.test(candidates.get(i)))for(CropKind p:parents)weights[i]+=weight(candidates.get(i),p);
             total+=weights[i];
         }
-        if(total<=0)return parents.get(0);
+        if(total<=0)return CropKind.EMPTY;
         int roll=rng.nextInt(total);
         for(int i=0;i<weights.length;i++){roll-=weights[i];if(roll<0)return candidates.get(i);}
         return parents.get(0);

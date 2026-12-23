@@ -9,5 +9,6 @@ public final class CropMachineRules {
     public static int size(boolean matron){return upgrades(matron)+4;}
     public record Offset(int x,int y,int z){}
     public static Offset offset(int index){int n=Math.floorMod(index,SCAN_COUNT);return new Offset(n%9-4,n/81-1,(n/9)%9-4);}
+    public static long afterHarvestStack(long energy){return energy>=20?energy-20:energy;}
     public static int scanCost(int level){return switch(level){case 0->10;case 1->90;case 2->900;case 3->9000;default->0;};}
 }

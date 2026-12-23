@@ -38,12 +38,54 @@ final class CropRulesTest {
     }
     @Test void growingConditionsAndGainMatter(){
         var base=CropGenome.BASE;var improved=new CropGenome(20,20,20);
-        assertEquals(0,base.growthPoints(0,20,20,20));
-        assertTrue(base.growthPoints(15,20,20,20)>base.growthPoints(15,0,0,0));
-        assertTrue(improved.growthPoints(15,10,10,10)>base.growthPoints(15,10,10,10));
+        assertFalse(CropKind.WHEAT.canGrow(1,0,200,100,true));
+        assertTrue(base.growthPoints(CropKind.WHEAT,20,20,20,new Random(42))>base.growthPoints(CropKind.WHEAT,0,0,0,new Random(42)));
+        assertTrue(improved.growthPoints(CropKind.WHEAT,10,10,10,new Random(42))>base.growthPoints(CropKind.WHEAT,10,10,10,new Random(42)));
         var rng=new Random(42);int low=0,high=0;
         for(int i=0;i<1000;i++){low+=base.yield(rng,CropKind.WHEAT);high+=improved.yield(rng,CropKind.WHEAT);}
         assertTrue(high>low*1.4);
+    }
+    @Test void survivalAndGrowthUseActualResistanceAndEnvironmentalWeights(){
+        var fragile=new CropGenome(31,31,0);var resilient=new CropGenome(31,31,31);
+        int dead=0;var rng=new Random(42);
+        for(int i=0;i<1000;i++){
+            if(fragile.growthPoints(CropKind.FERRU,-10,0,0,rng)<0)dead++;
+            assertEquals(0,resilient.growthPoints(CropKind.FERRU,-10,0,0,rng));
+        }
+        assertTrue(dead>900);
+        assertEquals(4,new CropGenome(0,0,0).parentChance());
+        assertEquals(2,new CropGenome(30,0,31).parentChance());
+        assertEquals(12,CropKind.REED.environmentWeight(10,0,0));
+        assertEquals(13,CropKind.COCOA.environmentWeight(0,10,0));
+        assertTrue(CropKind.COCOA.canGrow(1,0,0,3,true));
+        assertFalse(CropKind.COCOA.canGrow(1,15,0,2,true));
+        assertTrue(CropKind.RED_MUSHROOM.canGrow(1,15,1,0,true));
+        assertFalse(CropKind.RED_MUSHROOM.canGrow(1,0,0,0,true));
+        assertFalse(CropKind.REDWHEAT.canGrow(1,12,200,100,true));
+        assertTrue(CropKind.REDWHEAT.canGrow(1,7,0,0,true));
+        assertFalse(CropKind.EATINGPLANT.canGrow(3,15,0,0,false));
+    }
+    @Test void cropSpecificHarvestAndGrowthParity(){
+        assertFalse(CropKind.WEED.harvestable(5));
+        assertTrue(CropKind.REED.harvestable(2));
+        assertTrue(CropKind.POTATO.harvestable(3));
+        assertEquals(3,CropKind.POTATO.optimum());
+        assertEquals(3,CropKind.MELON.regrow);
+        assertEquals(150,CropKind.OAK_SAPLING.growthDuration(4));
+        assertEquals(2200,CropKind.AURELIA.growthDuration(4));
+        assertEquals(900,CropKind.COCOA.growthDuration(3));
+        assertEquals(600,CropKind.PUMPKIN.growthDuration(3));
+        assertEquals(2,CropKind.NETHER_WART.gainChance());
+        assertEquals(.5,CropKind.REDWHEAT.gainChance());
+        assertEquals(new CropGenome(3,0,2),CropKind.REED.seedGenome());
+        assertEquals(4,CropKind.ROSE.seedAge());
+        assertTrue(CropKind.VENOMILIA.isWeed(5,8));
+        assertFalse(CropKind.VENOMILIA.isWeed(4,31));
+        assertEquals(0,CropMachineRules.afterHarvestStack(CropMachineRules.afterHarvestStack(20)));
+        assertEquals(0,CropMachineRules.afterHarvestStack(20));
+        assertEquals(19,CropMachineRules.afterHarvestStack(19));
+        assertEquals(0,CropMachineRules.afterHarvestStack(CropMachineRules.afterHarvestStack(40)));
+        assertEquals(CropKind.EMPTY,CropGenome.breed(java.util.List.of(CropKind.WHEAT,CropKind.WHEAT),new Random(5),c->false));
     }
     @Test void everyCropStageHasAStateAndLocalArchiveSpriteReference(){
         var assets=new HashMap<String,byte[]>();CropVisuals.compile(assets);

@@ -29,7 +29,7 @@ public final class CropAnalyzerMenu extends AbstractContainerMenu {
         }));
     }
     public CropSeeds.Seed seed(){
-        var output=CropSeeds.read(slotsData.getItem(1));return output!=null?output:CropSeeds.read(slotsData.getItem(0));
+        return CropSeeds.read(slotsData.getItem(1));
     }
     @Override public boolean stillValid(Player p){
         return p.level().isClientSide()||lockedIndex>=0&&inventory.getItem(lockedIndex)==analyzer&&!analyzer.isEmpty();
@@ -53,7 +53,7 @@ public final class CropAnalyzerMenu extends AbstractContainerMenu {
                 if(seed.scan()>=4){slotsData.setItem(1,input);slotsData.setItem(0,ItemStack.EMPTY);}
                 else if(CropAnalyzerItem.charge(analyzer,p,CropAnalyzerItem.scanCost(seed.scan()))){
                     CropSeeds.write(input,new CropSeeds.Seed(seed.kind(),seed.genome(),seed.scan()+1));
-                    if(seed.scan()+1==4){slotsData.setItem(1,input);slotsData.setItem(0,ItemStack.EMPTY);}
+                    slotsData.setItem(1,input);slotsData.setItem(0,ItemStack.EMPTY);
                 }
             }
             inventory.setChanged();

@@ -69,6 +69,8 @@
   "ic2ma.personal_safe.owned": "Владелец этого сейфа: %s.",
   "ic2ma.personal_safe.not_empty": "Сначала освободите сейф.",
   "ic2ma.crop.scan": "Анализ %s/%s",
+  "ic2ma.crop.field_report": "%s (автор: %s), стадия %s/%s",
+  "ic2ma.crop.field_resources": "Питательные вещества: %s/100, вода: %s/200, Weed-Ex: %s/100, очки роста: %s",
   "ic2ma.crop.report": "%s: рост %s, урожайность %s, устойчивость %s",
   "ic2ma.crop.tier": "Уровень: %s",
   "ic2ma.crop.growth": "Рост: %s",

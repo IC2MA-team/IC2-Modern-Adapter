@@ -27,7 +27,12 @@ public final class CropSeeds {
         tag.putInt("scan",Math.max(0,Math.min(4,seed.scan)));top.put(KEY,tag);IC2Stacks.setElectricData(stack,top);
     }
     public static CropKind vanilla(ItemStack stack) {
-        return stack.isEmpty()?CropKind.EMPTY:CropKind.fromSeed(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+        if(stack.isEmpty())return CropKind.EMPTY;
+        String id=BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        return switch(id){
+            case "minecraft:blue_orchid","minecraft:allium","minecraft:azure_bluet","minecraft:red_tulip","minecraft:orange_tulip","minecraft:white_tulip","minecraft:pink_tulip","minecraft:oxeye_daisy"->CropKind.ROSE;
+            default->CropKind.fromSeed(id);
+        };
     }
     public static ItemStack item(String id,int amount) {
         ResourceLocation key=ResourceLocation.tryParse(id);
