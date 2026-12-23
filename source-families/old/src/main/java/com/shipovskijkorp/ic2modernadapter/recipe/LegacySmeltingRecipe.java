@@ -4,21 +4,19 @@ import com.google.gson.JsonObject;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
-import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
 
 /** 1.20.x furnace recipe backed directly by IC2's original config/furnace.ini definition. */
-public final class LegacySmeltingRecipe extends AbstractCookingRecipe {
+public final class LegacySmeltingRecipe extends SmeltingRecipe {
     private final ResourceLocation id;
     private final LegacyRecipeDefinition definition;
     private final RecipeSerializer<?> serializer;
 
     public LegacySmeltingRecipe(ResourceLocation id, LegacyRecipeDefinition definition, RecipeSerializer<?> serializer) {
         super(
-                RecipeType.SMELTING,
                 id,
                 "ic2_original",
                 CookingBookCategory.MISC,

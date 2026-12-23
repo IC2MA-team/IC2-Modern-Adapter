@@ -4,21 +4,19 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
 
 /** 1.21.x furnace recipe backed directly by IC2's original config/furnace.ini definition. */
-public final class LegacySmeltingRecipe extends AbstractCookingRecipe {
+public final class LegacySmeltingRecipe extends SmeltingRecipe {
     private final LegacyRecipeDefinition definition;
     private final RecipeSerializer<?> serializer;
 
     public LegacySmeltingRecipe(LegacyRecipeDefinition definition, RecipeSerializer<?> serializer) {
         super(
-                RecipeType.SMELTING,
                 "ic2_original",
                 CookingBookCategory.MISC,
                 LegacyRecipeRuntime.representativeIngredient(definition.ingredients().get(0)),
