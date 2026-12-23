@@ -66,5 +66,11 @@
   "ic2ma.tooltip.wrench_new.harvest": "Safely harvest machines.",
   "ic2ma.tooltip.wrench_new.rotate": "Rotate using the face grid: center, edge, or corner.",
   "ic2ma.personal_safe.owned": "This safe belongs to %s.",
-  "ic2ma.personal_safe.not_empty": "Empty the safe before removing it."
+  "ic2ma.personal_safe.not_empty": "Empty the safe before removing it.",
+  "ic2ma.crop.scan": "Scan %s/%s",
+  "ic2ma.crop.report": "%s: growth %s, gain %s, resistance %s",
+  "ic2ma.crop.tier": "Tier: %s",
+  "ic2ma.crop.growth": "Growth: %s",
+  "ic2ma.crop.gain": "Gain: %s",
+  "ic2ma.crop.resistance": "Resistance: %s"
 }

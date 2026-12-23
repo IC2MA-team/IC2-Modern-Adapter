@@ -30,6 +30,7 @@ public final class IC2ModernAdapterClient implements ClientModInitializer {
 
     private static void registerRenderLayers() {
         BlockRenderLayerMap.INSTANCE.putBlock(IC2ContentRegistries.block("rubber_leaves").get(), RenderType.cutoutMipped());
+        BlockRenderLayerMap.INSTANCE.putBlock(IC2ContentRegistries.block("crop").get(), RenderType.cutout());
         for (Group path : new Group[] {
                 Group.MACHINE, Group.RUBBER_SAPLING, Group.SCAFFOLD, Group.IRON_FENCE, Group.SHEET, Group.REINFORCED_GLASS,
                 Group.MINING_PIPE, Group.REINFORCED_DOOR, Group.DYNAMITE

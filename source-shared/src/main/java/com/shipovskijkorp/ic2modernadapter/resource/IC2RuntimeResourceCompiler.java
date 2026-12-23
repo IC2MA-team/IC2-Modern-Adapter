@@ -95,6 +95,7 @@ public final class IC2RuntimeResourceCompiler {
         assignCutoutRenderTypes(resources);
         validateOutput(resources);
         flattenContentResources(resources);
+        CropVisuals.compile(resources);
 
         return new CompiledIc2ResourcePack(archive.path(), RuntimePackDomain.CLIENT, resources);
     }

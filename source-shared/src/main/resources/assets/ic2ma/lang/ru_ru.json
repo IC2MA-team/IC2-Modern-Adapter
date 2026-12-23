@@ -67,5 +67,11 @@
   "ic2ma.tooltip.wrench_new.harvest": "Разбирает машины без потери блока.",
   "ic2ma.tooltip.wrench_new.rotate": "Поворачивает по сетке на грани: центр, край или угол.",
   "ic2ma.personal_safe.owned": "Владелец этого сейфа: %s.",
-  "ic2ma.personal_safe.not_empty": "Сначала освободите сейф."
+  "ic2ma.personal_safe.not_empty": "Сначала освободите сейф.",
+  "ic2ma.crop.scan": "Анализ %s/%s",
+  "ic2ma.crop.report": "%s: рост %s, урожайность %s, устойчивость %s",
+  "ic2ma.crop.tier": "Уровень: %s",
+  "ic2ma.crop.growth": "Рост: %s",
+  "ic2ma.crop.gain": "Урожайность: %s",
+  "ic2ma.crop.resistance": "Устойчивость: %s"
 }

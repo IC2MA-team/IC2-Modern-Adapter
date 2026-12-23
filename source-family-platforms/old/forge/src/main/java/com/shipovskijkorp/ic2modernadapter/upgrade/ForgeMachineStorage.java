@@ -27,7 +27,7 @@ public final class ForgeMachineStorage {
         // Recycler and bottler already own their native capabilities.
         if(be instanceof AbstractContainerProcessingMachine) return;
         if (!(be instanceof AbstractElectricMachineBlockEntity || be instanceof AbstractBlastFurnaceBlockEntity
-                || be instanceof AbstractElectricFurnaceBlockEntity || be instanceof AbstractInductionFurnaceBlockEntity)) return;
+                || be instanceof AbstractElectricFurnaceBlockEntity || be instanceof AbstractInductionFurnaceBlockEntity || be instanceof com.shipovskijkorp.ic2modernadapter.crop.CropMachineEntityBase)) return;
         WorldlyContainer inv=(WorldlyContainer)be;
         // BlockEntity's constructor gathers caps before the subclass initializes its fields.
         java.util.List<LazyOptional<IItemHandler>> items=java.util.Arrays.stream(Direction.values())

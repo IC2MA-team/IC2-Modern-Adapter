@@ -54,6 +54,8 @@ public final class MenuScreenCatalog {
                     com.shipovskijkorp.ic2modernadapter.client.screen.StorageScreen::new);
     }
     public static void machines(ScreenRegistrar registrar) {
+        registrar.register(MachinePlatform.cropAnalyzerMenuType(), com.shipovskijkorp.ic2modernadapter.client.screen.CropAnalyzerScreen::new);
+        for(boolean matron:new boolean[]{false,true}) registrar.register(MachinePlatform.cropMachineMenuType(matron), com.shipovskijkorp.ic2modernadapter.client.screen.CropMachineScreen::new);
         registrar.register(MachinePlatform.<BlastFurnaceMenu>menuType(MachineSpec.BLAST_FURNACE), BlastFurnaceScreen::new);
         registrar.register(MachinePlatform.upgradeFilterMenuType(), com.shipovskijkorp.ic2modernadapter.client.screen.UpgradeFilterScreen::new);
         registrar.register(MachinePlatform.magnetizerMenuType(), com.shipovskijkorp.ic2modernadapter.client.screen.MagnetizerScreen::new);

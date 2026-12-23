@@ -161,7 +161,11 @@ public final class IC2ContentRegistries {
             MachineSpec machine = MachineSpec.fromBlockEntityPath(path);
             FurnaceSpec furnace = FurnaceSpec.fromBlockEntityPath(path);
             BlockEntityType<?> type;
-            if ("itnt".equals(path)) {
+            if ("crop".equals(path)) {
+                type=BlockEntityType.Builder.of(com.shipovskijkorp.ic2modernadapter.crop.CropPlotEntity::new,validBlocks).build(null);
+            } else if ("crop_harvester".equals(path) || "cropmatron".equals(path)) {
+                type=BlockEntityType.Builder.of(com.shipovskijkorp.ic2modernadapter.crop.CropMachineEntity::new,validBlocks).build(null);
+            } else if ("itnt".equals(path)) {
                 type=BlockEntityType.Builder.of(com.shipovskijkorp.ic2modernadapter.explosive.ItntBlockEntity::new,validBlocks).build(null);
             } else if ("nuke".equals(path)) {
                 type=BlockEntityType.Builder.of(com.shipovskijkorp.ic2modernadapter.explosive.NukeBlockEntity::new,validBlocks).build(null);
@@ -281,6 +285,7 @@ public final class IC2ContentRegistries {
         Ic2FluidSpec fluid = Ic2FluidSpec.find(path);
         if (fluid != null) return new Ic2FluidBlock(fluid);
         BlockBehaviour.Properties properties = placeholderProperties(entry);
+        if ("crop".equals(path)) return new com.shipovskijkorp.ic2modernadapter.crop.CropPlotBlock(properties.instabreak().noCollission().noOcclusion().sound(SoundType.GRASS).noLootTable());
         var explosive=com.shipovskijkorp.ic2modernadapter.explosive.ExplosiveKind.find(path);
         if(explosive!=null) return new com.shipovskijkorp.ic2modernadapter.explosive.ExplosiveBlock(properties.strength(0F,0F).sound(SoundType.GRASS),explosive);
         if (path.equals("tesla_coil") || path.equals("magnetizer")) properties.strength(2.0F,10.0F).sound(SoundType.METAL);
@@ -400,6 +405,10 @@ public final class IC2ContentRegistries {
     }
 
     private static Item createStandaloneItem(String path) {
+        if ("crop_stick".equals(path)) return new com.shipovskijkorp.ic2modernadapter.crop.CropStickItem(new Item.Properties());
+        if ("crop_seed_bag".equals(path)) return new com.shipovskijkorp.ic2modernadapter.crop.CropSeedItem(new Item.Properties());
+        if ("cropnalyzer".equals(path)) return new com.shipovskijkorp.ic2modernadapter.crop.CropAnalyzerItem(new Item.Properties());
+        if ("weeding_trowel".equals(path)) return new LegacyTranslatedItem(path, new Item.Properties().stacksTo(1));
         if ("mfsu_upgrade_kit".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.MfsuUpgradeKitItem(new Item.Properties());
         if ("water_sheet".equals(path) || "lava_sheet".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.LiquidSheetItem(path,new Item.Properties());
         if ("resin".equals(path)) return new com.shipovskijkorp.ic2modernadapter.content.item.ResinItem(new Item.Properties());

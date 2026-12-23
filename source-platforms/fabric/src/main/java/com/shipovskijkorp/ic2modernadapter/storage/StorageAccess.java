@@ -41,7 +41,7 @@ public final class StorageAccess {
     }
     public static void register() {
         FluidStorage.SIDED.registerForBlockEntity((be,side) -> be instanceof com.shipovskijkorp.ic2modernadapter.machine.AbstractFluidBottlerBlockEntity b && !b.isRemoved() ? tank(b) : null, IC2ContentRegistries.blockEntityType("fluid_bottler").get());
-        for (String id : new String[]{"canner","ore_washing_plant","blast_furnace"})
+        for (String id : new String[]{"canner","ore_washing_plant","blast_furnace","cropmatron"})
             FluidStorage.SIDED.registerForBlockEntity((be,side) -> be instanceof com.shipovskijkorp.ic2modernadapter.upgrade.MachineFluidPorts machine && !be.isRemoved() ? ports(machine) : null, IC2ContentRegistries.blockEntityType(id).get());
         for (String id : com.shipovskijkorp.ic2modernadapter.upgrade.MachineAutomation.PROCESSING_IDS)
             ItemStorage.SIDED.registerForBlockEntity((be,side) ->

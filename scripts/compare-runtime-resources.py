@@ -33,7 +33,8 @@ def compile_and_measure(repo, before, reference, gson, javac, java):
         shutil.copyfile(reference, game / "ic2-original/industrialcraft-2-2.8.222-ex112.jar")
         source = repo / "source-shared/src/main/java" / packagepath
         paths = sorted((source / "resource").glob("*.java"))
-        for name in names:
+        required = names + (["CropKind"] if (source / "resource/CropVisuals.java").is_file() else [])
+        for name in required:
             matches = list(source.rglob(name + ".java"))
             if len(matches) != 1:
                 raise RuntimeError(f"Expected a single {name}.java, found {len(matches)}")

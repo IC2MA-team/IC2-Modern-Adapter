@@ -15,10 +15,6 @@
     "ic2ma:coke_kiln_grate",
     "ic2ma:coke_kiln_hatch",
     "ic2ma:cold_coffee_mug",
-    "ic2ma:crop_harvester",
-    "ic2ma:crop_stick",
-    "ic2ma:cropmatron",
-    "ic2ma:cropnalyzer",
     "ic2ma:crowbar",
     "ic2ma:crystal_memory",
     "ic2ma:cultivation_terraformer_blueprint",
@@ -77,8 +73,6 @@
     "ic2ma:trade_o_mat",
     "ic2ma:trading_terminal",
     "ic2ma:uu_assembly_bench",
-    "ic2ma:weed",
-    "ic2ma:weeding_trowel",
     "ic2ma:weighted_fluid_distributor",
     "ic2ma:weighted_item_distributor"
   ]

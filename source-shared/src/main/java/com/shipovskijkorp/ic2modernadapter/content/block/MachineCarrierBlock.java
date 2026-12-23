@@ -151,6 +151,7 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
             case MV, HV, EV, CONDENSER, LIQUID_EXCHANGER -> List.of(IC2Stacks.create("machine_casing"));
             default -> List.of(new ItemStack(this));
         };
+        if (com.shipovskijkorp.ic2modernadapter.crop.CropMachineEntityBase.isCropMachine(state)) return List.of(IC2Stacks.create("machine_casing"));
         if (AbstractBlastFurnaceBlockEntity.PATH.equals(path(state))
                 || com.shipovskijkorp.ic2modernadapter.tesla.AbstractTeslaBlockEntity.isTesla(state)) return List.of(IC2Stacks.create("machine_casing"));
         if (AbstractLuminatorBlockEntity.isLuminator(state) || "magnetizer".equals(path(state)) || ReactorStructure.isCore(state)
@@ -184,6 +185,7 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        if (com.shipovskijkorp.ic2modernadapter.crop.CropMachineEntityBase.isCropMachine(state)) return new com.shipovskijkorp.ic2modernadapter.crop.CropMachineEntity(pos,state);
         if (PowerUnitSpec.from(state) != null) return new PowerUnitBlockEntity(pos, state);
         if (AbstractLuminatorBlockEntity.isLuminator(state)) return new LuminatorBlockEntity(pos, state);
         if (com.shipovskijkorp.ic2modernadapter.tesla.AbstractTeslaBlockEntity.isTesla(state))
@@ -218,6 +220,7 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
             };
             return null;
         }
+        if (com.shipovskijkorp.ic2modernadapter.crop.CropMachineEntityBase.isCropMachine(state)) return (world,pos,current,be) -> {if(be instanceof com.shipovskijkorp.ic2modernadapter.crop.CropMachineEntityBase machine) machine.serverTick();};
         if (AbstractLuminatorBlockEntity.isLuminator(state)) {
             return (tickLevel, pos, tickState, entity) -> {
                 if (entity instanceof AbstractLuminatorBlockEntity lamp) lamp.serverTick();
@@ -296,6 +299,7 @@ public final class MachineCarrierBlock extends MachineFacingBlock implements Ent
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!newState.is(this) && !level.isClientSide() && level.getBlockEntity(pos) instanceof com.shipovskijkorp.ic2modernadapter.crop.CropMachineEntityBase cropMachine) Containers.dropContents(level,pos,cropMachine);
         if (!newState.is(this) && PowerUnitSpec.from(state) != null && !level.isClientSide()
                 && level.getBlockEntity(pos) instanceof PowerUnitBlockEntityBase power) {
             Containers.dropContents(level, pos, power);

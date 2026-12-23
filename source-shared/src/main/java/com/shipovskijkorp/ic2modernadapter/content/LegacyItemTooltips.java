@@ -61,6 +61,17 @@ public final class LegacyItemTooltips {
                 }
             }
         }
+        if ("crop_seed_bag".equals(itemPath)) {
+            var seed = com.shipovskijkorp.ic2modernadapter.crop.CropSeeds.read(stack);
+            if (seed != null) {
+                if (seed.scan() >= 2) tooltip.add(Component.translatable("ic2ma.crop.tier",seed.kind().tier));
+                if (seed.scan() >= 3) tooltip.add(Component.translatable("ic2ma.crop.growth",seed.genome().growth()));
+                if (seed.scan() >= 4) {
+                    tooltip.add(Component.translatable("ic2ma.crop.gain",seed.genome().gain()));
+                    tooltip.add(Component.translatable("ic2ma.crop.resistance",seed.genome().resistance()));
+                }
+            }
+        }
         appendCableTooltip(itemPath, tooltip);
         appendMachineTooltip(stack, itemPath, tooltip);
         if (stack.getItem() instanceof EuElectricItem electric && electric.spec().chargesHotbar()) {

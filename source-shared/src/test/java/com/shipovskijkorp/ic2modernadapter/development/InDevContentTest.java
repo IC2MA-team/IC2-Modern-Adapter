@@ -94,9 +94,9 @@ class InDevContentTest {
     @Test
     void deferredToolsRemainMarked() {
         for (String path : Set.of(
-                "meter", "cropnalyzer",
+                "meter",
                 "obscurator", "crowbar",
-                "remote", "weeding_trowel")) {
+                "remote")) {
             assertTrue(InDevContent.isItem("ic2ma", path), path + " still needs behavior");
         }
     }

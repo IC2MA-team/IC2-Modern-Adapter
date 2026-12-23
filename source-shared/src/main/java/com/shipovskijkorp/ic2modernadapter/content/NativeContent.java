@@ -60,6 +60,7 @@ public final class NativeContent {
                 "dynamite");
         add(Group.PLAIN, true, true,
                 "refractory_bricks");
+        add(Group.PLAIN, true, false, "crop");
         add(Group.FLUID, true, false,
                 "uu_matter", "construction_foam", "coolant", "creosote", "hot_coolant", "pahoehoe_lava",
                 "biomass", "biogas", "distilled_water", "superheated_steam", "steam", "hot_water",

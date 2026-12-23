@@ -16,6 +16,15 @@ import net.minecraft.world.inventory.MenuType;
 /** Common menu registration and interaction rules. */
 public final class MachinePlatform {
     private static final MenuRegistrar MENUS = new MenuRegistrar();
+    private static final Supplier<MenuType<com.shipovskijkorp.ic2modernadapter.crop.CropAnalyzerMenu>> CROP_ANALYZER = MENUS.register("cropnalyzer", com.shipovskijkorp.ic2modernadapter.crop.CropAnalyzerMenu::new);
+    public static MenuType<com.shipovskijkorp.ic2modernadapter.crop.CropAnalyzerMenu> cropAnalyzerMenuType(){return CROP_ANALYZER.get();}
+    private static final Supplier<MenuType<com.shipovskijkorp.ic2modernadapter.crop.CropMachineMenu>> CROP_MATRON = MENUS.register(
+            "cropmatron", (id,inv)->new com.shipovskijkorp.ic2modernadapter.crop.CropMachineMenu(cropMachineMenuType(true),id,inv,true));
+    private static final Supplier<MenuType<com.shipovskijkorp.ic2modernadapter.crop.CropMachineMenu>> CROP_HARVESTER = MENUS.register(
+            "crop_harvester", (id,inv)->new com.shipovskijkorp.ic2modernadapter.crop.CropMachineMenu(cropMachineMenuType(false),id,inv,false));
+    public static MenuType<com.shipovskijkorp.ic2modernadapter.crop.CropMachineMenu> cropMachineMenuType(boolean matron) {
+        return (matron?CROP_MATRON:CROP_HARVESTER).get();
+    }
     private static final Supplier<MenuType<com.shipovskijkorp.ic2modernadapter.menu.MagnetizerMenu>> MAGNETIZER_MENU = MENUS.register(
             "magnetizer", (id, inv) -> new com.shipovskijkorp.ic2modernadapter.menu.MagnetizerMenu(magnetizerMenuType(), id, inv));
     public static MenuType<com.shipovskijkorp.ic2modernadapter.menu.MagnetizerMenu> magnetizerMenuType() {
@@ -52,7 +61,15 @@ public final class MachinePlatform {
 
     public static void register(RegistryBinder binder) {
         MENUS.bind(binder);
-        PlatformEvents.onBlockMenu(be -> be instanceof AbstractBlastFurnaceBlockEntity blastFurnace ? blastFurnace
+        PlatformEvents.onHandledBlockBreak((player,pos,state)->{
+            if(player.isCreative() || !player.level().mayInteract(player,pos)
+                    || !(player.level().getBlockEntity(pos) instanceof com.shipovskijkorp.ic2modernadapter.crop.CropPlotEntityBase plot)
+                    || plot.crop()==com.shipovskijkorp.ic2modernadapter.crop.CropKind.EMPTY)return false;
+            for(var stack:plot.pick())net.minecraft.world.level.block.Block.popResource(player.level(),pos,stack);
+            return true;
+        });
+        PlatformEvents.onBlockMenu(be -> be instanceof com.shipovskijkorp.ic2modernadapter.crop.CropMachineEntityBase crop ? crop
+                : be instanceof AbstractBlastFurnaceBlockEntity blastFurnace ? blastFurnace
                 : be instanceof AbstractElectricMachineBlockEntity machine ? machine
                 : be instanceof com.shipovskijkorp.ic2modernadapter.magnetizer.AbstractMagnetizerBlockEntity magnetizer ? magnetizer : null);
     }

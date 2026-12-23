@@ -28,6 +28,8 @@ public final class IC2CreativeItems {
             ItemStack chargedOrFilled = createChargedOrFilledStack(path);
             if (!chargedOrFilled.isEmpty()) output.accept(chargedOrFilled);
         }
+        if (!development) for (var crop : com.shipovskijkorp.ic2modernadapter.crop.CropKind.cultivars())
+            output.accept(com.shipovskijkorp.ic2modernadapter.crop.CropSeeds.create(crop, com.shipovskijkorp.ic2modernadapter.crop.CropGenome.BASE, 4));
         for (ItemStack stack : OreContent.creativeItems()) acceptAdditional(output, stack, development);
         for (Ic2FluidSpec spec : Ic2FluidSpec.values()) {
             acceptAdditional(output, new ItemStack(IC2ContentRegistries.fluidBucket(spec.path()).get()), development);
