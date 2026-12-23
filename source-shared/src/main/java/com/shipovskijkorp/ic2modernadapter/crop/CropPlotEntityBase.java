@@ -19,7 +19,7 @@ public abstract class CropPlotEntityBase extends BlockEntity {
     public static final int CYCLE=256;
     private static final int WATER_CAP=200,NUTRIENT_CAP=199,WEED_EX_CAP=150;
     private CropGenome genome=CropGenome.BASE;
-    private int progress,water,nutrients,weedEx;
+    private int progress,water,nutrients,weedEx,scanLevel;
     protected CropPlotEntityBase(BlockEntityType<?> type, BlockPos pos,BlockState state){super(type,pos,state);}
     public CropKind crop(){return CropKind.byIndex(getBlockState().getValue(CropPlotBlockBase.KIND));}
     public int age(){return getBlockState().getValue(CropPlotBlockBase.AGE);}
@@ -33,12 +33,14 @@ public abstract class CropPlotEntityBase extends BlockEntity {
     public int irrigate(int available){int added=Math.max(0,Math.min(waterNeeded(),available));water+=added;if(added>0)setChanged();return added;}
     public int applyWeedEx(int available,boolean manual){int added=Math.max(0,Math.min(weedExNeeded(manual),available));weedEx+=added;if(added>0)setChanged();return added;}
     public boolean canFertilize(){return nutrients<100;}
-    public boolean plant(CropKind kind,CropGenome genes){
+    public boolean plant(CropKind kind,CropGenome genes){return plant(kind,genes,0);}
+    public boolean plant(CropKind kind,CropGenome genes,int scan){
         if(crop()!=CropKind.EMPTY||crossed()||kind==CropKind.EMPTY||kind==CropKind.WEED)return false;
-        replace(kind,genes,1,false);return true;
+        replace(kind,genes,1,false);scanLevel=Math.max(0,Math.min(4,scan));setChanged();return true;
     }
     private void replace(CropKind kind,CropGenome genes,int size,boolean crosses){
         if(level==null||level.isClientSide())return;
+        if(kind!=crop()||kind==CropKind.EMPTY)scanLevel=0;
         genome=genes;progress=0;
         level.setBlock(worldPosition,getBlockState().setValue(CropPlotBlockBase.KIND,kind.ordinal())
                 .setValue(CropPlotBlockBase.AGE,size).setValue(CropPlotBlockBase.CROSSED,crosses),3);
@@ -174,7 +176,7 @@ public abstract class CropPlotEntityBase extends BlockEntity {
         var result=new ArrayList<ItemStack>();
         var sticks=CropSeeds.item("ic2ma:crop_stick",crossed()?2:1);result.add(sticks);
         if(crop()!=CropKind.EMPTY&&crop()!=CropKind.WEED&&age()>=2){
-            for(int i=0;i<genome.seedCount(rng,crop(),age(),harvestable());i++)result.add(CropSeeds.create(crop(),genome,0));
+            for(int i=0;i<genome.seedCount(rng,crop(),age(),harvestable());i++)result.add(CropSeeds.create(crop(),genome,scanLevel));
         }
         result.addAll(productDrops(rng));return result;
     }
@@ -182,15 +184,15 @@ public abstract class CropPlotEntityBase extends BlockEntity {
         if(!(level instanceof ServerLevel world)||crop()==CropKind.EMPTY)return List.of();
         var result=new ArrayList<ItemStack>();
         var random=new Random(world.random.nextLong());
-        if(crop()!=CropKind.WEED)for(int i=0;i<genome.seedCount(random,crop(),age(),harvestable());i++)result.add(CropSeeds.create(crop(),genome,0));
+        if(crop()!=CropKind.WEED)for(int i=0;i<genome.seedCount(random,crop(),age(),harvestable());i++)result.add(CropSeeds.create(crop(),genome,scanLevel));
         clear();return result;
     }
     protected void saveCrop(CompoundTag tag){
-        tag.putInt("Growth",genome.growth());tag.putInt("Gain",genome.gain());tag.putInt("Resistance",genome.resistance());
+        tag.putInt("ScanLevel",scanLevel);tag.putInt("Growth",genome.growth());tag.putInt("Gain",genome.gain());tag.putInt("Resistance",genome.resistance());
         tag.putInt("Progress",progress);tag.putInt("Water",water);tag.putInt("Nutrients",nutrients);tag.putInt("WeedEx",weedEx);
     }
     protected void loadCrop(CompoundTag tag){
-        genome=new CropGenome(tag.getInt("Growth"),tag.getInt("Gain"),tag.getInt("Resistance"));
+        genome=new CropGenome(tag.getInt("Growth"),tag.getInt("Gain"),tag.getInt("Resistance"));scanLevel=Math.max(0,Math.min(4,tag.getInt("ScanLevel")));
         progress=Math.max(0,Math.min(10000,tag.getInt("Progress")));water=Math.max(0,Math.min(WATER_CAP,tag.getInt("Water")));
         nutrients=Math.max(0,Math.min(NUTRIENT_CAP,tag.getInt("Nutrients")));weedEx=Math.max(0,Math.min(WEED_EX_CAP,tag.getInt("WeedEx")));
     }

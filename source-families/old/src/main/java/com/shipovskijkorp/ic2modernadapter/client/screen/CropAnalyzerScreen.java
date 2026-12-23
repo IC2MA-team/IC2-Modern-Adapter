@@ -17,12 +17,28 @@ public final class CropAnalyzerScreen extends AbstractContainerScreen<CropAnalyz
         super.renderLabels(g,x,y);
         var seed=menu.seed();if(seed==null)return;
         g.drawString(font,seed.scan()==0?Component.translatable("ic2ma.crop.unknown"):CropSeeds.name(seed.kind()),8,37,0xffffff,false);
-        if(seed.scan()>=2)g.drawString(font,Component.translatable("ic2ma.crop.tier",seed.kind().tier),8,50,0xffffff,false);
-        if(seed.scan()>=3)g.drawString(font,Component.translatable("ic2ma.crop.growth",seed.genome().growth()),8,73,0xffffff,false);
-        if(seed.scan()>=4){
-            g.drawString(font,Component.translatable("ic2ma.crop.gain",seed.genome().gain()),8,86,0xffffff,false);
-            g.drawString(font,Component.translatable("ic2ma.crop.resistance",seed.genome().resistance()),8,109,0xffffff,false);
+        if(seed.scan()>=2){
+            g.drawString(font,Component.translatable("ic2ma.crop.tier",seed.kind().tier),8,50,0xffffff,false);
+            g.drawString(font,Component.translatable("ic2ma.crop.discovered"),8,73,0xffffff,false);
+            g.drawString(font,Component.literal(com.shipovskijkorp.ic2modernadapter.crop.CropTraits.discoveredBy(seed.kind())),8,86,0xffffff,false);
         }
+        if(seed.scan()>=3){
+            var traits=com.shipovskijkorp.ic2modernadapter.crop.CropTraits.of(seed.kind());
+            var text=Component.literal(String.join(", ",traits.tags().stream().sorted().toList()));
+            var lines=font.split(text,102);
+            for(int i=0;i<Math.min(lines.size(),2);i++)g.drawString(font,lines.get(i),8,109+13*i,0xffffff,false);
+        }
+        if(seed.scan()>=4){
+            stat(g,Component.translatable("ic2ma.crop.label.growth"),seed.genome().growth(),37);
+            stat(g,Component.translatable("ic2ma.crop.label.gain"),seed.genome().gain(),73);
+            stat(g,Component.translatable("ic2ma.crop.label.resistance"),seed.genome().resistance(),109);
+        }
+    }
+    private void stat(GuiGraphics g,Component label,int value,int y){
+        float scale=Math.min(1F,50F/Math.max(1,font.width(label)));
+        g.pose().pushPose();g.pose().translate(118,y,0);g.pose().scale(scale,scale,1);
+        g.drawString(font,label,0,0,0xffffff,false);g.pose().popPose();
+        g.drawString(font,Integer.toString(value),118,y+13,0xffffff,false);
     }
     @Override public void render(GuiGraphics g,int mouseX,int mouseY,float delta){
         renderBackground(g);super.render(g,mouseX,mouseY,delta);renderTooltip(g,mouseX,mouseY);

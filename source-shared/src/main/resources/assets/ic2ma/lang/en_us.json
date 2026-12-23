@@ -72,5 +72,9 @@
   "ic2ma.crop.tier": "Tier: %s",
   "ic2ma.crop.growth": "Growth: %s",
   "ic2ma.crop.gain": "Gain: %s",
-  "ic2ma.crop.resistance": "Resistance: %s"
+  "ic2ma.crop.resistance": "Resistance: %s",
+  "ic2ma.crop.discovered": "Discovered by:",
+  "ic2ma.crop.label.growth": "Growth:",
+  "ic2ma.crop.label.gain": "Gain:",
+  "ic2ma.crop.label.resistance": "Resis.:"
 }

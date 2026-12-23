@@ -57,6 +57,19 @@ public record CropTraits(int chemistry,int food,int defense,int color,int weed,S
         case TEARSTALKS->t(1,2,0,0,0,"healing nether ingredient reed ghast");
         case WITHEREED->t(2,0,4,1,3,"fire undead reed coal rotten wither");
     };}
+    public static String discoveredBy(CropKind kind){return switch(kind){
+        case COCOA,NETHER_WART,REED,DANDELION,ROSE->"Notch";
+        case BLACKTHORN,TULIP,CYAZINT->"Alblaka";
+        case STICKREED,REDWHEAT->"raa1337";case MELON->"Chao";case COFFEE->"Snoochy";
+        case EATINGPLANT->"Hasudako";case FLAX->"Eloraam";case VENOMILIA->"raGan";
+        case OAK_SAPLING,SPRUCE_SAPLING,BIRCH_SAPLING,JUNGLE_SAPLING,ACACIA_SAPLING,DARK_OAK_SAPLING->"Speiger";
+        case BLAZEREED,MILK_WART->"Mr. Brain";case BOBS_YER_UNCLE_RANKS_BERRIES->"GenerikB";
+        case CORIUM->"Gregorius Techneticies";case CORPSE_PLANT,SPIDERNIP->"Mr. Kenny";
+        case CREEPER_WEED->"General Spaz";case DIAREED->"Diareed";case EGG_PLANT->"Link";
+        case ENDER_BLOSSOM->"RichardG";case MEAT_ROSE->"VintageBeef";case OIL_BERRIES->"Spacetoad";
+        case SLIME_PLANT,TEARSTALKS->"Neowulf";case WITHEREED->"CovertJaguar";
+        default->"IC2 Team";
+    };}
     public int similarity(CropTraits other){
         int score=10-Math.abs(chemistry-other.chemistry)-Math.abs(food-other.food)-Math.abs(defense-other.defense)
                 -Math.abs(color-other.color)-Math.abs(weed-other.weed);

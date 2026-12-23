@@ -103,7 +103,7 @@ public abstract class CropPlotBlockBase extends Block implements EntityBlock {
             if(crop.applyWeedEx(100,true)>0){if(kind==CropKind.WEED)crop.clear();if(!user.getAbilities().instabuild){consume(user,stack);give(user,hand,stack,IC2Stacks.create("empty_cell"));}}
             return true;
         }
-        if(empty&&seed!=null){if(crop.plant(seed.kind(),seed.genome()))consume(user,stack);return true;}
+        if(empty&&seed!=null){if(crop.plant(seed.kind(),seed.genome(),seed.scan()))consume(user,stack);return true;}
         if(empty&&vanilla!=CropKind.EMPTY){if(crop.plant(vanilla,CropGenome.BASE))consume(user,stack);return true;}
         if(!user.isShiftKeyDown() && crop.contact(user)) return true;
         if(crop.harvestable()){for(var drop:crop.harvest())Block.popResource(level,pos,drop);}
